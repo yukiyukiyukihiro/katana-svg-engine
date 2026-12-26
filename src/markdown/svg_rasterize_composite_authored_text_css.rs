@@ -58,7 +58,15 @@ fn has_unsupported_top_level_token(source: &str) -> bool {
     /* WHY: simplecssがselector prefixを返すdelimiterをCSS tokenで検出し、quoted attribute内容はblockとして避ける。 */
     let mut input = cssparser::Parser::new(source);
     while !input.is_exhausted() {
-        let Ok(token) = input.next() else { return true };
+        let token = match input.next() {
+            Ok(token) => token,
+            Err(error) => {
+                if !matches!(error.kind, cssparser::BasicParseErrorKind::EndOfInput) {
+                    log::debug!("CSS セレクタの構文エラー位置: {:?}", input.position());
+                }
+                return true;
+            }
+        };
         if matches!(
             token,
             cssparser::Token::Colon

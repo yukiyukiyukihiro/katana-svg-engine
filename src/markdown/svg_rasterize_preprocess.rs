@@ -15,6 +15,16 @@ const LIGHT_DARK_FUNCTION: &str = "light-dark(";
 const FOREIGN_OBJECT_LOCAL_NAME: &str = "foreignObject";
 const SVG_NAMESPACE: &str = "http://www.w3.org/2000/svg";
 
+fn parse_for_edits(svg: &str) -> Option<resvg::usvg::roxmltree::Document<'_>> {
+    match resvg::usvg::roxmltree::Document::parse(svg) {
+        Ok(document) => Some(document),
+        Err(error) => {
+            log::debug!("SVG を前処理できない XML 位置: {}", error.pos());
+            None
+        }
+    }
+}
+
 pub(super) fn preprocess_for_rasterizer(svg_text: &str) -> String {
     let with_xml_entities = normalize_html_entities_for_xml(svg_text);
     let without_foreign_objects = strip_foreign_objects(with_xml_entities);

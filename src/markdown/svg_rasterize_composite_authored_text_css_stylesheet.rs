@@ -11,7 +11,8 @@ pub(in crate::markdown::svg_rasterize::provenance::authored_text_context) fn sen
     let mut input = Parser::new(source);
     let mut audit = StylesheetAudit::default();
     for rule in StyleSheetParser::new(&mut input, &mut audit) {
-        if rule.is_err() {
+        if let Err((_, _, location)) = rule {
+            log::debug!("CSS ルールを解釈できない位置: {:?}", location);
             return None;
         }
     }

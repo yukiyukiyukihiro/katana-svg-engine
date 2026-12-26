@@ -120,8 +120,12 @@ pub(super) fn glyph_ids_match_cmap(
     glyphs: &[usvg::layout::PositionedGlyph],
 ) -> bool {
     database.with_face_data(face_id, |data, index| {
-        let Ok(face) = rustybuzz::ttf_parser::Face::parse(data, index) else {
-            return false;
+        let face = match rustybuzz::ttf_parser::Face::parse(data, index) {
+            Ok(value) => value,
+            Err(error) => {
+                log::debug!("字形照合用の書体が読めません: {error:?}");
+                return false;
+            }
         };
         text.chars().zip(glyphs).all(|(character, glyph)| {
             glyph.text == character.to_string()

@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use cssparser::{Parser, Token};
-use resvg::usvg::roxmltree::{Document, Node};
+use resvg::usvg::roxmltree::Node;
 
 use super::super::escape_xml_attribute;
 use super::source_edits::{SourceEdit, apply_source_edits};
@@ -12,9 +12,7 @@ pub(super) fn normalize_inline_style_prefixes(svg: &str) -> Option<String> {
     if !svg.contains("style") || !svg.contains(';') {
         return None;
     }
-    let Ok(document) = Document::parse(svg) else {
-        return None;
-    };
+    let document = super::parse_for_edits(svg)?;
     let edits = document
         .descendants()
         .filter(|node| is_svg_element(*node))

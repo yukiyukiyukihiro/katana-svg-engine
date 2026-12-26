@@ -35,8 +35,12 @@ fn assert_file_mapping(file: &FileDatabase, readable: bool) {
     let generation = font_source_generation_uncached(&file.database, file.face_id);
     let mapping = super::super::read_file_mapping(&file.database, file.face_id, &generation);
     assert_eq!(mapping.is_ok(), readable);
-    let Ok(mapping) = mapping else {
-        return;
+    let mapping = match mapping {
+        Ok(mapping) => mapping,
+        Err(()) => {
+            assert!(!readable, "readable font must yield a mapping");
+            return;
+        }
     };
     assert_eq!(
         super::super::super::sfnt::has_character(&mapping.cmap_sfnt, mapping.mapping, 'A'),

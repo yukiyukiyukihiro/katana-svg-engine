@@ -75,7 +75,13 @@ fn audited_source(face: &FaceInfo) -> Option<(Option<String>, Option<String>)> {
     let before = text_shaping::stamp_path_uncached(path).ok()?;
     let bytes = match shared_bytes {
         Some(bytes) => Cow::Borrowed(bytes),
-        None => Cow::Owned(std::fs::read(path).ok()?),
+        None => match std::fs::read(path) {
+            Ok(bytes) => Cow::Owned(bytes),
+            Err(error) => {
+                log::debug!("書体監査用のデータを取得できませんでした: {}", error.kind());
+                return None;
+            }
+        },
     };
     let sha = Sha256::digest(bytes)
         .iter()

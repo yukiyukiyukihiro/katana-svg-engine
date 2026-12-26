@@ -17,21 +17,31 @@ pub(super) fn resolve() -> Option<BTreeSet<PathBuf>> {
 }
 
 fn interface_collections(directory: &Path) -> Option<BTreeSet<PathBuf>> {
+    match read_collections(directory) {
+        Ok(paths) => paths,
+        Err(error) => {
+            log::debug!("標準書体の一覧を照合できませんでした: {}", error.kind());
+            None
+        }
+    }
+}
+
+fn read_collections(directory: &Path) -> std::io::Result<Option<BTreeSet<PathBuf>>> {
     let mut paths = BTreeSet::new();
-    for entry in std::fs::read_dir(directory).ok()? {
-        let entry = entry.ok()?;
+    for entry in std::fs::read_dir(directory)? {
+        let entry = entry?;
         let name = entry.file_name();
         let Some(name) = name.to_str() else { continue };
         if !name.starts_with(COLLECTION_PREFIX) || !name.ends_with(COLLECTION_SUFFIX) {
             continue;
         }
         let path = entry.path();
-        if !entry.file_type().ok()?.is_file() || path.canonicalize().ok()? != path {
-            return None;
+        if !entry.file_type()?.is_file() || path.canonicalize()? != path {
+            return Ok(None);
         }
         paths.insert(path);
     }
-    Some(paths)
+    Ok(Some(paths))
 }
 
 fn has_interface_face(path: &Path) -> bool {

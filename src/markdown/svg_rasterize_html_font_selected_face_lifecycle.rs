@@ -14,8 +14,18 @@ impl Drop for Attempt<'_> {
 }
 
 impl Context {
+    fn lock_state(&self) -> Option<std::sync::MutexGuard<'_, Option<State>>> {
+        match self.state.lock() {
+            Ok(state) => Some(state),
+            Err(error) => {
+                log::debug!("書体の選択状態を確認できませんでした: {error}");
+                None
+            }
+        }
+    }
+
     pub(in super::super) fn begin(&self) -> Option<Attempt<'_>> {
-        let mut state = self.state.lock().ok()?;
+        let mut state = self.lock_state()?;
         if state.is_some() || !self.proof.selected_current(&self.original) {
             return None;
         }
@@ -28,7 +38,7 @@ impl Context {
     }
 
     pub(in super::super) fn finish(&self, database: &Arc<Database>) -> bool {
-        let Ok(locked) = self.state.lock() else {
+        let Some(locked) = self.lock_state() else {
             return false;
         };
         let Some(state) = locked.as_ref() else {

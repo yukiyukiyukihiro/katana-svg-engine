@@ -78,7 +78,13 @@ fn parse_color_replacements(
     edits
         .into_iter()
         .map(|range| {
-            let color = source.get(range.clone())?.parse::<Color>().ok()?;
+            let color = match source.get(range.clone())?.parse::<Color>() {
+                Ok(value) => value,
+                Err(error) => {
+                    log::debug!("影の色指定が不正です: {error}");
+                    return None;
+                }
+            };
             let replacement = format!(
                 "#{:02X}{:02X}{:02X}{:02X}",
                 color.red, color.green, color.blue, color.alpha

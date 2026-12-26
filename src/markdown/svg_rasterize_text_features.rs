@@ -7,7 +7,13 @@ pub(super) fn harfrust_features(settings: Option<&str>) -> Vec<harfrust::Feature
             let tag = parts.next()?.trim_matches(['\'', '"']);
             let value = parts.next().unwrap_or("1");
             let tag = harfrust::Tag::from_be_bytes(tag.as_bytes().try_into().ok()?);
-            let value = value.parse().ok()?;
+            let value = match value.parse() {
+                Ok(value) => value,
+                Err(error) => {
+                    log::debug!("OpenType の機能値を数値に変換できません: {error}");
+                    return None;
+                }
+            };
             Some(harfrust::Feature::new(tag, value, ..))
         })
         .collect()

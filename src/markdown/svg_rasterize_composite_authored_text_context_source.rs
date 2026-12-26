@@ -68,7 +68,7 @@ pub(super) fn nested_single_line_text(
     sensitive_selectors: &[simplecss::Selector<'_>],
 ) -> Option<String> {
     let tspan = single_tspan(root)?;
-    if tspan.attribute("dy")?.trim().parse::<f32>().ok()? != 0.0
+    if additional::number(tspan.attribute("dy")?)? != 0.0
         || !descendant_style_is_inherited(tspan, sensitive_selectors)
     {
         return None;

@@ -18,8 +18,12 @@ impl HtmlTextRouting {
     ) {
         use super::super::font::is_cjk_character;
 
-        let Ok(document) = document else {
-            return;
+        let document = match document {
+            Ok(document) => document,
+            Err(error) => {
+                log::debug!("文字の配置を確認できない XML 位置: {}", error.pos());
+                return;
+            }
         };
         if self.ids.is_empty() {
             return;

@@ -45,7 +45,13 @@ fn macos_system_font_source(source: &usvg::fontdb::Source) -> bool {
 
 fn hiragino_css_weight(post_script_name: &str, named_family: bool) -> Option<u16> {
     let suffix = post_script_name.strip_prefix("HiraginoSans-W")?;
-    let index = suffix.parse::<u16>().ok()?;
+    let index = match suffix.parse::<u16>() {
+        Ok(value) => value,
+        Err(error) => {
+            log::debug!("ヒラギノの太さ指定が不正です: {error}");
+            return None;
+        }
+    };
     const EXTRA_LIGHT_WEIGHT: u16 = 200;
     const BETWEEN_EXTRA_LIGHT_AND_LIGHT_WEIGHT: u16 = 250;
     const FIRST_LINEAR_WEIGHT_INDEX: u16 = 3;

@@ -22,9 +22,20 @@ pub(super) fn decode_xml_entities(value: &str) -> String {
     decoded
 }
 
+fn numeric_entity(digits: &str, radix: u32) -> Option<char> {
+    match u32::from_str_radix(digits, radix) {
+        Ok(code) => char::from_u32(code),
+        Err(error) => {
+            log::debug!("文字参照を数値に変換できませんでした: {error}");
+            None
+        }
+    }
+}
+
 fn decode_xml_entity(entity: &str) -> Option<char> {
     const DECIMAL_ENTITY_PREFIX_LENGTH: usize = 2;
     const HEX_ENTITY_PREFIX_LENGTH: usize = 3;
+    const DECIMAL_RADIX: u32 = 10;
     const HEX_RADIX: u32 = 16;
     const ENTITY_SUFFIX_LENGTH: usize = 1;
 
@@ -34,17 +45,13 @@ fn decode_xml_entity(entity: &str) -> Option<char> {
         "&amp;" => Some('&'),
         "&lt;" => Some('<'),
         "&gt;" => Some('>'),
-        _ if entity.starts_with("&#x") || entity.starts_with("&#X") => char::from_u32(
-            u32::from_str_radix(
-                &entity[HEX_ENTITY_PREFIX_LENGTH..entity.len() - ENTITY_SUFFIX_LENGTH],
-                HEX_RADIX,
-            )
-            .ok()?,
+        _ if entity.starts_with("&#x") || entity.starts_with("&#X") => numeric_entity(
+            &entity[HEX_ENTITY_PREFIX_LENGTH..entity.len() - ENTITY_SUFFIX_LENGTH],
+            HEX_RADIX,
         ),
-        _ if entity.starts_with("&#") => char::from_u32(
-            entity[DECIMAL_ENTITY_PREFIX_LENGTH..entity.len() - ENTITY_SUFFIX_LENGTH]
-                .parse()
-                .ok()?,
+        _ if entity.starts_with("&#") => numeric_entity(
+            &entity[DECIMAL_ENTITY_PREFIX_LENGTH..entity.len() - ENTITY_SUFFIX_LENGTH],
+            DECIMAL_RADIX,
         ),
         _ => None,
     }

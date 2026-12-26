@@ -125,7 +125,13 @@ fn optional_number(node: Node<'_, '_>, name: &str) -> Option<Option<f32>> {
     }
 }
 
-fn number(value: &str) -> Option<f32> {
-    let value = value.trim().parse::<f32>().ok()?;
+pub(super) fn number(value: &str) -> Option<f32> {
+    let value = match value.trim().parse::<f32>() {
+        Ok(value) => value,
+        Err(error) => {
+            log::debug!("SVG の文字位置を数値に変換できませんでした: {error}");
+            return None;
+        }
+    };
     value.is_finite().then_some(value)
 }

@@ -38,6 +38,16 @@ fn check_baseline_row(output: &Path, row: &Value) -> TestResult<()> {
     Ok(())
 }
 
+fn stage_record(line: &str) -> Option<Value> {
+    match serde_json::from_str(line) {
+        Ok(row) => Some(row),
+        Err(error) => {
+            log::debug!("計測行以外の標準エラー出力です: {:?}", error.classify());
+            None
+        }
+    }
+}
+
 #[test]
 fn font_memory_stages_run_in_normal_lane() -> TestResult<()> {
     let marker = PathBuf::from("1");
@@ -45,7 +55,7 @@ fn font_memory_stages_run_in_normal_lane() -> TestResult<()> {
     let records = String::from_utf8(output.stderr)?;
     let rows: Vec<Value> = records
         .lines()
-        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .filter_map(stage_record)
         .filter(|row| row["probe"] == "html-font-stage-rss")
         .collect();
     let expected = [

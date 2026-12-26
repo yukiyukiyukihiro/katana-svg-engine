@@ -50,10 +50,10 @@ pub(super) fn poison_global_cache() -> Result<(), String> {
         let _guard = guard;
         resume_unwind(Box::new(()));
     }));
-    if result.is_err() {
-        Ok(())
-    } else {
-        Err("cache-lock poison path did not unwind".into())
+    match result {
+        Err(payload) if payload.is::<()>() => Ok(()),
+        Err(payload) => resume_unwind(payload),
+        Ok(()) => Err("cache-lock poison path did not unwind".into()),
     }
 }
 
