@@ -1464,6 +1464,146 @@
       "destination": "usvg/parser/use_node/symbol.rs",
       "sha256": "9beb602b44ff97938aa6064002c67df03d962224a2e4a0053469bf6e0cea3035",
       "bytes": 3585
+    },
+    {
+      "destination": "usvg/parser/clippath.rs",
+      "sha256": "5d26af9540d6c0e49e9ea6046f31dfa554fa30ce8435b1b8db28592477f97b57",
+      "bytes": 4705
+    },
+    {
+      "destination": "usvg/parser/image.rs",
+      "sha256": "cefa67b9e442e287da312e6828a0f610ab9ce510c18afaa1819ce761b79d9af4",
+      "bytes": 1669
+    },
+    {
+      "destination": "usvg/parser/image/convert.rs",
+      "sha256": "5208636b763155a9fe064bc61f3cccd8c1567bd7715a84233e39b5e9814502e0",
+      "bytes": 5797
+    },
+    {
+      "destination": "usvg/parser/image/resolver.rs",
+      "sha256": "006c61493befa88c7701fc952b92842c71344c1800e3e0bff7eee039cc0994b4",
+      "bytes": 6830
+    },
+    {
+      "destination": "usvg/parser/image/slice.rs",
+      "sha256": "1f9e8f4e0693fc5ef8a7fdd0cbe76a0a35997939fa0debfbfa014f736f173531",
+      "bytes": 2314
+    },
+    {
+      "destination": "usvg/parser/options.rs",
+      "sha256": "71f879b4b8784c3610a9c8417c02221a3a062827db707bb4ad6919fd41e2062f",
+      "bytes": 4678
+    },
+    {
+      "destination": "usvg/parser/svgtree/text.rs",
+      "sha256": "42b41491c727f847e71cb2cfe34578ec2aa3d74eae13f71d99739ebe3d43a5e9",
+      "bytes": 512
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/parser.rs",
+      "sha256": "92c325c4300175ab3d3019c10e87cb91da1c760b518aa75aa76e977655c9a976",
+      "bytes": 3733
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/whitespace.rs",
+      "sha256": "2bd062e3a4d66e298a0fcd5892e58f8b8279a8433684baf1d3aa3f13545a7deb",
+      "bytes": 1849
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/whitespace_pairs.rs",
+      "sha256": "e3b0cfed77f85ec15f66e10824902f6ebbd3acae8624c346c8af417535ce1099",
+      "bytes": 5151
+    },
+    {
+      "destination": "usvg/parser/switch.rs",
+      "sha256": "3ac10d0cfd6a94e1b810561e2d15e39e942d28a942ca7e4bb6b054b782a5021e",
+      "bytes": 4437
+    },
+    {
+      "destination": "usvg/tree/filter.rs",
+      "sha256": "dc08657a98a427b5fdc6c9a9556e8f1c18ed9a7e69c766c8036d0a2fc37b4fa4",
+      "bytes": 4572
+    },
+    {
+      "destination": "usvg/tree/filter/color.rs",
+      "sha256": "8078077e4ef603b794c8dd790b0d03cb2a92d602b38e023f7654e4629274608e",
+      "bytes": 2837
+    },
+    {
+      "destination": "usvg/tree/filter/composition.rs",
+      "sha256": "55cb7fec3b46206bdb48c996ef06371997db4299447e5136c7528b4a0a1d8c7e",
+      "bytes": 2095
+    },
+    {
+      "destination": "usvg/tree/filter/convolution.rs",
+      "sha256": "cb1c799649ea2557193fe2b058fe0f7d8da819f3cb73bb93aa14bc4fb07520ba",
+      "bytes": 3419
+    },
+    {
+      "destination": "usvg/tree/filter/displacement.rs",
+      "sha256": "bd13661d725e727d90d5786647b28a273bb7144d8d0cc6602865d19a7a9bdbce",
+      "bytes": 1430
+    },
+    {
+      "destination": "usvg/tree/filter/image.rs",
+      "sha256": "c1929352f619cba034ef5f471177ef6b4d0280f61a3202220cc7b6bedce4a89f",
+      "bytes": 587
+    },
+    {
+      "destination": "usvg/tree/filter/light_source.rs",
+      "sha256": "7fab8482630e7a771bbba539365d7f71d9b490e41b5e2d5f8208f06cb2867e1e",
+      "bytes": 2250
+    },
+    {
+      "destination": "usvg/tree/filter/lighting.rs",
+      "sha256": "3e7fd175b2608c34c60596875a309ede4ccb079aa9ff2674ff9d155742f54583",
+      "bytes": 2524
+    },
+    {
+      "destination": "usvg/tree/filter/shadow.rs",
+      "sha256": "b80ed01db4cbe50f0d2372bab6fad56f8228006655113da30f45619159c7ebe8",
+      "bytes": 2826
+    },
+    {
+      "destination": "usvg/tree/filter/spatial.rs",
+      "sha256": "43595b0d9852877dafb20824651daab94943d79f475b8e2aa7213c9c3fd2932f",
+      "bytes": 2283
+    },
+    {
+      "destination": "usvg/tree/filter/turbulence.rs",
+      "sha256": "2005c0916bf8f1b6badaf868d5fad15a64e13485e74f2475c255d722e890ea99",
+      "bytes": 1778
+    },
+    {
+      "destination": "usvg/tree/text.rs",
+      "sha256": "af0fd4c59babb402b19bf5eaffaeac310b16bb91c6f29865119707b855bf6305",
+      "bytes": 5772
+    },
+    {
+      "destination": "usvg/tree/text/chunk.rs",
+      "sha256": "2a26e2e143d0db430c1cf1e600fea29d0ecb97abd30fd676e8afac3adc3b004f",
+      "bytes": 2211
+    },
+    {
+      "destination": "usvg/tree/text/decoration.rs",
+      "sha256": "16169ca5a2c1a575102bf7b14bca6467620eb3305529d1d2dc704532116a4396",
+      "bytes": 1452
+    },
+    {
+      "destination": "usvg/tree/text/font.rs",
+      "sha256": "24a2f3ad12280a993578b8c88e9359600b52b73834a846bcf8b2b80574603809",
+      "bytes": 4803
+    },
+    {
+      "destination": "usvg/tree/text/metrics.rs",
+      "sha256": "be350b9bce2b30a9488cfb945882eb5adc7da6d8d79e58a7e898e83b05c0889b",
+      "bytes": 1923
+    },
+    {
+      "destination": "usvg/tree/text/span.rs",
+      "sha256": "f036738a5d964ecd6ca9188af2f7c0ebd3ccfee3870e6aa6299b3ec27352464f",
+      "bytes": 3942
     }
   ]
 }
