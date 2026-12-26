@@ -15,6 +15,7 @@ const MAX_OBSERVER_EVENTS: usize = 256;
 const MAX_SERIALIZED_EVENT_BYTES: usize = 4096;
 const EXPECTED_SELECTED_FACES: usize = 3;
 const MAX_CAPTURED_STAGES: usize = 512;
+const SESSION_TIMING_COUNT: usize = 3;
 const PAIR_COUNT: usize = 5;
 const PAIR_ORDER_PERIOD: usize = 2;
 struct Arm {
@@ -43,7 +44,7 @@ impl FrameRecord {
         pixels: Vec<u8>,
         sha: String,
         observer: super::raster_observer::Snapshot,
-        timings: [u128; 3],
+        timings: [u128; SESSION_TIMING_COUNT],
     ) -> Result<Self, String> {
         let [session_ns, close_ns, drop_ns] = timings;
         validate_observer(&observer.events)?;
