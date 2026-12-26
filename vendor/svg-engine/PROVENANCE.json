@@ -1714,6 +1714,121 @@
       "destination": "usvg/parser/text/variation.rs",
       "sha256": "c20a1ede097dcee352ea79c06488a9a597f570397eaa06183c6ba0e035b0afec",
       "bytes": 2566
+    },
+    {
+      "destination": "usvg/parser/filter.rs",
+      "sha256": "612ef8660d412b627522a58c61686d857233eea2c3a5a0499fed52882d354f20",
+      "bytes": 4810
+    },
+    {
+      "destination": "usvg/parser/filter/children.rs",
+      "sha256": "c8b4144e44ad3521e2f76aa6b17da82f0659392fc15f00eb72dd292389d3befa",
+      "bytes": 3201
+    },
+    {
+      "destination": "usvg/parser/filter/color.rs",
+      "sha256": "d9a8e10e066b68e98fa7d70e9b9d826b0d9827a5f2c43732383e333e035de1a8",
+      "bytes": 4329
+    },
+    {
+      "destination": "usvg/parser/filter/color_matrix.rs",
+      "sha256": "adb721931a7f98f6d6bff7baad25b161d53ad7b4f77c8057b0353b3d907ddbf1",
+      "bytes": 2476
+    },
+    {
+      "destination": "usvg/parser/filter/composite.rs",
+      "sha256": "d43da672a6f4079ee759d28969b485bb48212bedd95eb7709c95b35ccb24038b",
+      "bytes": 4236
+    },
+    {
+      "destination": "usvg/parser/filter/effects.rs",
+      "sha256": "37106f88bf7267db2796b7f50e35db01d76d09fa67e89f4a885a8291b20f5af7",
+      "bytes": 3622
+    },
+    {
+      "destination": "usvg/parser/filter/functions.rs",
+      "sha256": "123f06b69ddbddede20e0b0810b84093297a5c7d7b4bd82328671462791c4c27",
+      "bytes": 3322
+    },
+    {
+      "destination": "usvg/parser/filter/image.rs",
+      "sha256": "8ecaef1173271acc77f4405d33e4e0bf34669fb2abee87ae003be885e78dd766",
+      "bytes": 3560
+    },
+    {
+      "destination": "usvg/parser/filter/input.rs",
+      "sha256": "64c0bc334eee18893772c83f168045f856ab1364c50ddecfb517535dd1eb321a",
+      "bytes": 2461
+    },
+    {
+      "destination": "usvg/parser/filter/lighting.rs",
+      "sha256": "e2a515c2d22613321dd44471f09ba9f5816a468d3e9e5dcf7eda76e1980e82f9",
+      "bytes": 4155
+    },
+    {
+      "destination": "usvg/parser/filter/primitive.rs",
+      "sha256": "d3eaf4539aaf923c220be722a0425945e0da8c6f0a5c21f148113820900d6b66",
+      "bytes": 2837
+    },
+    {
+      "destination": "usvg/parser/filter/reference.rs",
+      "sha256": "3cafb25d48a908001723a12983ec779c16c5760a6729db9a854cf974457dfce1",
+      "bytes": 4892
+    },
+    {
+      "destination": "usvg/parser/filter/region.rs",
+      "sha256": "0effd6035ea7a8808dbb6b7fce8760c9f14c2feb8d763772442372d6b14288f6",
+      "bytes": 2001
+    },
+    {
+      "destination": "usvg/parser/filter/spatial.rs",
+      "sha256": "388a6728a16e75f0c288a14343760ab9bdb8dfaf0998036209179368330be511",
+      "bytes": 3528
+    },
+    {
+      "destination": "usvg/parser/filter/transfer.rs",
+      "sha256": "c3295f28a37bf1fb0b37c17dfa516028fee92db91398ef3ff8963e393b9fb79b",
+      "bytes": 2383
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse.rs",
+      "sha256": "dc4961c090e32a952dc6217bd4a88e3840c3853b3b88cc4e6fd5046a97e2a303",
+      "bytes": 4400
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/attributes.rs",
+      "sha256": "d0a5678531b82d28081779e665fa52401d1a397b146a03d706b2da7a3204c7cb",
+      "bytes": 3077
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/css.rs",
+      "sha256": "8e3a5779bcfd8066713a836fe304c23edbeb18fbf63be033a5ac1308e464eb1f",
+      "bytes": 1910
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/inheritance.rs",
+      "sha256": "b587a5af64c6ac76e3e0bf8b0ca9c7771a912bdd2b5f63e1d3402c7d00bd0021",
+      "bytes": 3119
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/nodes.rs",
+      "sha256": "f910ca34a8b86fe86e26514faa12a265e6027fc8f6ddbd63edec46ad03eb772a",
+      "bytes": 3635
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/recursion.rs",
+      "sha256": "ce89718d12da5a984c2001f4cb6bd8f881a42d224bcc353f01bfdc735281a30b",
+      "bytes": 3847
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/references.rs",
+      "sha256": "16d1f584a5864195480b9a76c16a183bee602d64b672c6d57e35b7c2133d8112",
+      "bytes": 3120
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/style.rs",
+      "sha256": "41da6010a57bc87cb2ef2888a1fd3c4ed568b096f8ad24c9be8aab278032d98c",
+      "bytes": 5205
     }
   ]
 }
