@@ -1829,6 +1829,186 @@
       "destination": "usvg/parser/svgtree/parse/style.rs",
       "sha256": "41da6010a57bc87cb2ef2888a1fd3c4ed568b096f8ad24c9be8aab278032d98c",
       "bytes": 5205
+    },
+    {
+      "destination": "usvg/text/colr.rs",
+      "sha256": "d5d75038a0585beaf8fd94d98836ddc1c57ed280c52888e9d939bbab5df11170",
+      "bytes": 1254
+    },
+    {
+      "destination": "usvg/text/colr/brush.rs",
+      "sha256": "e282c447277214dff15a75b1307e9bca82a4bbdc5d2afdc1bab7998b5ba3f9dc",
+      "bytes": 2914
+    },
+    {
+      "destination": "usvg/text/colr/builder.rs",
+      "sha256": "587689bfdd17b1f8c02c6caf587e32f90e7bd47a015254b9009c8e7c804ee996",
+      "bytes": 3446
+    },
+    {
+      "destination": "usvg/text/colr/color_painter.rs",
+      "sha256": "cbfcff64620e871afb7404fed36f31a05ca84ce35907523f7efb1039c4c11f5e",
+      "bytes": 4773
+    },
+    {
+      "destination": "usvg/text/colr/geometry.rs",
+      "sha256": "b573a26880179567421f9c85501cdd70c6c6f351d60c79466f3d958833a58add",
+      "bytes": 2511
+    },
+    {
+      "destination": "usvg/text/colr/gradient.rs",
+      "sha256": "474dc45ef0b78d8523ff883da8134addac7acb30d8f72feec567e4e1a3918d65",
+      "bytes": 4336
+    },
+    {
+      "destination": "usvg/text/colr/outline.rs",
+      "sha256": "f15cdc331e1d01d69f50978f8e3f160765b1f2994e448f440444eda123ec5b9e",
+      "bytes": 2187
+    },
+    {
+      "destination": "usvg/text/flatten.rs",
+      "sha256": "e765de86cd54164b63c8d17ed1e477026e96a5bcb8ae0394dc50c4d4de32ead1",
+      "bytes": 4717
+    },
+    {
+      "destination": "usvg/text/flatten/assets.rs",
+      "sha256": "27d2e1b17eda31ffda34cc0049efe6125821520a542f80aca8dcdc22af2664e2",
+      "bytes": 6164
+    },
+    {
+      "destination": "usvg/text/flatten/database.rs",
+      "sha256": "c7dc8087221a5e2c9a0eb868c90245047e6d253b2760cf742ff175125192cdf0",
+      "bytes": 3479
+    },
+    {
+      "destination": "usvg/text/flatten/span.rs",
+      "sha256": "926536b9560739aa07361318ea532e0deec0f3fd22fc9ab8097460bc63c4f066",
+      "bytes": 3936
+    },
+    {
+      "destination": "usvg/text/transform.rs",
+      "sha256": "680ecd477efe58749ac2f6a9408821f50ab6ed61eed23c7367c5bb98171c50b9",
+      "bytes": 511
+    },
+    {
+      "destination": "usvg/tree/geom.rs",
+      "sha256": "da8870b6809ad8b7cd4f916578766bf70500fcfb4ae5414885a484153b697da0",
+      "bytes": 5130
+    },
+    {
+      "destination": "usvg/writer.rs",
+      "sha256": "2fd7582db7d944715b413996b1991bc768ee2873eac96224d05333b717005d80",
+      "bytes": 1915
+    },
+    {
+      "destination": "usvg/writer/chunks.rs",
+      "sha256": "fcd2e0a7ba539444d7f08f6504a8936fe63ddcaec51bc97f9fd1cc662258995c",
+      "bytes": 3054
+    },
+    {
+      "destination": "usvg/writer/color.rs",
+      "sha256": "490e7e037d9f76aebb4cd49c6b7fa7fcd2f6f32dbe1b6e6ca0fd2c1e6c68a115",
+      "bytes": 3552
+    },
+    {
+      "destination": "usvg/writer/composition.rs",
+      "sha256": "e54a6461312bb7f8cc5754ac282a39ba40c4d7fb4dd51b759126d67632127fae",
+      "bytes": 2974
+    },
+    {
+      "destination": "usvg/writer/defaults.rs",
+      "sha256": "b547ab1d01ed6280af712a3e78774325ee01f3498f3e67328bc86271ce3006b9",
+      "bytes": 396
+    },
+    {
+      "destination": "usvg/writer/definitions.rs",
+      "sha256": "8035f25b864308859bddb424e0ad5408c660336984887e5d557f66c28e684e03",
+      "bytes": 4766
+    },
+    {
+      "destination": "usvg/writer/effects.rs",
+      "sha256": "06cc9f27742cd0f7250088e431be2059627141a20ac4b3f75966f56865978917",
+      "bytes": 3042
+    },
+    {
+      "destination": "usvg/writer/elements.rs",
+      "sha256": "e6af5b216ff2b6c2cfd2a40b4d41b292b347c7706ed9f9f557bed7746ac485a4",
+      "bytes": 2439
+    },
+    {
+      "destination": "usvg/writer/filter_attrs.rs",
+      "sha256": "e1c5ff35daedacabdec26f9bdcaf08972d0e10bc26dad5ebcbc395e458a20d2e",
+      "bytes": 3385
+    },
+    {
+      "destination": "usvg/writer/filters.rs",
+      "sha256": "5e77d435856874093c2bff9eb283c5bf44adb0d0ebe5e1d701e8555e2d2daab9",
+      "bytes": 5482
+    },
+    {
+      "destination": "usvg/writer/geometry.rs",
+      "sha256": "5351c8c69857cfd7c00387b65ad90932955b470e928d84267b9f939c9f2286de",
+      "bytes": 3348
+    },
+    {
+      "destination": "usvg/writer/groups.rs",
+      "sha256": "790314e90d9aebb3b48784a1b365e6f56cb4784f6825eb3c161d11e6dcfda17a",
+      "bytes": 3036
+    },
+    {
+      "destination": "usvg/writer/layout.rs",
+      "sha256": "c4d8742570b4f2fdada41314fdf16b62a7c9cad5f81be784f04853fae822e63d",
+      "bytes": 3055
+    },
+    {
+      "destination": "usvg/writer/light.rs",
+      "sha256": "540611d22d46aab6b6bbe3a2a39c17c1c78729ff575dc38318dbb3f4cbf16c80",
+      "bytes": 3116
+    },
+    {
+      "destination": "usvg/writer/links.rs",
+      "sha256": "405b7f89e3fa450d40ad5bde9b79cdf6e76bfcb5d38e93e0cc8e8bfa4f277725",
+      "bytes": 1398
+    },
+    {
+      "destination": "usvg/writer/numbers.rs",
+      "sha256": "aecae6149f27934304655ebe2c2039883b127aea23b82cc39a35f6b6fa398ee1",
+      "bytes": 981
+    },
+    {
+      "destination": "usvg/writer/options.rs",
+      "sha256": "f6adad99f8764c7b8a67380467d9067b768d46418b7b9da0868bedb7487855e0",
+      "bytes": 2416
+    },
+    {
+      "destination": "usvg/writer/paint.rs",
+      "sha256": "c6c36292fdff3db3e8581e6a58504719ef75c880a81671bb9bd6b13239842141",
+      "bytes": 3273
+    },
+    {
+      "destination": "usvg/writer/path.rs",
+      "sha256": "18d378f8394d515c2086a79194cf124a6b90ff70c9b48cfd0b2107eba524ce68",
+      "bytes": 3083
+    },
+    {
+      "destination": "usvg/writer/spans.rs",
+      "sha256": "1e2beb13d4e1a897b8cafa0f773cafd76ca2dc42dfe7bcff4da6f51b14c66c69",
+      "bytes": 4353
+    },
+    {
+      "destination": "usvg/writer/text.rs",
+      "sha256": "5426722a99823b0d1c939d98fe9dfeedf1155bb26fe11f67667d3d10eb17bc5d",
+      "bytes": 2210
+    },
+    {
+      "destination": "usvg/writer/text_path.rs",
+      "sha256": "09435cd7b034745eb02c99477f817c5ca2e639bbdfaac57dab30c1f844786e0c",
+      "bytes": 2268
+    },
+    {
+      "destination": "usvg/writer/xml.rs",
+      "sha256": "88f4d1027adb20c306632ce8332594bc7dd613d9903ed02573b8951e2d0a7ea5",
+      "bytes": 5346
     }
   ]
 }
