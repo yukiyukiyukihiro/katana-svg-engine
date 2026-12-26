@@ -1,8 +1,6 @@
 use harfrust::font::Font;
 use resvg::usvg::fontdb::{Database, Source};
 use std::cell::RefCell;
-#[cfg(windows)]
-use std::sync::Arc;
 
 #[path = "svg_rasterize_text_harfrust_face_cache_entry.rs"]
 mod entry;
@@ -59,6 +57,8 @@ thread_local! {
 #[path = "svg_rasterize_text_harfrust_face_cache_scope.rs"]
 mod scope;
 pub(crate) use scope::FontFaceCacheScope;
+#[path = "svg_rasterize_text_harfrust_face_cache_file_source.rs"]
+mod file_source;
 
 fn cached_font(key: &CacheKey) -> Option<FontHandle> {
     #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
@@ -177,19 +177,7 @@ pub(super) fn font_for_face(
     }
 }
 
-fn font_from_file_source(
-    database: &Database,
-    face_id: resvg::usvg::fontdb::ID,
-    path: std::path::PathBuf,
-    face_index: u32,
-) -> Option<FontHandle> {
-    #[cfg(windows)]
-    if let Some(snapshot) = super::super::font::windows_font_snapshot(path.as_path()) {
-        let data: Arc<dyn AsRef<[u8]> + Send + Sync> = snapshot;
-        return load::binary_font(data, face_index);
-    }
-    load::file_font(database, face_id, path, face_index)
-}
+use file_source::font_from_file_source;
 
 #[cfg(test)]
 #[path = "svg_rasterize_text_harfrust_lazy_table_directory_tests.rs"]

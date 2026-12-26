@@ -85,20 +85,9 @@ fn cached_glyph_support(
     GLYPH_CACHE.with(|cache| lookup(&mut cache.borrow_mut(), database, key, is_file, stamp))
 }
 
-fn probe_font_with_cmap(
-    database: &Arc<Database>,
-    id: ID,
-    character: char,
-    generation: &FontSourceGeneration,
-) -> Option<bool> {
-    if !generation.is_file() || !generation.durable_reusable() {
-        return probe_font_has_char(database, id, character);
-    }
-    match cmap_cache::probe_file(database, id, generation, character) {
-        cmap_cache::ProbeResult::Complete(result) => result,
-        cmap_cache::ProbeResult::UseOriginal => probe_font_has_char(database, id, character),
-    }
-}
+#[path = "svg_rasterize_text_glyph_cache_probe.rs"]
+mod probe;
+use probe::probe_font_with_cmap;
 
 fn lookup(
     entries: &mut Vec<GlyphCacheEntry>,
