@@ -8,12 +8,14 @@ Apache-2.0 / MITのライセンス本文を同梱する。
 `usvg/` は元の `crates/usvg/src/`、`resvg/` は `crates/resvg/src/` に対応する。
 相対階層を保持した48個のRustファイルを収録し、両方の `main.rs` は含めない。
 独自の画像縮小処理と変換属性の解釈に加え、フィルタ効果、SVG の変換、ノード走査、
-書体選択を分離した。変更した入口と分離先は `PROVENANCE.json` の `localFiles` に
-サイズと SHA256 を記録し、開発元のファイルと同じ行数検査の対象にする。
-`files` の移植元のパスと SHA256 は元の記録を保持する。
+書体選択、ツリーの構成要素を分離した。変更した入口と分離先は
+`PROVENANCE.json` の `localFiles` にサイズと SHA256 を記録し、開発元のファイルと
+同じ行数検査の対象にする。`files` の移植元のパスと SHA256 は元の記録を保持する。
 
-`usvg/text/layout.rs` と `usvg/tree/mod.rs` は作業開始前から移植記録と現在のバイト列が
-一致していない。今回変更していないため、照合済みのファイルには含めない。
+`usvg/tree/mod.rs` は移植時に追加された使用例の `use katana_svg_engine::usvg;` と
+空のドキュメント行（計45バイト）を除いた内容が移植記録に一致する。使用例は移動先で維持した。
+`usvg/text/layout.rs` は移植時のコミット `c4f5187` で記録と一致する。
+その後の `aaad4fe` と `6f7e2da` の変更を含む現行ファイルは移植後の記録と一致しない。
 元ソース内の `cfg(test)` とテスト2件は保持する。別crateのmanifest、CLI、外部fixture、
 crate外を参照するREADMEのsymlinkは持ち込まない。
 

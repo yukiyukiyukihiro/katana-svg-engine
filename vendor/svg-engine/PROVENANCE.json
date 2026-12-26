@@ -949,6 +949,106 @@
       "destination": "usvg/text/mod.rs",
       "sha256": "87f7048fd8bc046793c9d6e002bc5c09407827007613e7e8d2ab43c71eef4838",
       "bytes": 5785
+    },
+    {
+      "destination": "usvg/tree/mod.rs",
+      "sha256": "05832d6ad5c8dc230afae159908a559cffbe87fc6c5e254efc980fe60149679e",
+      "bytes": 1627
+    },
+    {
+      "destination": "usvg/tree/document.rs",
+      "sha256": "50a04ad4629b7c5ab0137540acd5846c93d38df3bee6f803befbbe4e290bd8c8",
+      "bytes": 5723
+    },
+    {
+      "destination": "usvg/tree/group_bounds.rs",
+      "sha256": "a100eb3b4b3a01add70072af22b46049bb40bc0523691a9b9432edb8cc29388e",
+      "bytes": 3561
+    },
+    {
+      "destination": "usvg/tree/group_collections.rs",
+      "sha256": "4154a9c45d57bc433b2bdf01543449978e8f8d28455832e85cb93278e1c0b0d6",
+      "bytes": 2047
+    },
+    {
+      "destination": "usvg/tree/group_model.rs",
+      "sha256": "6ebd7b942f7ccc756afc212c242c42cbdc5963996d2d937bb387a5b62ec6db22",
+      "bytes": 3643
+    },
+    {
+      "destination": "usvg/tree/group_properties.rs",
+      "sha256": "ddd78a09a890bb17d864054acd9623ea62894576353a8f0f3821c0fff98830c5",
+      "bytes": 4129
+    },
+    {
+      "destination": "usvg/tree/image.rs",
+      "sha256": "5adb0815385bec282ea6a5a629530dec6dd620775b6c2f77ca5b83a320e8b1d8",
+      "bytes": 2218
+    },
+    {
+      "destination": "usvg/tree/image_kind.rs",
+      "sha256": "fd749c1c5559436fd00ebdca98398e39517060f049c08e79ec302719d51e444e",
+      "bytes": 1703
+    },
+    {
+      "destination": "usvg/tree/node_dispatch.rs",
+      "sha256": "c86a8c10caa67b8a1a6e83acaa91662aa2d42a973753cddfde6f95f6cec63c1c",
+      "bytes": 4745
+    },
+    {
+      "destination": "usvg/tree/paint_clip_mask.rs",
+      "sha256": "21b0eae4b99c94f8475315541a13308eea298eff3cb9d3caf633397867d14042",
+      "bytes": 2625
+    },
+    {
+      "destination": "usvg/tree/paint_fill.rs",
+      "sha256": "32ba55fd83590f403baf48f3cb1c7f748c22af3008102256576f84a8ccd227c4",
+      "bytes": 3277
+    },
+    {
+      "destination": "usvg/tree/paint_gradients.rs",
+      "sha256": "990b25b571d60e85301653c170de27dd06a6c7076ebb669c04573e639714edeb",
+      "bytes": 3492
+    },
+    {
+      "destination": "usvg/tree/paint_pattern.rs",
+      "sha256": "e301c85a96afd3a87c29fe1ad22409499c053344cae52d10e4720ebb8f5bba46",
+      "bytes": 1223
+    },
+    {
+      "destination": "usvg/tree/path.rs",
+      "sha256": "597dea7bc3d7655803feec747b39ffad13c69c1110c366320fa0090e1958bc93",
+      "bytes": 3139
+    },
+    {
+      "destination": "usvg/tree/path_methods.rs",
+      "sha256": "4b7a38b7a58e64e4b71f4f52a97efc986f3e426ee1e989c7fbed86bad869df86",
+      "bytes": 3552
+    },
+    {
+      "destination": "usvg/tree/path_paint_order.rs",
+      "sha256": "f96c7a672294f9333da4e9ed5e81fbf799b3eca34fce70ba44f9c099aafc8d73",
+      "bytes": 550
+    },
+    {
+      "destination": "usvg/tree/style_compositing.rs",
+      "sha256": "a8194fc06c92cccf6f1001f783edbc3f436d01ad8de664f06bce2e8df4cd160a",
+      "bytes": 1873
+    },
+    {
+      "destination": "usvg/tree/style_rendering.rs",
+      "sha256": "22378056ffb01ca9906a53732b631ef2c3db7424cdedf7765c179db91ad7881b",
+      "bytes": 2927
+    },
+    {
+      "destination": "usvg/tree/style_stroke.rs",
+      "sha256": "d468ed12fe6fbe0dc89b84384c20e66afa672f3e0d81696918b27ec1ccb21321",
+      "bytes": 4276
+    },
+    {
+      "destination": "usvg/tree/style_values.rs",
+      "sha256": "aae728ef40a1982a4a3545768e060b356852539de6af65d431bab2966d83672b",
+      "bytes": 1994
     }
   ]
 }
