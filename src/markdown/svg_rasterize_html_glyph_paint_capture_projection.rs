@@ -1,7 +1,9 @@
 use super::{ACTIVE, MAX_GLYPHS_PER_EVENT, Snapshot};
 use resvg::usvg;
 
-pub(super) fn selected_projection(snapshot: &Snapshot) -> serde_json::Value {
+pub(in crate::markdown::svg_rasterize) fn selected_projection(
+    snapshot: &Snapshot,
+) -> serde_json::Value {
     serde_json::Value::Array(
         snapshot
             .events
@@ -21,7 +23,9 @@ pub(super) fn selected_projection(snapshot: &Snapshot) -> serde_json::Value {
     )
 }
 
-pub(super) fn selected_route_projection(snapshot: &Snapshot) -> serde_json::Value {
+pub(in crate::markdown::svg_rasterize) fn selected_route_projection(
+    snapshot: &Snapshot,
+) -> serde_json::Value {
     serde_json::Value::Array(snapshot.routes.clone())
 }
 
