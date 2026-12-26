@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 /*!
 `usvg` (micro SVG) is an [SVG] parser that tries to solve most of SVG complexity.

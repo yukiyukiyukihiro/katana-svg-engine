@@ -24,16 +24,16 @@
     "harfrustAlias": "usvg harfrust:: becomes svg_harfrust:: (original 0.12 dependency identity)",
     "enabledFeaturePredicates": "The original enabled feature counts are retained per file; constant evaluation removes 79 true cfg attributes and four false branches. OS and test conditions are retained; KRR has no optional public SVG-engine feature contract.",
     "allowAttributes": "The original 46 allow attributes are retained verbatim. Two scoped boundary attributes permit observed external Clippy lints (22 in usvg/lib.rs, 18 in resvg/lib.rs) plus unused_imports. Four resvg lints already allowed upstream are omitted from the added list to avoid duplicate attributes. No blanket all, non_minimal_cfg, unsafe-code override, or additional exclusion is introduced.",
-    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units. Transform parsing shares one conversion and reports syntax failures at debug level. Invalid syntax and singular matrices keep their distinct handling. Image rendering policy and its tests are separate local modules. Filter error recovery and canvas reset share the existing transparent PixmapExt::clear operation."
+    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units. Transform parsing shares one conversion and reports syntax failures at debug level. Invalid syntax and singular matrices keep their distinct handling. Image rendering policy and its tests are separate local modules. Filter error recovery and canvas reset share the existing transparent PixmapExt::clear operation. Filter effects, parser conversions, the SVG node model and font selection are separated into modules. localFiles includes the adapted entry points and all extracted modules. Public drawing and text interfaces remain unchanged."
   },
   "files": [
     {
       "source": "crates/usvg/src/lib.rs",
       "destination": "usvg/lib.rs",
       "sourceSha256": "5660bd30e03e5e5421a58f218b3d3c18774b53a12be81d7421739547329f4f36",
-      "transplantedSha256": "283aa3bca14d9c3d508fc41b3856b8e39e788c1809e35ee65b71519c6bde9afd",
+      "transplantedSha256": "4d8005f8816c3e8ffafa444df123f3efea415b9ea13e44de8ba32615457a20da",
       "sourceBytes": 2665,
-      "transplantedBytes": 3334,
+      "transplantedBytes": 3340,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {
@@ -60,9 +60,9 @@
       "source": "crates/usvg/src/parser/converter.rs",
       "destination": "usvg/parser/converter.rs",
       "sourceSha256": "e658958b50f48996944cc8cb2025cd2c40cd9acadcd00d993e733806758f0a50",
-      "transplantedSha256": "92dcdb6827c28962a5b02ce2b76ac7bfa7f53a1985e1adba88547f18feb42b46",
+      "transplantedSha256": "371c78034409982b34a7430cf536adb16c9df3c018b515afd0691febe0926ddd",
       "sourceBytes": 37306,
-      "transplantedBytes": 36471,
+      "transplantedBytes": 1645,
       "adaptations": {
         "cratePaths": 6,
         "enabledFeaturePredicates": {
@@ -127,9 +127,9 @@
       "source": "crates/usvg/src/parser/mod.rs",
       "destination": "usvg/parser/mod.rs",
       "sourceSha256": "ebf56fe3aeddfda8b230d947c00d53e0a9d0b3d90b03cf5032456311ccf4bd7c",
-      "transplantedSha256": "f95e498df5c5e34acc4ee04353fe6dfd0583d8cefdf300b8c34feace096cc4da",
+      "transplantedSha256": "7597da0271c22b27e0fb187be390b086b1121ab0195512bfe185ed6874adb874",
       "sourceBytes": 6283,
-      "transplantedBytes": 6228,
+      "transplantedBytes": 6305,
       "adaptations": {
         "cratePaths": 2,
         "enabledFeaturePredicates": {
@@ -200,9 +200,9 @@
       "source": "crates/usvg/src/parser/svgtree/mod.rs",
       "destination": "usvg/parser/svgtree/mod.rs",
       "sourceSha256": "2e0c2d815903e2a2310229cb18796b294a5ee139c474d041c4e07dacf20ecf70",
-      "transplantedSha256": "191e07ab5f5f3aafae08a1070d8a8f484aa3882bc78cc4ddf6398ddbf5ffcf93",
+      "transplantedSha256": "af6d8357035e07ae1fa99cd77ea4f4a76c229aa7e83730b658c7fe2dfd4ddc13",
       "sourceBytes": 32110,
-      "transplantedBytes": 33586,
+      "transplantedBytes": 1428,
       "adaptations": {
         "cratePaths": 1,
         "enabledFeaturePredicates": {},
@@ -345,9 +345,9 @@
       "source": "crates/usvg/src/text/mod.rs",
       "destination": "usvg/text/mod.rs",
       "sourceSha256": "4fe878e63464b869202c0e85c574fc5e12211b659b4a030fabaa4e28a975b88f",
-      "transplantedSha256": "ca040145e9a80fcb44d93263cb5c2024a4511631c8a89c067dd0741432358b9f",
+      "transplantedSha256": "87f7048fd8bc046793c9d6e002bc5c09407827007613e7e8d2ab43c71eef4838",
       "sourceBytes": 9109,
-      "transplantedBytes": 10074,
+      "transplantedBytes": 5785,
       "adaptations": {
         "cratePaths": 3,
         "enabledFeaturePredicates": {},
@@ -557,9 +557,9 @@
       "source": "crates/resvg/src/filter/mod.rs",
       "destination": "resvg/filter/mod.rs",
       "sourceSha256": "478810f477d240503d51881920dba43958d32aab69a8b293b074f132cecd8bf9",
-      "transplantedSha256": "56fa4efc52ee9f7c2c72a2a860ab8c00182010eb95829cdf7f65b2122627c2cc",
+      "transplantedSha256": "94ba1eefe11ec4d02cb2e17a2f8f210a0467a71617654622c2edd10cf927219e",
       "sourceBytes": 36494,
-      "transplantedBytes": 41132,
+      "transplantedBytes": 2505,
       "adaptations": {
         "cratePaths": 4,
         "enabledFeaturePredicates": {},
@@ -624,9 +624,9 @@
       "source": "crates/resvg/src/lib.rs",
       "destination": "resvg/lib.rs",
       "sourceSha256": "d90f2f77488c28ff6e79ce334dcffdb05eefc5fcfd718ba1d0316c023c8f19f3",
-      "transplantedSha256": "bf90ee64c7356dfbbd60f8db61dafe63417eaf8f0d3376552d0551fda8dc2320",
+      "transplantedSha256": "e4b605622b5ecc45a6193237b748b676d5df684fd13b86b35d8037727c05cbd9",
       "sourceBytes": 2909,
-      "transplantedBytes": 3624,
+      "transplantedBytes": 3706,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {},
@@ -709,6 +709,246 @@
       "destination": "usvg/parser/transform_attribute.rs",
       "sha256": "6a0efb85a9086310892172ef2b1ad9c3dc6a4d13fd1e15dcf01d1049759f9458",
       "bytes": 577
+    },
+    {
+      "destination": "resvg/filter/filter_blend_composite.rs",
+      "sha256": "f01cd7bfc4874551de61ba6551ae8d9e95d1f9cf6b3daf596558172fa13ebf19",
+      "bytes": 4193
+    },
+    {
+      "destination": "resvg/filter/filter_blur_offset.rs",
+      "sha256": "77448345c9edbb647b8a4b5cc82f5ea86c27b9688b1a92fad557eac9f0a39405",
+      "bytes": 1661
+    },
+    {
+      "destination": "resvg/filter/filter_color_tables.rs",
+      "sha256": "3e3349aafc475b929e0b48a60526af1f8c5b3fc035191b394f711bc7b9f0f4a7",
+      "bytes": 4574
+    },
+    {
+      "destination": "resvg/filter/filter_context.rs",
+      "sha256": "89540aedc30b5214a15b35e2851da3069a2d7406af03714cbe6583c6b7be2185",
+      "bytes": 6167
+    },
+    {
+      "destination": "resvg/filter/filter_displacement_turbulence.rs",
+      "sha256": "ae996f1e39d45eae7a046c2758c9abea888bbd15fe030d64b396ab25bea8b155",
+      "bytes": 2273
+    },
+    {
+      "destination": "resvg/filter/filter_flood_tile_image.rs",
+      "sha256": "ed39989fabb4f74c40de3c86e31e1858e9e5366c8bf68f6228711fbae62779bc",
+      "bytes": 2470
+    },
+    {
+      "destination": "resvg/filter/filter_image_state.rs",
+      "sha256": "5f2dad139d268df2e2d20c9b33f4634e02c7a61bd14d07d969047af789a9859b",
+      "bytes": 2427
+    },
+    {
+      "destination": "resvg/filter/filter_input.rs",
+      "sha256": "6db2863d156be085c8a6c4591ce0f54bbd2c783ab631d845d3f12fa6321ed9d6",
+      "bytes": 2266
+    },
+    {
+      "destination": "resvg/filter/filter_lighting.rs",
+      "sha256": "88b8a8b66789dbcfabad78627dc3ba8c455bc3c5e60d1ce168055462b24ae470",
+      "bytes": 3001
+    },
+    {
+      "destination": "resvg/filter/filter_output.rs",
+      "sha256": "9bd9585d38cb097d4c9b24a6ee5be4ccac3f23dfe59a5dcac05a1e1625fee164",
+      "bytes": 2007
+    },
+    {
+      "destination": "resvg/filter/filter_pipeline.rs",
+      "sha256": "5613675fccfdb0841619e452bf470b45c3dd8670f4e71650fae7de161339c90c",
+      "bytes": 4881
+    },
+    {
+      "destination": "resvg/filter/filter_pixel.rs",
+      "sha256": "2a89393498a8649d295b944b99d6545cfd9608af29b5209983b0afebf5548b2b",
+      "bytes": 4104
+    },
+    {
+      "destination": "resvg/filter/filter_pixel_effects.rs",
+      "sha256": "a7e73ececba69bac2377d65271160f4b4c5238183e8d7eea3755495606eb8ac0",
+      "bytes": 2335
+    },
+    {
+      "destination": "resvg/filter/filter_shadow.rs",
+      "sha256": "de9666786d78c6beb167436a585a1d252cf169056d5a7fd48502caa0b7c5a4d4",
+      "bytes": 2555
+    },
+    {
+      "destination": "resvg/filter/mod.rs",
+      "sha256": "94ba1eefe11ec4d02cb2e17a2f8f210a0467a71617654622c2edd10cf927219e",
+      "bytes": 2505
+    },
+    {
+      "destination": "resvg/lib.rs",
+      "sha256": "e4b605622b5ecc45a6193237b748b676d5df684fd13b86b35d8037727c05cbd9",
+      "bytes": 3706
+    },
+    {
+      "destination": "usvg/lib.rs",
+      "sha256": "4d8005f8816c3e8ffafa444df123f3efea415b9ea13e44de8ba32615457a20da",
+      "bytes": 3340
+    },
+    {
+      "destination": "usvg/parser/converter.rs",
+      "sha256": "371c78034409982b34a7430cf536adb16c9df3c018b515afd0691febe0926ddd",
+      "bytes": 1645
+    },
+    {
+      "destination": "usvg/parser/converter/cache.rs",
+      "sha256": "288cc2b8ae118a05ac6c97c2195becfe5110fbf23bbef87e54f0134bd10be7ae",
+      "bytes": 5014
+    },
+    {
+      "destination": "usvg/parser/converter/cache_ids.rs",
+      "sha256": "20bd46776f26427c2defa42499b7d47fab81a1209f813af78537fcc60fe1d6b5",
+      "bytes": 2876
+    },
+    {
+      "destination": "usvg/parser/converter/group.rs",
+      "sha256": "1cb78e9f635fc7b4bff9dcb45861f4991fdea8bbac5b83b24501a2d8dd9a8bf8",
+      "bytes": 5084
+    },
+    {
+      "destination": "usvg/parser/converter/node.rs",
+      "sha256": "c9c8455f35b9757dc7877f34e6686206963f82e5860ba7817e447cb7eed1a306",
+      "bytes": 3123
+    },
+    {
+      "destination": "usvg/parser/converter/paint_order.rs",
+      "sha256": "440269ddebf176755184daf864966e7481a12a8aee79c4a5d3b61ba794b31e3a",
+      "bytes": 1859
+    },
+    {
+      "destination": "usvg/parser/converter/path.rs",
+      "sha256": "316f472136a17bb1d8f1f8d36fc611d33e76dbdf0e43cb50488b3f057acdbb51",
+      "bytes": 5220
+    },
+    {
+      "destination": "usvg/parser/converter/root_finish.rs",
+      "sha256": "d517d743736606f6b4a2a7ca422abfe869e13a2aa0e272ee8f7dfdea034b1ea1",
+      "bytes": 5598
+    },
+    {
+      "destination": "usvg/parser/converter/root_init.rs",
+      "sha256": "24d931f2f8dc1e934f21b7fa589a9db66cebe7007755d7e43e8c5feb22fd7ecc",
+      "bytes": 3374
+    },
+    {
+      "destination": "usvg/parser/converter/routing.rs",
+      "sha256": "32154acf8e468654d5674e46086d74f899d0691d8b1d89e4de4827f156d4bab4",
+      "bytes": 4408
+    },
+    {
+      "destination": "usvg/parser/converter/state.rs",
+      "sha256": "799016cabee16b4e0f2fed06d90798ff7a805f3aac05a6bd79fd212becbbb123",
+      "bytes": 908
+    },
+    {
+      "destination": "usvg/parser/converter/transform.rs",
+      "sha256": "93dfc46381a1a2a0048906b65af99a4cf033c42a5ed05dae85fbbaf16caa8039",
+      "bytes": 2138
+    },
+    {
+      "destination": "usvg/parser/mod.rs",
+      "sha256": "7597da0271c22b27e0fb187be390b086b1121ab0195512bfe185ed6874adb874",
+      "bytes": 6305
+    },
+    {
+      "destination": "usvg/parser/svgtree/attribute_inheritance.rs",
+      "sha256": "7a227d608475febaf81c14633c54548e7d4ea322eb8174b7725ee76a30bb90ce",
+      "bytes": 2977
+    },
+    {
+      "destination": "usvg/parser/svgtree/attribute_presentation.rs",
+      "sha256": "eb7dae79ed607d7df042589b1db50abb5716c8938050060cd91e6e293cfa8c7f",
+      "bytes": 3475
+    },
+    {
+      "destination": "usvg/parser/svgtree/document.rs",
+      "sha256": "5853c3ce515450bc9f5016e6d03e50c29a5222ace765643ddb50b7ede382fbd0",
+      "bytes": 3565
+    },
+    {
+      "destination": "usvg/parser/svgtree/element_kinds.rs",
+      "sha256": "320a9d2c7a551566fde910518b47d22ad0e6930f470c5a76897340d42c9ec45e",
+      "bytes": 841
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_basic.rs",
+      "sha256": "2be124624438dcf1c8dff3de9f33a57f28a649868480706299688b4408da8838",
+      "bytes": 3130
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_blend.rs",
+      "sha256": "9acaa377cf1e2097cb7bf81f6e422cdbdceeb5ce7687a2aa1c1b068aa7ff89c6",
+      "bytes": 1708
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_paint.rs",
+      "sha256": "83611fe10bc9e5e57289bab0e522b04b4d075b2859ff95ce070fa9e5f2330937",
+      "bytes": 3135
+    },
+    {
+      "destination": "usvg/parser/svgtree/mod.rs",
+      "sha256": "af6d8357035e07ae1fa99cd77ea4f4a76c229aa7e83730b658c7fe2dfd4ddc13",
+      "bytes": 1428
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_attributes.rs",
+      "sha256": "c54ad586ca16589b7b1591599324895cbbd24a58c50f53483812f3e8feeea3ad",
+      "bytes": 3948
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_identity.rs",
+      "sha256": "3a2c7781c2129363dc152c459eed26551b710211d460321207334aedd5998f36",
+      "bytes": 1738
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_iterators.rs",
+      "sha256": "d3feeca0a268cad7e3d61002edbd97b50c09168bd392f46235da778d3fa63620",
+      "bytes": 5230
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_model.rs",
+      "sha256": "087a740ab68cf59c4e6a040039883dbfad53d80756884eba2c97a5e389073d9b",
+      "bytes": 2416
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_relationships.rs",
+      "sha256": "42638f1116597bff252ab4ccfbc2282dbb6bddc8f354913cde7427b2cbcdd0b2",
+      "bytes": 3123
+    },
+    {
+      "destination": "usvg/text/font_loader.rs",
+      "sha256": "4af705cfb4aa4a0c568251434afa7b88e6ca53b5ac472e695a37e450b189712b",
+      "bytes": 2185
+    },
+    {
+      "destination": "usvg/text/font_selection.rs",
+      "sha256": "8ba3f59aae12b6d6ef6515e195d3c1199b5d7b7a9445ce817d050b1386076787",
+      "bytes": 4652
+    },
+    {
+      "destination": "usvg/text/layout_cached_shaping.rs",
+      "sha256": "472da95f1dc0678149403e718409419e9ad42aaacd27ade02a2966ee6419c3ca",
+      "bytes": 5364
+    },
+    {
+      "destination": "usvg/text/layout_font_dispatch.rs",
+      "sha256": "917de80835210b5a9d29bf37a3dcad47bc0a1521b4f42576c18f9d36b0fc7d9d",
+      "bytes": 3335
+    },
+    {
+      "destination": "usvg/text/mod.rs",
+      "sha256": "87f7048fd8bc046793c9d6e002bc5c09407827007613e7e8d2ab43c71eef4838",
+      "bytes": 5785
     }
   ]
 }

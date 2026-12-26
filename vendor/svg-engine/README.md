@@ -7,8 +7,13 @@ Apache-2.0 / MITのライセンス本文を同梱する。
 
 `usvg/` は元の `crates/usvg/src/`、`resvg/` は `crates/resvg/src/` に対応する。
 相対階層を保持した48個のRustファイルを収録し、両方の `main.rs` は含めない。
-独自の画像縮小処理、縮小方針、画像テスト、変換属性の解釈は移植元と区別し、
-`PROVENANCE.json` の `localFiles` で各ファイルのサイズと SHA256 を検証する。
+独自の画像縮小処理と変換属性の解釈に加え、フィルタ効果、SVG の変換、ノード走査、
+書体選択を分離した。変更した入口と分離先は `PROVENANCE.json` の `localFiles` に
+サイズと SHA256 を記録し、開発元のファイルと同じ行数検査の対象にする。
+`files` の移植元のパスと SHA256 は元の記録を保持する。
+
+`usvg/text/layout.rs` と `usvg/tree/mod.rs` は作業開始前から移植記録と現在のバイト列が
+一致していない。今回変更していないため、照合済みのファイルには含めない。
 元ソース内の `cfg(test)` とテスト2件は保持する。別crateのmanifest、CLI、外部fixture、
 crate外を参照するREADMEのsymlinkは持ち込まない。
 

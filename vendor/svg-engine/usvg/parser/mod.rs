@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 mod clippath;
 mod converter;
@@ -90,7 +90,8 @@ impl crate::svg_engine::usvg::Tree {
     /// Can contain an SVG string or a gzip compressed data.
     pub fn from_data(data: &[u8], opt: &Options) -> Result<Self, Error> {
         let decompressed;
-        let bytes = if data.starts_with(&[0x1f, 0x8b]) {
+        const GZIP_SIGNATURE: [u8; 2] = [0x1f, 0x8b];
+        let bytes = if data.starts_with(&GZIP_SIGNATURE) {
             decompressed = decompress_svgz(data)?;
             decompressed.as_slice()
         } else {
@@ -115,13 +116,13 @@ impl crate::svg_engine::usvg::Tree {
             default_size: opt.default_size,
             image_href_resolver: ImageHrefResolver {
                 resolve_data: Box::new(|a, b, c| (opt.image_href_resolver.resolve_data)(a, b, c)),
-                // External images should be ignored.
+                /* External images should be ignored. */
                 resolve_string: Box::new(|_, _| None),
             },
-            // In the referenced SVG, we start with the unmodified user-provided
-            // fontdb, not the one from the cache.
+            /* In the referenced SVG, we start with the unmodified user-provided */
+            /* fontdb, not the one from the cache. */
             fontdb: opt.fontdb.clone(),
-            // Can't clone the resolver, so we create a new one that forwards to it.
+            /* Can't clone the resolver, so we create a new one that forwards to it. */
             font_resolver: nested_font_resolver(opt),
             ..Options::default()
         };
@@ -182,7 +183,7 @@ pub fn decompress_svgz(data: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 #[inline]
-pub(crate) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
+pub(super) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
     debug_assert!(min.is_finite());
     debug_assert!(max.is_finite());
 
@@ -191,7 +192,7 @@ pub(crate) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
     } else if val >= min {
         val
     } else {
-        // Catches `val < min` as well as a NaN `val`.
+        /* Catches `val < min` as well as a NaN `val`. */
         min
     }
 }

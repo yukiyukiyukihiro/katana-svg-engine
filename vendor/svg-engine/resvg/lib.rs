@@ -1,5 +1,5 @@
-// Copyright 2017 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2017 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 /*!
 [resvg](https://github.com/linebender/resvg) is an SVG rendering library.
@@ -107,11 +107,12 @@ impl<T> OptionLog for Option<T> {
 }
 
 fn max_filter_bbox(width: u32, height: u32) -> tiny_skia::IntRect {
+    const FILTER_REGION_SCALE: u32 = 5;
     tiny_skia::IntRect::from_xywh(
         i32::try_from(width).unwrap_or(i32::MAX).saturating_mul(-2),
         i32::try_from(height).unwrap_or(i32::MAX).saturating_mul(-2),
-        width.saturating_mul(5),
-        height.saturating_mul(5),
+        width.saturating_mul(FILTER_REGION_SCALE),
+        height.saturating_mul(FILTER_REGION_SCALE),
     )
     .unwrap_or_else(|| {
         tiny_skia::IntRect::from_ltrb(i32::MIN / 2, i32::MIN / 2, i32::MAX / 2, i32::MAX / 2)
