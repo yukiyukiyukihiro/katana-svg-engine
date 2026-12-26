@@ -2,6 +2,9 @@ use super::{TestResult, requested_font};
 use crate::svg_engine::usvg::{self, layout::DatabaseExt};
 use std::sync::Arc;
 
+#[path = "svg_engine_text_layout_fallback_file_tests.rs"]
+mod fallback_file_tests;
+
 const PRIMARY: &[u8] = include_bytes!(
     "../tests/svg-engine-fixtures/upstream/resvg/tests/fonts/Yellowtail-Regular.ttf"
 );
@@ -82,34 +85,6 @@ fn assert_fallback_glyphs(
         assert_eq!(actual.byte_idx.value(), expected.byte_idx.value());
         assert_eq!(actual.font.id, fallback_id);
     }
-}
-
-#[test]
-fn removed_font_file_produces_no_glyphs_after_face_resolution() -> TestResult<()> {
-    let file = tempfile::NamedTempFile::new()?;
-    std::fs::write(file.path(), PRIMARY)?;
-    let mut database = usvg::fontdb::Database::new();
-    database.load_font_file(file.path())?;
-    let id = database.faces().next().ok_or("font file has no face")?.id;
-    let font = database
-        .load_font(id, &[])
-        .ok_or("font cannot be resolved")?;
-    file.close()?;
-    let mut database = Arc::new(database);
-    assert!(database.face(id).is_some());
-    let glyphs = usvg::layout::shape_text(
-        "A",
-        Arc::new(font),
-        false,
-        false,
-        &requested_font()?,
-        FONT_SIZE,
-        usvg::FontOpticalSizing::Auto,
-        &usvg::FontResolver::default(),
-        &mut database,
-    );
-    assert!(glyphs.is_empty());
-    Ok(())
 }
 
 #[test]
