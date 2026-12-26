@@ -82,17 +82,8 @@ pub(super) fn build_html_font_db(request: &HtmlFontRequest) -> usvg::fontdb::Dat
         &mut loaded_paths,
     );
     load_fallback_font_paths(request, &mut database, &mut loaded_paths);
-    /* WHY: ChromeのmacOS CSS weightはHiraginoのW番号をOS/2 weightと別に解釈する。 */
     #[cfg(target_os = "macos")]
-    {
-        normalize_macos_hiragino_weights(&mut database, request);
-        if request.families.iter().any(|name| name == "osaka-mono") {
-            system::platform::japanese::identify_monospace(&mut database);
-        }
-        if interface_bold_cjk_request(request) {
-            let _ = register_interface_bold(&mut database);
-        }
-    }
+    apply_macos_face_rules(&mut database, request);
     configure_html_generic_families(&mut database);
     database
 }
@@ -169,3 +160,15 @@ mod platform_tests;
 #[cfg(test)]
 #[path = "svg_rasterize_html_font_sources_tests.rs"]
 mod tests;
+
+/* WHY: ChromeのmacOS CSS weightはHiraginoのW番号をOS/2 weightと別に解釈する。 */
+#[cfg(target_os = "macos")]
+fn apply_macos_face_rules(database: &mut usvg::fontdb::Database, request: &HtmlFontRequest) {
+    normalize_macos_hiragino_weights(database, request);
+    if request.families.iter().any(|name| name == "osaka-mono") {
+        system::platform::japanese::identify_monospace(database);
+    }
+    if interface_bold_cjk_request(request) {
+        let _ = register_interface_bold(database);
+    }
+}
