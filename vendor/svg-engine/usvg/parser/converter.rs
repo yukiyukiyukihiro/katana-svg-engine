@@ -339,20 +339,7 @@ impl<'a, 'input: 'a> SvgNode<'a, 'input> {
             None => return true,
         };
 
-        let ts = match svgtypes::Transform::from_str(attr) {
-            Ok(v) => v,
-            Err(_) => return true,
-        };
-
-        let ts = Transform::from_row(
-            ts.a as f32,
-            ts.b as f32,
-            ts.c as f32,
-            ts.d as f32,
-            ts.e as f32,
-            ts.f as f32,
-        );
-        ts.is_valid()
+        super::transform_attribute::parse(attr).is_none_or(|ts| ts.is_valid())
     }
 
     pub fn is_visible_element(&self, opt: &crate::svg_engine::usvg::Options) -> bool {

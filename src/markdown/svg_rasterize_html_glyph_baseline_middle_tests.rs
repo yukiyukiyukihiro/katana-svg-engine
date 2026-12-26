@@ -1,13 +1,16 @@
-#[cfg(target_os = "macos")]
-use super::Policy;
 use super::{FaceMetadata, raw_x_height, valid_face_metrics};
-use crate::markdown::svg_rasterize::{
-    font::html_font_db_for_text, html_glyph::HtmlGlyphRasterizer,
-};
+use crate::markdown::svg_rasterize::html_glyph::HtmlGlyphRasterizer;
 use resvg::usvg::{Node, Options, Tree};
 
 #[path = "svg_rasterize_html_glyph_baseline_middle_scale_tests.rs"]
 mod scale_tests;
+
+#[path = "svg_rasterize_html_glyph_baseline_middle_support.rs"]
+mod support;
+use support::{
+    MiddlePolicyCase, architecture_cache_tree, assert_rejected_middle_policy, middle_fixture_tree,
+    prepared_architecture_origin,
+};
 
 const FONT_UNITS_PER_EM: f32 = 1000.0;
 const FONT_ASCENT: f32 = 800.0;
@@ -104,28 +107,6 @@ fn middle_policy_rejects_a_binary_only_face() -> Result<(), String> {
     )
 }
 
-enum MiddlePolicyCase {
-    BinaryOnlyFace,
-    MixedRequestedFonts,
-}
-
-fn assert_rejected_middle_policy(
-    tree: &Tree,
-    missing_message: &str,
-    case: MiddlePolicyCase,
-) -> Result<(), String> {
-    let Some(Node::Text(text)) = tree.node_by_id("run") else {
-        return Err(missing_message.to_owned());
-    };
-    if matches!(case, MiddlePolicyCase::MixedRequestedFonts) {
-        assert!(text.chunks()[0].spans().len() > 1);
-    }
-    assert!(super::super::uniform_policy(text).is_some());
-    let rasterizer = HtmlGlyphRasterizer::new(tree.fontdb());
-    assert!(super::super::resolved_policy(&rasterizer, text)?.is_none());
-    Ok(())
-}
-
 #[cfg(target_os = "macos")]
 #[test]
 fn middle_policy_rejects_mixed_requested_font_descriptors() -> Result<(), String> {
@@ -203,60 +184,6 @@ fn resolved_middle_shift_matches_architecture_control_origin_delta() -> Result<(
 }
 
 #[cfg(target_os = "macos")]
-fn prepared_architecture_origin() -> Result<(Policy, super::super::super::PreparedSpan), String> {
-    let tree = architecture_origin_tree()?;
-    let Some(Node::Text(text)) = tree.node_by_id("run") else {
-        return Err("middle origin text missing".to_owned());
-    };
-    if text.chunks().len() != 1 || text.chunks()[0].spans().len() != 1 {
-        return Err("middle origin must use one source span".to_owned());
-    }
-    let rasterizer = HtmlGlyphRasterizer::new(tree.fontdb());
-    let policy = super::super::resolved_policy(&rasterizer, text)?
-        .ok_or("middle origin policy rejected".to_owned())?;
-    let super::super::super::Prepared::Ready(mut spans) = rasterizer.prepare(text)? else {
-        return Err("middle origin text was not prepared".to_owned());
-    };
-    let span = spans.pop().ok_or("middle origin span missing")?;
-    if !spans.is_empty() {
-        return Err("middle origin prepared multiple spans".to_owned());
-    }
-    let primary_shift = policy
-        .primary_shift
-        .ok_or("middle origin policy omitted primary correction")?;
-    assert_eq!(span.baseline_shift, primary_shift);
-    Ok((policy, span))
-}
-
-#[cfg(target_os = "macos")]
-fn middle_fixture_tree(source: &str, font_families: &str, sample: &str) -> Result<Tree, String> {
-    let database = html_font_db_for_text(font_families, sample);
-    Tree::from_str(
-        source,
-        &Options {
-            fontdb: database,
-            ..Options::default()
-        },
-    )
-    .map_err(|error| error.to_string())
-}
-
-#[cfg(target_os = "macos")]
-fn architecture_cache_tree() -> Result<Tree, String> {
-    let source = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><text id="run" x="0" y="20" dy="1" dominant-baseline="middle"><tspan font-family="Trebuchet MS" font-size="{ARCHITECTURE_CACHE_SPAN_FONT_SIZE}">SVG</tspan><tspan font-family="Trebuchet MS" font-size="{ARCHITECTURE_CACHE_SPAN_FONT_SIZE}"> cache</tspan></text></svg>"#
-    );
-    middle_fixture_tree(&source, "Trebuchet MS", "SVG cache")
-}
-
-#[cfg(target_os = "macos")]
-fn architecture_origin_tree() -> Result<Tree, String> {
-    let source = format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><text id="run" y="{ARCHITECTURE_TEXT_Y}" transform="scale({ARCHITECTURE_CSS_SCALE})" dominant-baseline="middle"><tspan x="0" y="{ARCHITECTURE_TSPAN_Y_EM}em" dy="{ARCHITECTURE_TSPAN_DY_EM}em" font-family="Trebuchet MS" font-size="{ARCHITECTURE_SOURCE_FONT_SIZE}">Markdown</tspan></text></svg>"#
-    );
-    middle_fixture_tree(&source, "Trebuchet MS", "Markdown")
-}
-
 fn metadata(x_height: Option<f32>) -> FaceMetadata {
     FaceMetadata {
         upem: FONT_UNITS_PER_EM,

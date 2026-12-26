@@ -23,17 +23,17 @@
     "resvgUsvgPaths": "resvg/lib.rs retains its used internal alias; all other resvg usvg:: paths become crate::svg_engine::usvg::",
     "harfrustAlias": "usvg harfrust:: becomes svg_harfrust:: (original 0.12 dependency identity)",
     "enabledFeaturePredicates": "The original enabled feature counts are retained per file; constant evaluation removes 79 true cfg attributes and four false branches. OS and test conditions are retained; KRR has no optional public SVG-engine feature contract.",
-    "allowAttributes": "The original 46 allow attributes are retained verbatim. Two scoped boundary attributes permit observed external Clippy lints (22 in usvg/lib.rs, 18 in resvg/lib.rs) plus dead_code and unused_imports. Four resvg lints already allowed upstream are omitted from the added list to avoid duplicate attributes. No blanket all, non_minimal_cfg, unsafe-code override, or additional exclusion is introduced.",
-    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units."
+    "allowAttributes": "The original 46 allow attributes are retained verbatim. Two scoped boundary attributes permit observed external Clippy lints (22 in usvg/lib.rs, 18 in resvg/lib.rs) plus unused_imports. Four resvg lints already allowed upstream are omitted from the added list to avoid duplicate attributes. No blanket all, non_minimal_cfg, unsafe-code override, or additional exclusion is introduced.",
+    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units. Transform parsing shares one conversion and reports syntax failures at debug level. Invalid syntax and singular matrices keep their distinct handling. Image rendering policy and its tests are separate local modules. Filter error recovery and canvas reset share the existing transparent PixmapExt::clear operation."
   },
   "files": [
     {
       "source": "crates/usvg/src/lib.rs",
       "destination": "usvg/lib.rs",
       "sourceSha256": "5660bd30e03e5e5421a58f218b3d3c18774b53a12be81d7421739547329f4f36",
-      "transplantedSha256": "15fabe610787a1ba7905b45fe2d9c07f8fa0c2dbf5b8204f719fea3c0c48bed0",
+      "transplantedSha256": "283aa3bca14d9c3d508fc41b3856b8e39e788c1809e35ee65b71519c6bde9afd",
       "sourceBytes": 2665,
-      "transplantedBytes": 3349,
+      "transplantedBytes": 3334,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {
@@ -60,9 +60,9 @@
       "source": "crates/usvg/src/parser/converter.rs",
       "destination": "usvg/parser/converter.rs",
       "sourceSha256": "e658958b50f48996944cc8cb2025cd2c40cd9acadcd00d993e733806758f0a50",
-      "transplantedSha256": "80af82b3c4d1db7158355098b1f09d76fa49ca1ee0c2262f57fe0dd9b76ad698",
+      "transplantedSha256": "92dcdb6827c28962a5b02ce2b76ac7bfa7f53a1985e1adba88547f18feb42b46",
       "sourceBytes": 37306,
-      "transplantedBytes": 36745,
+      "transplantedBytes": 36471,
       "adaptations": {
         "cratePaths": 6,
         "enabledFeaturePredicates": {
@@ -127,9 +127,9 @@
       "source": "crates/usvg/src/parser/mod.rs",
       "destination": "usvg/parser/mod.rs",
       "sourceSha256": "ebf56fe3aeddfda8b230d947c00d53e0a9d0b3d90b03cf5032456311ccf4bd7c",
-      "transplantedSha256": "d479ccac7dd839c26ab70d2c6539d78c2faec09215a9da9c356b54fb6100b3da",
+      "transplantedSha256": "f95e498df5c5e34acc4ee04353fe6dfd0583d8cefdf300b8c34feace096cc4da",
       "sourceBytes": 6283,
-      "transplantedBytes": 6203,
+      "transplantedBytes": 6228,
       "adaptations": {
         "cratePaths": 2,
         "enabledFeaturePredicates": {
@@ -200,9 +200,9 @@
       "source": "crates/usvg/src/parser/svgtree/mod.rs",
       "destination": "usvg/parser/svgtree/mod.rs",
       "sourceSha256": "2e0c2d815903e2a2310229cb18796b294a5ee139c474d041c4e07dacf20ecf70",
-      "transplantedSha256": "36977b5cc72781e9f905b9390ca41a10dd1527a582611782253f05069221e23a",
+      "transplantedSha256": "191e07ab5f5f3aafae08a1070d8a8f484aa3882bc78cc4ddf6398ddbf5ffcf93",
       "sourceBytes": 32110,
-      "transplantedBytes": 33858,
+      "transplantedBytes": 33586,
       "adaptations": {
         "cratePaths": 1,
         "enabledFeaturePredicates": {},
@@ -557,9 +557,9 @@
       "source": "crates/resvg/src/filter/mod.rs",
       "destination": "resvg/filter/mod.rs",
       "sourceSha256": "478810f477d240503d51881920dba43958d32aab69a8b293b074f132cecd8bf9",
-      "transplantedSha256": "965cfe4e5dd69044292df049901fccfebfd642b562d041c965aecfc3b1f68c17",
+      "transplantedSha256": "56fa4efc52ee9f7c2c72a2a860ab8c00182010eb95829cdf7f65b2122627c2cc",
       "sourceBytes": 36494,
-      "transplantedBytes": 41168,
+      "transplantedBytes": 41132,
       "adaptations": {
         "cratePaths": 4,
         "enabledFeaturePredicates": {},
@@ -624,9 +624,9 @@
       "source": "crates/resvg/src/lib.rs",
       "destination": "resvg/lib.rs",
       "sourceSha256": "d90f2f77488c28ff6e79ce334dcffdb05eefc5fcfd718ba1d0316c023c8f19f3",
-      "transplantedSha256": "f70a83c5e1b8a79c710eb85071ca2e9e4ca624b0ea725fb66d8ea2c6887d1a2e",
+      "transplantedSha256": "bf90ee64c7356dfbbd60f8db61dafe63417eaf8f0d3376552d0551fda8dc2320",
       "sourceBytes": 2909,
-      "transplantedBytes": 3639,
+      "transplantedBytes": 3624,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {},
@@ -692,8 +692,23 @@
   "localFiles": [
     {
       "destination": "resvg/image_sampling.rs",
-      "sha256": "851a29abb7590aea5f9e2f36714c80288dad43bfeb21da57265cff87216e3cf1",
-      "bytes": 10519
+      "sha256": "70467a83ea8c5cc0ddf098cf96a36fb93f7a0d39e3bd50c6b1f2f1e461fa9dcd",
+      "bytes": 5032
+    },
+    {
+      "destination": "resvg/sampling_policy.rs",
+      "sha256": "6f437d1d01326a2d663dc0df284db185088e7ece853757ac3b8ae795db3d2d8f",
+      "bytes": 1437
+    },
+    {
+      "destination": "resvg/image_sampling_tests.rs",
+      "sha256": "e90b91785d26e64dde48ab5392df5c22ed7b38e945c6adf92db4110b9571ba30",
+      "bytes": 4209
+    },
+    {
+      "destination": "usvg/parser/transform_attribute.rs",
+      "sha256": "6a0efb85a9086310892172ef2b1ad9c3dc6a4d13fd1e15dcf01d1049759f9458",
+      "bytes": 577
     }
   ]
 }

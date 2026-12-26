@@ -13,6 +13,7 @@ mod shapes;
 mod style;
 mod svgtree;
 mod switch;
+mod transform_attribute;
 mod units;
 mod use_node;
 

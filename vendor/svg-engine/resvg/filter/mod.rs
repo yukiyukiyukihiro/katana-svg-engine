@@ -342,7 +342,7 @@ pub fn apply(
 
     // Clear on error.
     if result.is_err() {
-        source.fill(tiny_skia::Color::TRANSPARENT);
+        PixmapExt::clear(source);
     }
 
     match result {
@@ -1209,7 +1209,7 @@ fn apply_to_canvas(
 ) -> Result<(), Error> {
     let input = input.into_color_space(crate::svg_engine::usvg::filter::ColorInterpolation::SRGB)?;
 
-    pixmap.fill(tiny_skia::Color::TRANSPARENT);
+    PixmapExt::clear(pixmap);
     pixmap.draw_pixmap(
         region.x(),
         region.y(),

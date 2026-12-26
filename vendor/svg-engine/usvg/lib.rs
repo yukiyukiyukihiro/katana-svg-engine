@@ -53,7 +53,6 @@ and can focus just on the rendering part.
 
 /* WHY: 外部移植ソースの既存styleを保持し、KRR自身の実装には例外を広げない。 */
 #![allow(
-    dead_code,
     unused_imports,
     clippy::assign_op_pattern,
     clippy::cognitive_complexity,

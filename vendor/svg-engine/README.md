@@ -7,7 +7,8 @@ Apache-2.0 / MITのライセンス本文を同梱する。
 
 `usvg/` は元の `crates/usvg/src/`、`resvg/` は `crates/resvg/src/` に対応する。
 相対階層を保持した48個のRustファイルを収録し、両方の `main.rs` は含めない。
-加えて、KRR独自の画像縮小処理 `resvg/image_sampling.rs` を収録する。このファイルは移植元に存在せず、`PROVENANCE.json` の `localFiles` で独立してサイズとSHA256を検証する。
+独自の画像縮小処理、縮小方針、画像テスト、変換属性の解釈は移植元と区別し、
+`PROVENANCE.json` の `localFiles` で各ファイルのサイズと SHA256 を検証する。
 元ソース内の `cfg(test)` とテスト2件は保持する。別crateのmanifest、CLI、外部fixture、
 crate外を参照するREADMEのsymlinkは持ち込まない。
 
@@ -32,7 +33,7 @@ KRRの既存の有効動作を変えるものではない。
 
 元から存在する `allow` 属性46個は原文のまま保持した。
 KRRへの移植境界である `usvg/lib.rs` と `resvg/lib.rs` に限り、
-実測指摘のうち、定数cfg解決後に残る外部Clippy指摘と `dead_code` / `unused_imports` を対象にした
+実測指摘のうち、定数cfg解決後に残る外部Clippy指摘と `unused_imports` を対象にした
 限定 `allow` 属性を1個ずつ、計2個追加した。Clippy項目はusvgが22種類、resvgが18種類である。
 resvgの `identity_op` / `too_many_arguments` / `upper_case_acronyms` / `wrong_self_convention` は、
 元の属性による許可を保持し、追加リストでは重複させない。
@@ -45,6 +46,7 @@ resvgの `identity_op` / `too_many_arguments` / `upper_case_acronyms` / `wrong_s
 - radial gradientの書き出しでは、非ゼロの焦点半径 `fr` を保持する。
   再parseで焦点半径がゼロへ変わり色分布が失われる問題を、公開COLRv1フォントと
   正・ゼロ半径のSVG回帰で確認する。既定のゼロは省略し、既存の期待SVGは変更しない。
+- フィルター失敗時と再描画前の透明色による初期化は、同じ処理を持つ既存の `PixmapExt::clear` に集約した。
 - feDisplacementMapでは、callerがfilter scaleとcanvas transformを適用した倍率を渡す。
   sampler内でscaleを重ねて掛けず、premultiplied mapのRGBだけstraight化してから変位量を評価する。
   これは本家 [Issue 1160](https://github.com/linebender/resvg/issues/1160) の修正に基づき、
