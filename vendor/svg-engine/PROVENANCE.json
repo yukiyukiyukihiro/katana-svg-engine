@@ -1299,6 +1299,171 @@
       "destination": "resvg/filter/turbulence/tables.rs",
       "sha256": "0219f91aea033bf53bffc45afb5c65fbcf50c1e177e3708a7034ef5ca97c0905",
       "bytes": 2211
+    },
+    {
+      "destination": "usvg/parser/marker.rs",
+      "sha256": "02746bbef9a94a235cea6ff8bc4bd645f43c123ad63225d0f4e8e02eeb6fd949",
+      "bytes": 2677
+    },
+    {
+      "destination": "usvg/parser/marker/angles.rs",
+      "sha256": "42a03c6b45b2efc969728352328048e137b514c4dbc2776bcb4ce379b9252c99",
+      "bytes": 1866
+    },
+    {
+      "destination": "usvg/parser/marker/endpoints.rs",
+      "sha256": "d4c16a3f5d72c98fd21b7167ab426801cea3d531135de0d7cfa006b2ec0719cf",
+      "bytes": 2634
+    },
+    {
+      "destination": "usvg/parser/marker/junction.rs",
+      "sha256": "4bd31cf708398631318fb26ae659be057b628fca078c27fa4d88d2b3aa412b23",
+      "bytes": 3828
+    },
+    {
+      "destination": "usvg/parser/marker/placement.rs",
+      "sha256": "79aa883380d8aef54535402ce4088fa890e00ca62741d5cd04d444f086fbf3cb",
+      "bytes": 6385
+    },
+    {
+      "destination": "usvg/parser/marker/segments.rs",
+      "sha256": "ad180c1029bd559d5de255c6b62379abafff1aed76077d729accfb1466b1fbb4",
+      "bytes": 2877
+    },
+    {
+      "destination": "usvg/parser/mask.rs",
+      "sha256": "2f8e1e65ab5bfebaf0a60cd0894a97546e1ab243271631bc2c3ac13b2bed5e48",
+      "bytes": 4711
+    },
+    {
+      "destination": "usvg/parser/mask/region.rs",
+      "sha256": "72466876cceab8dc2e23072687c4bb746304cfeba298507e5affdf40afc02e94",
+      "bytes": 1742
+    },
+    {
+      "destination": "usvg/parser/paint_server.rs",
+      "sha256": "feff9d711debe392fcdf36d7c05da422d70ce52de05663c9d4d1fdde718e98b9",
+      "bytes": 4471
+    },
+    {
+      "destination": "usvg/parser/paint_server/bounds.rs",
+      "sha256": "f1bf07cd30faa26f6b257f5e5e90cbf331615e38ba4622cd426228ff077de169",
+      "bytes": 3472
+    },
+    {
+      "destination": "usvg/parser/paint_server/context.rs",
+      "sha256": "07c422436a7a380e9345b6162011c1a9b3f369fe7eee77bd65716284a8d384c7",
+      "bytes": 2565
+    },
+    {
+      "destination": "usvg/parser/paint_server/coordinates.rs",
+      "sha256": "e5291cc8e725c0b5455647d78346083e018fa58abb63074003eacaed8c444913",
+      "bytes": 3967
+    },
+    {
+      "destination": "usvg/parser/paint_server/gradient.rs",
+      "sha256": "b8d49761fc2fd0e264a9c2a928e6b16ea5bda4d6b068a365bced5982f04ea423",
+      "bytes": 4969
+    },
+    {
+      "destination": "usvg/parser/paint_server/path_paint.rs",
+      "sha256": "35d0e3c500fda0324bad5499e27b03b9491c0769b8d3bb566fdeec339a5d2430",
+      "bytes": 3163
+    },
+    {
+      "destination": "usvg/parser/paint_server/pattern.rs",
+      "sha256": "b8f2225827ae12653dee429a82136d096c8f95cb38df14d9f692b3232a8c7c22",
+      "bytes": 3652
+    },
+    {
+      "destination": "usvg/parser/paint_server/pattern_units.rs",
+      "sha256": "9bf4b35ed7b867b7e45e13029a7bf2d87617d58993307bb7f35a85fff369c3d4",
+      "bytes": 2714
+    },
+    {
+      "destination": "usvg/parser/paint_server/reference.rs",
+      "sha256": "e905e9c605c949bb4239e85d3fd7082cbd01671d219e5826411c40d875d483af",
+      "bytes": 2546
+    },
+    {
+      "destination": "usvg/parser/paint_server/stops.rs",
+      "sha256": "89e31e083ab98bf41128ebf8c6b830a1dce1d341f079b319e0bb49d831198181",
+      "bytes": 4563
+    },
+    {
+      "destination": "usvg/parser/shapes.rs",
+      "sha256": "d58c87924da470f1b7a8d7877c388e8a550dae34d10eeebadd568873f8db1dfb",
+      "bytes": 1634
+    },
+    {
+      "destination": "usvg/parser/shapes/ellipse.rs",
+      "sha256": "34298bad715cc22cd8ff8c133777b51796074ac8230bc0570bf2a7ea150d5d35",
+      "bytes": 2164
+    },
+    {
+      "destination": "usvg/parser/shapes/geometry.rs",
+      "sha256": "6c1c56fee16936abcd89571088d3ba328e00f8bd3daef42a3898264094adf1bb",
+      "bytes": 1680
+    },
+    {
+      "destination": "usvg/parser/shapes/path.rs",
+      "sha256": "f8158f886760907d1f2665c775cb57448ed44a07e4dc1c59f0f93830b2495e7f",
+      "bytes": 1535
+    },
+    {
+      "destination": "usvg/parser/shapes/points.rs",
+      "sha256": "f7dd290d7740004c9afee01ce7646e024225912de2ef6c94feec5ece135f603e",
+      "bytes": 2202
+    },
+    {
+      "destination": "usvg/parser/shapes/rect.rs",
+      "sha256": "abbb06f4480865e0b55c1baad974ab3a3d2270581a702ac73229614fef73a86a",
+      "bytes": 3797
+    },
+    {
+      "destination": "usvg/parser/style.rs",
+      "sha256": "dae71b89b861ff0bb911709c1aa721fc16ab5a792d7ae060772fd09a5331ebaf",
+      "bytes": 4300
+    },
+    {
+      "destination": "usvg/parser/style/dash_pattern.rs",
+      "sha256": "60c425de1663bfe0f966232432b1353a4c5f7ee810383ce705e2f42d39c2a873",
+      "bytes": 1448
+    },
+    {
+      "destination": "usvg/parser/style/paint.rs",
+      "sha256": "586b1467429d3c90821bef51e0088c189c1938821e123196f47bc97f08f950e7",
+      "bytes": 5849
+    },
+    {
+      "destination": "usvg/parser/use_node.rs",
+      "sha256": "6eb88240bb8dc4ff58d9d78f4c72a284f95a2b43ca6550e6865be6f631937833",
+      "bytes": 364
+    },
+    {
+      "destination": "usvg/parser/use_node/children.rs",
+      "sha256": "99fb2531c77ad852e6c17a06bb7e6a8b9b57c05bc05eba8dc2c07d4256433406",
+      "bytes": 1274
+    },
+    {
+      "destination": "usvg/parser/use_node/clip.rs",
+      "sha256": "6a9a62a4de77460e3c1e3e6f3f737833fda2630250a01dcb7e54d3865053cfff",
+      "bytes": 2748
+    },
+    {
+      "destination": "usvg/parser/use_node/reference.rs",
+      "sha256": "542371fee1fa352af71f6ed371f065593dec8f1b69a32174bb8dda11eb53c3aa",
+      "bytes": 3283
+    },
+    {
+      "destination": "usvg/parser/use_node/svg.rs",
+      "sha256": "ee05909470e2ef3e08ffe969f6304281c8b37715eadfa99700ee42b5391599e4",
+      "bytes": 3137
+    },
+    {
+      "destination": "usvg/parser/use_node/symbol.rs",
+      "sha256": "9beb602b44ff97938aa6064002c67df03d962224a2e4a0053469bf6e0cea3035",
+      "bytes": 3585
     }
   ]
 }
