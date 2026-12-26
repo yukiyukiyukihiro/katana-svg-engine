@@ -1,7 +1,9 @@
 /* Copyright 2018 the Resvg Authors */
 /* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
-const HALF_CHANNEL_STEP: f32 = 0.5;
+pub(super) const RGB_CHANNELS: usize = 3;
+pub(super) const RGBA_CHANNELS: usize = 4;
+pub(super) const HALF_CHANNEL_STEP: f32 = 0.5;
 
 use super::Error;
 use super::filter_color_tables::{from_linear_rgb, into_linear_rgb};

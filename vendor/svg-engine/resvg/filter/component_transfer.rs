@@ -1,5 +1,5 @@
-// Copyright 2020 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2020 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use super::{ImageRefMut, f32_bound};
 use crate::svg_engine::usvg::filter::{ComponentTransfer, TransferFunction};
@@ -7,7 +7,7 @@ use crate::svg_engine::usvg::filter::{ComponentTransfer, TransferFunction};
 /// Applies component transfer functions for each `src` image channel.
 ///
 /// Input image pixels should have an **unpremultiplied alpha**.
-pub fn apply(fe: &ComponentTransfer, src: ImageRefMut) {
+pub(super) fn apply(fe: &ComponentTransfer, src: ImageRefMut) {
     for pixel in src.data {
         if !is_dummy(fe.func_r()) {
             pixel.r = transfer(fe.func_r(), pixel.r);
@@ -38,7 +38,7 @@ fn is_dummy(func: &TransferFunction) -> bool {
 }
 
 fn transfer(func: &TransferFunction, c: u8) -> u8 {
-    let c = c as f32 / 255.0;
+    let c = c as f32 / f32::from(u8::MAX);
     let c = match func {
         TransferFunction::Identity => c,
         TransferFunction::Table(values) => interpolate_table(values, c),
@@ -55,7 +55,7 @@ fn transfer(func: &TransferFunction, c: u8) -> u8 {
         } => amplitude * c.powf(*exponent) + offset,
     };
 
-    (f32_bound(0.0, c, 1.0) * 255.0) as u8
+    (f32_bound(0.0, c, 1.0) * f32::from(u8::MAX)) as u8
 }
 
 fn interpolate_table(values: &[f32], c: f32) -> f32 {
@@ -74,4 +74,6 @@ fn interpolate_table(values: &[f32], c: f32) -> f32 {
 }
 
 #[cfg(test)]
-crate::svg_engine::owned_svg_model_tests!("../../../../src/svg_engine_component_transfer_identity_tests.rs");
+crate::svg_engine::owned_svg_model_tests!(
+    "../../../../src/svg_engine_component_transfer_identity_tests.rs"
+);

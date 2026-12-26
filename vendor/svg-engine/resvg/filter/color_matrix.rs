@@ -1,14 +1,15 @@
-// Copyright 2020 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2020 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
+use super::filter_pixel::{RGB_CHANNELS, RGBA_CHANNELS};
 use super::{ImageRefMut, f32_bound};
-use rgb::RGBA8;
 use crate::svg_engine::usvg::filter::ColorMatrixKind as ColorMatrix;
+use rgb::RGBA8;
 
 /// Applies a color matrix filter.
 ///
 /// Input image pixels should have an **unpremultiplied alpha**.
-pub fn apply(matrix: &ColorMatrix, src: ImageRefMut) {
+pub(super) fn apply(matrix: &ColorMatrix, src: ImageRefMut) {
     match matrix {
         ColorMatrix::Matrix(m) => apply_matrix(m, src),
         ColorMatrix::Saturate(v) => apply_saturate(v.get(), src),
@@ -18,93 +19,92 @@ pub fn apply(matrix: &ColorMatrix, src: ImageRefMut) {
 }
 
 fn apply_matrix(m: &[f32], src: ImageRefMut) {
-            for pixel in src.data {
-                let (r, g, b, a) = to_normalized_components(*pixel);
+    const COLUMNS: usize = RGBA_CHANNELS + 1;
+    let (rows, _) = m.as_chunks::<COLUMNS>();
+    for pixel in src.data {
+        let (r, g, b, a) = to_normalized_components(*pixel);
+        let transform = |[cr, cg, cb, ca, bias]: [f32; COLUMNS]| {
+            from_normalized(r * cr + g * cg + b * cb + a * ca + bias)
+        };
+        pixel.r = transform(rows[0]);
+        pixel.g = transform(rows[1]);
+        pixel.b = transform(rows[2]);
+        pixel.a = transform(rows[RGBA_CHANNELS - 1]);
+    }
+}
 
-                let new_r = r * m[0] + g * m[1] + b * m[2] + a * m[3] + m[4];
-                let new_g = r * m[5] + g * m[6] + b * m[7] + a * m[8] + m[9];
-                let new_b = r * m[10] + g * m[11] + b * m[12] + a * m[13] + m[14];
-                let new_a = r * m[15] + g * m[16] + b * m[17] + a * m[18] + m[19];
+/* WHY: SVG の彩度と色相回転で定義された係数を共有する。丸め差を避けるため補数も既定の値を使う。 */
+const RED: f32 = 0.213;
+const GREEN: f32 = 0.715;
+const BLUE: f32 = 0.072;
+const RED_COMPLEMENT: f32 = 0.787;
+const GREEN_COMPLEMENT: f32 = 0.285;
+const BLUE_COMPLEMENT: f32 = 0.928;
+type RgbMatrix = [[f32; RGB_CHANNELS]; RGB_CHANNELS];
 
-                pixel.r = from_normalized(new_r);
-                pixel.g = from_normalized(new_g);
-                pixel.b = from_normalized(new_b);
-                pixel.a = from_normalized(new_a);
-            }
+fn saturation(v: f32) -> RgbMatrix {
+    [
+        [RED + RED_COMPLEMENT * v, GREEN - GREEN * v, BLUE - BLUE * v],
+        [RED - RED * v, GREEN + GREEN_COMPLEMENT * v, BLUE - BLUE * v],
+        [RED - RED * v, GREEN - GREEN * v, BLUE + BLUE_COMPLEMENT * v],
+    ]
 }
 
 fn apply_saturate(v: f32, src: ImageRefMut) {
-            let v = v.max(0.0);
-            let m = [
-                0.213 + 0.787 * v,
-                0.715 - 0.715 * v,
-                0.072 - 0.072 * v,
-                0.213 - 0.213 * v,
-                0.715 + 0.285 * v,
-                0.072 - 0.072 * v,
-                0.213 - 0.213 * v,
-                0.715 - 0.715 * v,
-                0.072 + 0.928 * v,
-            ];
-
-            apply_rgb_matrix(&m, src);
+    apply_rgb_matrix(saturation(v.max(0.0)), src);
 }
 
 fn apply_hue_rotate(angle: f32, src: ImageRefMut) {
-            let angle = angle.to_radians();
-            let a1 = angle.cos();
-            let a2 = angle.sin();
-            let m = [
-                0.213 + 0.787 * a1 - 0.213 * a2,
-                0.715 - 0.715 * a1 - 0.715 * a2,
-                0.072 - 0.072 * a1 + 0.928 * a2,
-                0.213 - 0.213 * a1 + 0.143 * a2,
-                0.715 + 0.285 * a1 + 0.140 * a2,
-                0.072 - 0.072 * a1 - 0.283 * a2,
-                0.213 - 0.213 * a1 - 0.787 * a2,
-                0.715 - 0.715 * a1 + 0.715 * a2,
-                0.072 + 0.928 * a1 + 0.072 * a2,
-            ];
-
-            apply_rgb_matrix(&m, src);
+    const HUE_GREEN_ROW: [f32; RGB_CHANNELS] = [0.143, 0.140, 0.283];
+    let [gr, gg, gb] = HUE_GREEN_ROW;
+    let angle = angle.to_radians();
+    let [[rr, rg, rb], [r2, g2, b2], [br, bg, bb]] = saturation(angle.cos());
+    let sin = angle.sin();
+    let m = [
+        [rr - RED * sin, rg - GREEN * sin, rb + BLUE_COMPLEMENT * sin],
+        [r2 + gr * sin, g2 + gg * sin, b2 - gb * sin],
+        [br - RED_COMPLEMENT * sin, bg + GREEN * sin, bb + BLUE * sin],
+    ];
+    apply_rgb_matrix(m, src);
 }
 
-fn apply_rgb_matrix(m: &[f32; 9], src: ImageRefMut) {
+fn apply_rgb_matrix([red, green, blue]: RgbMatrix, src: ImageRefMut) {
     for pixel in src.data {
         let (r, g, b, _) = to_normalized_components(*pixel);
-        let new_r = r * m[0] + g * m[1] + b * m[2];
-        let new_g = r * m[3] + g * m[4] + b * m[5];
-        let new_b = r * m[6] + g * m[7] + b * m[8];
-        pixel.r = from_normalized(new_r);
-        pixel.g = from_normalized(new_g);
-        pixel.b = from_normalized(new_b);
+        let transform =
+            |[cr, cg, cb]: [f32; RGB_CHANNELS]| from_normalized(r * cr + g * cg + b * cb);
+        pixel.r = transform(red);
+        pixel.g = transform(green);
+        pixel.b = transform(blue);
     }
 }
 
 fn apply_luminance(src: ImageRefMut) {
-            for pixel in src.data {
-                let (r, g, b, _) = to_normalized_components(*pixel);
+    const LUMINANCE_WEIGHTS: [f32; RGB_CHANNELS] = [0.2125, 0.7154, 0.0721];
+    let [red, green, blue] = LUMINANCE_WEIGHTS;
+    for pixel in src.data {
+        let (r, g, b, _) = to_normalized_components(*pixel);
 
-                let new_a = r * 0.2125 + g * 0.7154 + b * 0.0721;
+        let new_a = r * red + g * green + b * blue;
 
-                pixel.r = 0;
-                pixel.g = 0;
-                pixel.b = 0;
-                pixel.a = from_normalized(new_a);
-            }
+        pixel.r = 0;
+        pixel.g = 0;
+        pixel.b = 0;
+        pixel.a = from_normalized(new_a);
+    }
 }
 
 #[inline]
 fn to_normalized_components(pixel: RGBA8) -> (f32, f32, f32, f32) {
     (
-        pixel.r as f32 / 255.0,
-        pixel.g as f32 / 255.0,
-        pixel.b as f32 / 255.0,
-        pixel.a as f32 / 255.0,
+        pixel.r as f32 / f32::from(u8::MAX),
+        pixel.g as f32 / f32::from(u8::MAX),
+        pixel.b as f32 / f32::from(u8::MAX),
+        pixel.a as f32 / f32::from(u8::MAX),
     )
 }
 
 #[inline]
 fn from_normalized(c: f32) -> u8 {
-    (f32_bound(0.0, c, 1.0) * 255.0) as u8
+    (f32_bound(0.0, c, 1.0) * f32::from(u8::MAX)) as u8
 }

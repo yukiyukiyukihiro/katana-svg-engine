@@ -767,8 +767,8 @@
     },
     {
       "destination": "resvg/filter/filter_pixel.rs",
-      "sha256": "2a89393498a8649d295b944b99d6545cfd9608af29b5209983b0afebf5548b2b",
-      "bytes": 4104
+      "sha256": "27692582c7f1410d694eeb1f725322690dd787b20b332bbf062a748dc718f160",
+      "bytes": 4200
     },
     {
       "destination": "resvg/filter/filter_pixel_effects.rs",
@@ -1194,6 +1194,111 @@
       "destination": "usvg/text/layout/visual_runs.rs",
       "sha256": "8da9c50c23c26af2fa5b11e2b9f28438d0d4050ad7e85fe9192853f1396b8378",
       "bytes": 2790
+    },
+    {
+      "destination": "resvg/filter/box_blur.rs",
+      "sha256": "0ea42d9b525f893c2f9f4323a765f672e04c5410f0474f22ea3e4a4c34510ad5",
+      "bytes": 2576
+    },
+    {
+      "destination": "resvg/filter/box_blur/coefficients.rs",
+      "sha256": "9fc684cf42b3ec0803bfa54cedbfb165dbfad5b81cbd3be2f68b08fd76b07648",
+      "bytes": 1249
+    },
+    {
+      "destination": "resvg/filter/box_blur/edges.rs",
+      "sha256": "34398323afb7d98a934205beda530ec267fc6baca4fe4175ddc33ed90e455b17",
+      "bytes": 1999
+    },
+    {
+      "destination": "resvg/filter/box_blur/line.rs",
+      "sha256": "f6e92adb44181764ee0acbf85949c7d7ff39d2db280e98836dc475c3017dc1f3",
+      "bytes": 3434
+    },
+    {
+      "destination": "resvg/filter/color_matrix.rs",
+      "sha256": "e36d526bae24f4e16d948b5d2b6e10045eb49430f2c6f0e5e3cd05f1e7f07c25",
+      "bytes": 3760
+    },
+    {
+      "destination": "resvg/filter/component_transfer.rs",
+      "sha256": "a311c6c3042864eb0c4bd87e48baf129c59920c6ed04a318b1fd7a7023472b59",
+      "bytes": 2418
+    },
+    {
+      "destination": "resvg/filter/composite.rs",
+      "sha256": "edea8ea4025b411ccb48ecd3a7ee29e3d03ceb870e6db2d8c76c1ddd228c5069",
+      "bytes": 1541
+    },
+    {
+      "destination": "resvg/filter/convolve_matrix.rs",
+      "sha256": "195274bd53a5d682682b4770c41ce0c5601c2817bb33eb35ec2a39588d977fac",
+      "bytes": 4804
+    },
+    {
+      "destination": "resvg/filter/displacement_map.rs",
+      "sha256": "d2f7eabd7130a36e9e2093741325d6a08555fe5417648bf9a302130d64787545",
+      "bytes": 1967
+    },
+    {
+      "destination": "resvg/filter/iir_blur.rs",
+      "sha256": "f42fc4306c8028e6182f38d289ccdfd5ee3f21601ba05d0a475014a123558a56",
+      "bytes": 4174
+    },
+    {
+      "destination": "resvg/filter/lighting.rs",
+      "sha256": "7be065d06c0213ebeadcf122cbec741d2dde1ddbc517c352b54ed84cde61bb8c",
+      "bytes": 4121
+    },
+    {
+      "destination": "resvg/filter/lighting/geometry.rs",
+      "sha256": "900b46684b3527c536e9692d1c4b3203b9724434404b241b247bbc6ef2b87bc1",
+      "bytes": 2793
+    },
+    {
+      "destination": "resvg/filter/lighting/source.rs",
+      "sha256": "4ad94a98869fc689c7ce876b22a2681be198005d311810b7140c507fd2215c4f",
+      "bytes": 3489
+    },
+    {
+      "destination": "resvg/filter/lighting/surface.rs",
+      "sha256": "1f2c2b92f15d2c2fc57e83af557b9f433014565a9b19e7158ba781361f8b7a8c",
+      "bytes": 5484
+    },
+    {
+      "destination": "resvg/filter/morphology.rs",
+      "sha256": "522eeeea0c8c3bff161517d957b140e35661a71fc8f63ca960077272ef6152a9",
+      "bytes": 2433
+    },
+    {
+      "destination": "resvg/filter/turbulence.rs",
+      "sha256": "baf7a2bafb72dc62466af1816730086938fcff872597bb73150536c90210f58b",
+      "bytes": 639
+    },
+    {
+      "destination": "resvg/filter/turbulence/constants.rs",
+      "sha256": "b4ab6caf77004892ad3bae8d0f705e4782e05908f7c20ff5ba10f9ef31887646",
+      "bytes": 957
+    },
+    {
+      "destination": "resvg/filter/turbulence/noise.rs",
+      "sha256": "a032f104079d6687e063c5ed9241727179c7a944c0a8ef96247857ba3502c843",
+      "bytes": 4094
+    },
+    {
+      "destination": "resvg/filter/turbulence/render.rs",
+      "sha256": "778ab09ecfa88e2147b33f53501733f334a507df3964b3ec54b84046cebc0172",
+      "bytes": 2541
+    },
+    {
+      "destination": "resvg/filter/turbulence/stitch.rs",
+      "sha256": "007415276542cc88dfb4871956b4e23a9d1e990db2a4d2b90b73540436eb4326",
+      "bytes": 1711
+    },
+    {
+      "destination": "resvg/filter/turbulence/tables.rs",
+      "sha256": "0219f91aea033bf53bffc45afb5c65fbcf50c1e177e3708a7034ef5ca97c0905",
+      "bytes": 2211
     }
   ]
 }
