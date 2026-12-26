@@ -3,7 +3,6 @@ import path from "node:path";
 import { z } from "zod";
 const WIDTH = 300;
 const VIEWPORT_HEIGHT = 300;
-const ORIGIN = "http://krr-marker.invalid";
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
 const item = z.strictObject({
   input: z.string(),
@@ -17,9 +16,6 @@ const inventory = z.strictObject({
   requestedWidth: z.literal(WIDTH),
   cases: z.array(item).length(48),
 });
-type CaptureCase = z.infer<typeof item>;
-type Pin = { path: string; sha256: string };
-const hash = (data: Uint8Array) => createHash("sha256").update(data).digest("hex");
 
 export function fixturePath(root: string, relative: string): string {
   if (
