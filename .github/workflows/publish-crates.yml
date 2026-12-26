@@ -31,10 +31,10 @@ jobs:
         with:
           python-version: '3.x'
           check-latest: true
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: '1.101.0'
-      - uses: HiroyukiFuruno/katana-render-validation/.github/actions/publish-crates@6195a2b53aeb5727c5c5c5fcb5091a584e4ab071
+      - uses: yukiyukiyukihiro/katana-render-validation/.github/actions/publish-crates@7dd20ab416a14d44646bb2983862e491064454da
         with:
           mode: ${{ inputs.publish && 'publish' || 'check' }}
           registry-token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
