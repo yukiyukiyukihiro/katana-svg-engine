@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readDomSource } from "./dom-source-test-adapter";
 import { createContext, runInContext } from "node:vm";
-
-const RUNTIME_DIRECTORY = new URL("./dom/", import.meta.url);
 
 function mockFontStyle(values: Record<string, string>) {
   return {
@@ -54,7 +52,7 @@ function resolveSvgExSize(size: string, xHeight: number | undefined) {
   const calls: unknown[][] = [];
   const context = svgExContext(size, xHeight, calls);
   for (const name of ["dom_text_font_context.js", "dom_text_measure.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   const result = runInContext(
     `({fontSize: katanaResolvedNodeTextFont(metricNode).size,
@@ -67,7 +65,7 @@ function resolveSvgExSize(size: string, xHeight: number | undefined) {
 function resolveLegacySvgFontSize(size: string, inheritedSize: string) {
   const context = svgExContext(size, 7.5, [], inheritedSize);
   for (const name of ["dom_text_font_context.js", "dom_text_measure.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   return runInContext("katanaInheritedFontSize(metricNode)", context) as number;
 }

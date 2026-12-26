@@ -1,13 +1,11 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readDomSource } from "./dom-source-test-adapter";
 import { createContext, runInContext } from "node:vm";
-
-const RUNTIME_DIRECTORY = new URL("./dom/", import.meta.url);
 
 function measureSvgPath(pathData: string) {
   const context = createContext({ pathData });
   for (const name of ["dom_layout.js", "svg_path_bounds.js", "dom_svg_path_native.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   return runInContext("katanaSvgParsedPathBox(pathData)", context, { timeout: 1000 }) as {
     x: number;
@@ -38,7 +36,7 @@ function measurePlainText(diagramType: string, text: string) {
     textInput: text,
   });
   for (const name of ["dom_text_metrics.js", "dom_text_measure.js", "dom_canvas_context.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   return {
     value: runInContext("katanaMeasuredTextValue(textInput)", context) as string,
@@ -56,7 +54,7 @@ type SvgShapeCase = {
 function measureSvgShapes(cases: SvgShapeCase[]) {
   const context = createContext({ KatanaNode: class {}, shapeCases: cases });
   for (const name of ["svg_transform_bounds.js", "dom_layout.js", "dom_measure.js"]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   return runInContext(
     `shapeCases.map(({ tag, attributes }) => {
@@ -153,7 +151,7 @@ test("Drawio plain HTML label measurement preserves direct div rows", () => {
     },
   });
   runInContext(
-    readFileSync(new URL("dom_drawio_label_measure.js", RUNTIME_DIRECTORY), "utf8"),
+    readDomSource("dom_drawio_label_measure.js"),
     context,
   );
   expect(runInContext("katanaDrawioLabelLines(label)", context)).toEqual([
@@ -163,30 +161,3 @@ test("Drawio plain HTML label measurement preserves direct div rows", () => {
     "Access",
   ]);
 });
-
-const MIXED_C4_RUN_SCRIPT = `(() => {
-  const ns = "http://www.w3.org/2000/svg";
-  const group = document.createElementNS(ns, "g");
-  group.style.setProperty("font-weight", "bold");
-  const outer = document.createElementNS(ns, "tspan");
-  outer.style.setProperty("font-family", "Open Sans, sans-serif");
-  outer.style.setProperty("font-size", "14px");
-  for (const [weight, text] of [["normal", "Banking System"], ["bold", " F Queue"]]) {
-    const inner = document.createElementNS(ns, "tspan");
-    inner.setAttribute("font-weight", weight);
-    inner.textContent = text;
-    outer.appendChild(inner);
-  }
-  group.appendChild(outer);
-  const normal = document.createElementNS(ns, "tspan");
-  normal.style.setProperty("font-family", "Open Sans, sans-serif");
-  normal.style.setProperty("font-size", "14px");
-  normal.setAttribute("font-weight", "normal");
-  normal.textContent = "Banking System F Queue";
-  return {
-    mixed: outer.getComputedTextLength(),
-    sum: outer.children[0].getComputedTextLength() + outer.children[1].getComputedTextLength(),
-    flattenedNormal: normal.getComputedTextLength(),
-    nativeInstalled: typeof globalThis.__katanaMeasureText === "function",
-  };
-})()`;
