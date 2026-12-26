@@ -53,6 +53,8 @@ jobs:
           bun-version: 1.4.5
       - name: Install validation dependencies
         run: bun install --frozen-lockfile
+      - run: python3 -m unittest discover -s scripts -p test_implementation_length.py
+      - run: python3 scripts/implementation_length.py --mode full
       - name: Validate workspace dependencies with the publication checks
         run: |
           python3 -B - <<'PY'

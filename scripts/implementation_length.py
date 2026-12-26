@@ -28,10 +28,19 @@ def verify_local_files() -> None:
 
 def external_sources() -> set[Path]:
     provenance = json.loads((VENDOR / "PROVENANCE.json").read_bytes())
-    files = {VENDOR / entry["destination"] for entry in provenance["files"]}
-    if any(VENDOR not in path.parents or ".." in path.parts for path in files):
-        raise ValueError("invalid SVG provenance")
-    return files - {VENDOR / entry["destination"] for entry in provenance["localFiles"]}
+    local = {VENDOR / entry["destination"] for entry in provenance["localFiles"]}
+    originals: set[Path] = set()
+    for entry in provenance["files"]:
+        path = VENDOR / entry["destination"]
+        if path in originals or VENDOR not in path.parents or ".." in path.parts:
+            raise ValueError("invalid SVG provenance")
+        originals.add(path)
+        if path in local:
+            continue
+        data = path.read_bytes()
+        if len(data) != entry["sourceBytes"] or sha256(data).hexdigest() != entry["sourceSha256"]:
+            raise ValueError(f"modified upstream source missing from localFiles: {path}")
+    return originals - local
 
 
 def main(argv: list[str]) -> int:

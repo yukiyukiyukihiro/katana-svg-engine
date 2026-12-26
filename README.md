@@ -12,6 +12,8 @@ SVGとフォントのテストはこのリポジトリで実行します。実HT
 
 ```sh
 bun install --frozen-lockfile
+python3 -m unittest discover -s scripts -p test_implementation_length.py
+python3 scripts/implementation_length.py --mode full
 python3 scripts/implementation_length.py --mode changed --base origin/main
 cargo fmt --all -- --check
 python3 scripts/svg_format.py

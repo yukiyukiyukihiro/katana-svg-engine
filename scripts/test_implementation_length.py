@@ -72,6 +72,23 @@ class AdaptedSource(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "provenance disagree"):
             self.check_result("changed", 0)
 
+    def test_full_requires_original_bytes_to_classify_an_external_source(self) -> None:
+        self.write_lines(201)
+        data = self.source.read_bytes()
+        record = {"destination": self.source.name, "sourceBytes": len(data), "sourceSha256": sha256(data).hexdigest()}
+        path = self.source.parent / "PROVENANCE.json"
+        path.write_text(json.dumps({"files": [record], "localFiles": []}), encoding="utf8")
+        self.check_result("full", 0)
+
+        changed = data.replace(b"fmt", b"net")
+        self.source.write_bytes(changed)
+        with self.assertRaisesRegex(ValueError, "missing from localFiles"):
+            lengths.main(["--mode", "full"])
+
+        local = {"destination": self.source.name, "bytes": len(changed), "sha256": sha256(changed).hexdigest()}
+        path.write_text(json.dumps({"files": [record], "localFiles": [local]}), encoding="utf8")
+        self.check_result("full", 1)
+
     def test_changed_includes_adapted_upstream_file(self) -> None:
         self.write_lines(200)
         self.check_result("changed", 0)
