@@ -6,7 +6,7 @@ use super::{
 use crate::svg_engine::usvg::layout::DatabaseExt;
 use rstest::rstest;
 use tiny_skia::Transform;
-use usvg::layout::{DecorationSpan, ResolvedFont, convert_decoration};
+use usvg::layout::{DecorationSpan, ResolvedFont};
 
 const SFNT_DIRECTORY_OFFSET: usize = 12;
 const SFNT_RECORD_SIZE: usize = 16;
@@ -60,7 +60,7 @@ fn missing_x_height_uses_real_glyph_bounds() -> TestResult<()> {
     let (mut database, id) = database_with_font(bytes)?;
     let resolver = usvg::FontResolver::default();
     assert_eq!((resolver.select_font)(&font, &mut database), Some(id));
-    let actual = usvg::layout::css_font_x_height(&font, &resolver, &mut database)
+    let actual = usvg::layout::ResolvedFont::css_font_x_height(&font, &resolver, &mut database)
         .ok_or("glyph x-height missing")?;
     assert!((actual - expected.0).abs() <= expected.1);
     Ok(())
@@ -143,7 +143,7 @@ fn assert_missing_underline_thickness(font: &ResolvedFont, units: u16) -> TestRe
         .underline()
         .cloned()
         .ok_or("underline missing")?;
-    let path = convert_decoration(
+    let path = DecorationSpan::convert_decoration(
         0.0,
         &span,
         font,

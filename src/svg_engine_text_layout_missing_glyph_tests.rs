@@ -18,7 +18,7 @@ fn missing_glyph_without_fallback_keeps_cluster_text_and_position() -> TestResul
         .ok_or(std::io::Error::other("font missing"))?;
     let calls = Arc::new(AtomicUsize::new(0));
     let resolver = no_fallback_resolver(id, Arc::clone(&calls));
-    let glyphs = usvg::layout::shape_text(
+    let glyphs = usvg::layout::Glyph::shape_text(
         INPUT,
         Arc::new(resolved),
         false,

@@ -16,7 +16,7 @@ fn removed_font_file_produces_no_glyphs_after_face_resolution() -> TestResult<()
     file.close()?;
     let mut database = Arc::new(database);
     assert!(database.face(id).is_some());
-    let glyphs = usvg::layout::shape_text(
+    let glyphs = usvg::layout::Glyph::shape_text(
         "A",
         Arc::new(font),
         false,

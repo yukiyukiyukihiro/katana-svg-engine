@@ -125,7 +125,7 @@ impl std::fmt::Debug for FontResolver<'_> {
 /// 2. We convert all of the positioned glyphs into outlines.
 pub(super) fn convert(text: &mut Text, resolver: &FontResolver, cache: &mut Cache) -> Option<()> {
     cache.sync_fontdb_from_shared();
-    let layout = layout::layout_text(text, resolver, &mut cache.fontdb);
+    let layout = layout::TextLayoutState::layout_text(text, resolver, &mut cache.fontdb);
     cache.sync_fontdb_to_shared();
     let (text_fragments, bbox) = layout?;
     text.layouted = text_fragments;

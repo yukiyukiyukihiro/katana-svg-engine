@@ -4,7 +4,7 @@ use super::{
 };
 use rstest::rstest;
 use tiny_skia::Transform;
-use usvg::layout::{DatabaseExt, DecorationSpan, ResolvedFont, convert_decoration};
+use usvg::layout::{DatabaseExt, DecorationSpan, ResolvedFont};
 
 const VALID_DECORATION_WIDTH: f32 = 10.0;
 const STRIKEOUT_FALLBACK_HEIGHT_RATIO: f32 = 0.45;
@@ -82,7 +82,14 @@ fn assert_decoration_isolated(
         transform: Transform::identity(),
     };
     let convert = |spans: &[DecorationSpan]| {
-        convert_decoration(0.0, span, font, style.clone(), spans, Transform::identity())
+        DecorationSpan::convert_decoration(
+            0.0,
+            span,
+            font,
+            style.clone(),
+            spans,
+            Transform::identity(),
+        )
     };
     let expected = convert(&[valid]).ok_or("valid decoration missing")?;
     assert!(expected.is_visible() && expected.fill().is_some());

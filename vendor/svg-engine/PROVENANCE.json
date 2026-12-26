@@ -947,8 +947,8 @@
     },
     {
       "destination": "usvg/text/mod.rs",
-      "sha256": "87f7048fd8bc046793c9d6e002bc5c09407827007613e7e8d2ab43c71eef4838",
-      "bytes": 5785
+      "sha256": "3425e059f7b6c52b1c953ef0992d5f95a577723fac6fa51da51bf5f96eb1b89c",
+      "bytes": 5802
     },
     {
       "destination": "usvg/tree/mod.rs",
@@ -1049,6 +1049,151 @@
       "destination": "usvg/tree/style_values.rs",
       "sha256": "aae728ef40a1982a4a3545768e060b356852539de6af65d431bab2966d83672b",
       "bytes": 1994
+    },
+    {
+      "destination": "usvg/parser/units.rs",
+      "sha256": "aa6b39b02ba79866ba822504a97d82b3649facfd8de50129cf1c11e07deda033",
+      "bytes": 5122
+    },
+    {
+      "destination": "usvg/parser/units/length.rs",
+      "sha256": "68e8c04336b6e3eb8fb2be8fcbbc0015ddb627e9a7364d0544f1e1dc5bb7ca89",
+      "bytes": 1052
+    },
+    {
+      "destination": "usvg/text/layout.rs",
+      "sha256": "5f0b80e318759bb61e36d14e8e41737eb07fc7276255b95ee1314dd671735347",
+      "bytes": 1290
+    },
+    {
+      "destination": "usvg/text/layout/baseline.rs",
+      "sha256": "5b8ce42a6750b80cedbad773f427d4daf31736589cd647dc9509beb5e3a46cbe",
+      "bytes": 1780
+    },
+    {
+      "destination": "usvg/text/layout/chunk_layout.rs",
+      "sha256": "9d37c7caca0b27d6a62066903818ec14a775987f215ee6bb23656d9d4b34ceb9",
+      "bytes": 4175
+    },
+    {
+      "destination": "usvg/text/layout/chunk_shaping.rs",
+      "sha256": "cc3db14afff5c91a32d9237706d4abba106a6f1256ea4c658524d0f3b2772b80",
+      "bytes": 3680
+    },
+    {
+      "destination": "usvg/text/layout/cluster.rs",
+      "sha256": "7ea435e7977c4f4e888216fd652255813e04c4ff5c7dd40d68a5239c0aacec09",
+      "bytes": 1698
+    },
+    {
+      "destination": "usvg/text/layout/cluster_glyphs.rs",
+      "sha256": "b8ed4d0ce9a588623a58a8f32686e12108e1218f70f7472180c08c762c4fe26d",
+      "bytes": 2395
+    },
+    {
+      "destination": "usvg/text/layout/cluster_offsets.rs",
+      "sha256": "d6e023ce86344e777ecece11c8843b39edc3500177ee496d7901312ad2e236ae",
+      "bytes": 1123
+    },
+    {
+      "destination": "usvg/text/layout/cluster_spacing.rs",
+      "sha256": "ae0f5a38d31d25098f59f6c5b37b369c043e181e4d2a61596035085b247287fc",
+      "bytes": 4549
+    },
+    {
+      "destination": "usvg/text/layout/curve_cursor.rs",
+      "sha256": "1e0ba59a34667e421eef0fe860f6280f48b92566e979a9244af1ab5f3e892a2d",
+      "bytes": 2842
+    },
+    {
+      "destination": "usvg/text/layout/decoration_layout.rs",
+      "sha256": "e84b4646535b9f85530347fb04459165714e477b64eae01e716c2bbd6b176f15",
+      "bytes": 2946
+    },
+    {
+      "destination": "usvg/text/layout/decoration_path.rs",
+      "sha256": "7800bb5a3f0c1456d596a9d8d53e4c8821bbc745ce106f18080ab379612e9c1b",
+      "bytes": 3370
+    },
+    {
+      "destination": "usvg/text/layout/font_database.rs",
+      "sha256": "f74b9a666edc4c64b552596affdccfe274c8955db63767171912fe083d13c8af",
+      "bytes": 4093
+    },
+    {
+      "destination": "usvg/text/layout/font_fallback.rs",
+      "sha256": "ac706ca84f6d86a52229ff21141d2ed750c47fa5e2daebbcf7da3f0e73c627df",
+      "bytes": 4793
+    },
+    {
+      "destination": "usvg/text/layout/font_metrics.rs",
+      "sha256": "9b25b78115641b5bdfe294b34e55be202ce16a28bcb518a6bb35201c2ff294d8",
+      "bytes": 4364
+    },
+    {
+      "destination": "usvg/text/layout/glyph.rs",
+      "sha256": "7218c64f9ea99714fc7ed8b11608549fb40a7332f9546e75811375d2e0c28ef5",
+      "bytes": 1214
+    },
+    {
+      "destination": "usvg/text/layout/glyph_records.rs",
+      "sha256": "001926e8ee1056f8be8b87eda59b71b42a896ae1752b94e3ae4d444f70b64ebd",
+      "bytes": 1282
+    },
+    {
+      "destination": "usvg/text/layout/length_adjustment.rs",
+      "sha256": "4d78926c0cc6fc7155829172faeee2f7d7dcedb5870e8f7fb3420750d571e069",
+      "bytes": 2441
+    },
+    {
+      "destination": "usvg/text/layout/linear_placement.rs",
+      "sha256": "d23e4ba423e81644b2cbf156272835f5ce084d9063926c3341c50ced86439ad4",
+      "bytes": 3506
+    },
+    {
+      "destination": "usvg/text/layout/path_normals.rs",
+      "sha256": "ca438e0977fb23ee9c74adfa03c2a07b25bafad3aa58ef19bc4622deb77bea0e",
+      "bytes": 2949
+    },
+    {
+      "destination": "usvg/text/layout/path_placement.rs",
+      "sha256": "1a7afa23e0e7f1abf3f12c441882931a1c8610f243519a55d1b00d5881bbbf7a",
+      "bytes": 4214
+    },
+    {
+      "destination": "usvg/text/layout/positioned_glyph.rs",
+      "sha256": "a307deba7466f3e50b60e53b4acb6a596b3d9baf4ef288b8c115f4f06c8e2d31",
+      "bytes": 4569
+    },
+    {
+      "destination": "usvg/text/layout/resolved_font.rs",
+      "sha256": "4bf2f6975f25a8c39d3880be32d832614a2989a5952c7c2bb6cdfab5b7ede34f",
+      "bytes": 4985
+    },
+    {
+      "destination": "usvg/text/layout/shaping_options.rs",
+      "sha256": "9ffb4c059454bb262072522191779d9ccf3aa7c506b98fec9a3107f7f777aa06",
+      "bytes": 1374
+    },
+    {
+      "destination": "usvg/text/layout/span.rs",
+      "sha256": "1f8fd12f613af601b6ea498e8958ef48611b39c23d0720655e8170b5fabb3215",
+      "bytes": 1544
+    },
+    {
+      "destination": "usvg/text/layout/span_layout.rs",
+      "sha256": "e709093da510cc22c95b8abebb8aab2e55024d7b8335e6458aa950b9dc26165e",
+      "bytes": 4624
+    },
+    {
+      "destination": "usvg/text/layout/text_index.rs",
+      "sha256": "f08604b7c86fbb2e6906871e8c74183ad7a3745c936c64b8f3a61ae6fff5a554",
+      "bytes": 1335
+    },
+    {
+      "destination": "usvg/text/layout/visual_runs.rs",
+      "sha256": "8da9c50c23c26af2fa5b11e2b9f28438d0d4050ad7e85fe9192853f1396b8378",
+      "bytes": 2790
     }
   ]
 }

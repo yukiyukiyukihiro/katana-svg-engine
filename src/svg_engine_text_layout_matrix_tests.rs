@@ -101,7 +101,7 @@ fn assert_font_metrics_accepted(
     assert!(database.load_font(id, &[]).is_some());
     let resolver = usvg::FontResolver::default();
     assert_eq!((resolver.select_font)(font, database), Some(id));
-    let x_height = usvg::layout::css_font_x_height(font, &resolver, database)
+    let x_height = usvg::layout::ResolvedFont::css_font_x_height(font, &resolver, database)
         .ok_or(std::io::Error::other("valid font x-height missing"))?;
     assert!(x_height.is_finite() && x_height > 0.0);
     Ok(())
@@ -115,7 +115,7 @@ fn assert_font_metrics_rejected(
     assert!(database.load_font(id, &[]).is_none());
     let resolver = usvg::FontResolver::default();
     assert_eq!((resolver.select_font)(font, database), Some(id));
-    assert!(usvg::layout::css_font_x_height(font, &resolver, database).is_none());
+    assert!(usvg::layout::ResolvedFont::css_font_x_height(font, &resolver, database).is_none());
 }
 
 #[path = "svg_engine_text_layout_missing_glyph_tests.rs"]

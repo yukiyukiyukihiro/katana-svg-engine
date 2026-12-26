@@ -41,7 +41,7 @@ fn assert_variable_height(value: f32, expected: (f32, f32)) -> TestResult<f32> {
     let mut font = requested_font()?;
     font.variations = vec![usvg::FontVariation::new(AXIS, value)];
     let resolver = selected_face_resolver(Some(id));
-    let actual = usvg::layout::css_font_x_height(&font, &resolver, &mut database)
+    let actual = usvg::layout::ResolvedFont::css_font_x_height(&font, &resolver, &mut database)
         .ok_or("variable x-height unavailable")?;
     assert!(
         (actual - expected.0).abs() <= expected.1,
@@ -63,9 +63,12 @@ fn variable_axis_changes_css_x_height_against_independent_oracle() -> TestResult
     let (mut database, id) = fixture_database(VARIABLE_FONT)?;
     let mut font = requested_font()?;
     font.variations.clear();
-    let actual =
-        usvg::layout::css_font_x_height(&font, &selected_face_resolver(Some(id)), &mut database)
-            .ok_or("default x-height unavailable")?;
+    let actual = usvg::layout::ResolvedFont::css_font_x_height(
+        &font,
+        &selected_face_resolver(Some(id)),
+        &mut database,
+    )
+    .ok_or("default x-height unavailable")?;
     assert!((actual - default.0).abs() <= default.1);
     Ok(())
 }
@@ -93,16 +96,22 @@ fn missing_and_stale_resolver_faces_are_rejected() -> TestResult<()> {
     let (mut database, id) = fixture_database(FONT)?;
     let font = requested_font()?;
     let resolver = selected_face_resolver(Some(id));
-    let height = usvg::layout::css_font_x_height(&font, &resolver, &mut database)
+    let height = usvg::layout::ResolvedFont::css_font_x_height(&font, &resolver, &mut database)
         .ok_or("Noto x-height unavailable")?;
     assert!(height.is_finite() && height > 0.0);
     assert!(
-        usvg::layout::css_font_x_height(&font, &selected_face_resolver(None), &mut database)
-            .is_none()
+        usvg::layout::ResolvedFont::css_font_x_height(
+            &font,
+            &selected_face_resolver(None),
+            &mut database,
+        )
+        .is_none()
     );
     Arc::get_mut(&mut database)
         .ok_or("font database unexpectedly shared")?
         .remove_face(id);
-    assert!(usvg::layout::css_font_x_height(&font, &resolver, &mut database).is_none());
+    assert!(
+        usvg::layout::ResolvedFont::css_font_x_height(&font, &resolver, &mut database).is_none()
+    );
     Ok(())
 }

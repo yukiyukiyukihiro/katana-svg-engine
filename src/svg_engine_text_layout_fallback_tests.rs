@@ -55,7 +55,7 @@ fn shape_with_font(
     let font = database
         .load_font(id, &[])
         .ok_or(std::io::Error::other("test font could not be loaded"))?;
-    Ok(usvg::layout::shape_text(
+    Ok(usvg::layout::Glyph::shape_text(
         text,
         Arc::new(font),
         false,

@@ -15,7 +15,9 @@ Apache-2.0 / MITのライセンス本文を同梱する。
 `usvg/tree/mod.rs` は移植時に追加された使用例の `use katana_svg_engine::usvg;` と
 空のドキュメント行（計45バイト）を除いた内容が移植記録に一致する。使用例は移動先で維持した。
 `usvg/text/layout.rs` は移植時のコミット `c4f5187` で記録と一致する。
-その後の `aaad4fe` と `6f7e2da` の変更を含む現行ファイルは移植後の記録と一致しない。
+その後の `aaad4fe` と `6f7e2da` を含む `1fa58c5` を基に、文字配置を字形生成・書体メトリクス・
+クラスタ配置・装飾の責務に分けた。CSS の絶対単位換算は表示属性と書体サイズの間で共通化した。
+変更後のファイルは `localFiles` で管理し、移植時の `files` は維持する。
 元ソース内の `cfg(test)` とテスト2件は保持する。別crateのmanifest、CLI、外部fixture、
 crate外を参照するREADMEのsymlinkは持ち込まない。
 
