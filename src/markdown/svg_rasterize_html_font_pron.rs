@@ -11,7 +11,7 @@ pub(super) fn standard_pair(request: &HtmlFontRequest) -> Option<&'static [&'sta
     if request.needs_cjk || request.needs_emoji || request.needs_unicode_fallback {
         return None;
     }
-    // 明示指定の書体は同名の追加書体も含め、従来の登録済み書体検索を維持する。
+    /* WHY: 明示指定の書体は同名の追加書体も含め、従来の登録済み書体検索を維持する。 */
     (request.families.as_slice() == [INITIAL_GOTHIC]).then_some(&PRON_PATHS)
 }
 
@@ -55,7 +55,7 @@ pub(in super::super) fn paint_alias(
     style: HtmlFontStyle<'_>,
     text: &str,
 ) -> Option<&'static str> {
-    // 行高計算には実名を残し、同じ標準書体で描ける本文だけ再探索を省く。
+    /* WHY: 行高計算には実名を残し、同じ標準書体で描ける本文だけ再探索を省く。 */
     if style.italic || !text.is_ascii() || !matches_weight(style.family, face, style.weight) {
         return None;
     }
@@ -67,7 +67,7 @@ pub(in super::super) fn paint_alias(
     (registered && standard).then_some(INITIAL_GOTHIC)
 }
 
-// 非ASCIIや混在時には元の書体指定に復元し、書体の探索順と代替を保持する。
+/* WHY: 非ASCIIや混在時には元の書体指定に復元し、書体の探索順と代替を保持する。 */
 pub(super) fn expanded(request: &HtmlFontRequest) -> Option<HtmlFontRequest> {
     if !request.families.iter().any(|f| f == INITIAL_GOTHIC) {
         return None;
@@ -85,7 +85,7 @@ pub(super) fn expanded(request: &HtmlFontRequest) -> Option<HtmlFontRequest> {
 pub(super) fn register_discovered(database: &mut Database) {
     let mut discovered = members(database, FAMILY);
     if discovered.is_empty() {
-        // 初期書体が未インストールなら、元の指定の第2候補（sans-serif）を選ぶ。
+        /* WHY: 初期書体が未インストールなら、元の指定の第2候補（sans-serif）を選ぶ。 */
         discovered = members(database, database.family_name(&Family::SansSerif));
     }
     for face in discovered {
@@ -94,7 +94,7 @@ pub(super) fn register_discovered(database: &mut Database) {
 }
 
 fn register_alias(database: &mut Database, mut face: FaceInfo) {
-    // 行高とベースラインの補正は先頭の実名を使うため、検索用の別名は末尾に置く。
+    /* WHY: 行高とベースラインの補正は先頭の実名を使うため、検索用の別名は末尾に置く。 */
     face.families
         .push((INITIAL_GOTHIC.to_owned(), Language::English_UnitedStates));
     database.push_face_info(face);

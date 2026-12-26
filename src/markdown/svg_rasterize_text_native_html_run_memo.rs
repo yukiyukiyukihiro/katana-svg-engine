@@ -100,7 +100,7 @@ impl Memo {
     fn lookup(&mut self, query: &SelectionQuery<'_>, ch: char) -> Option<SelectedFace> {
         let native = query.native_query_with_face_cache(Some(&self.files.2))?;
         let result = native.select_with_cache(ch, Some(&self.files.1))?;
-        // 代替候補にも同じ物理書体・字形検査を適用し、不成立なら元の選択を保つ。
+        /* WHY: 代替候補にも同じ物理書体・字形検査を適用し、不成立なら元の選択を保つ。 */
         if query.system_ui
             && let Some(web) = native.html_system_face(&result.font, query.key.language.as_deref())
             && let Some(file) = self.physical_face(&web.font)

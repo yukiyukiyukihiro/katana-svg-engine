@@ -13,7 +13,7 @@ impl RunPlan {
         let mut ascent = 0_f32;
         let mut descent = 0_f32;
         for run in &self.runs {
-            // 各代替書体は独立のデータベースを持つため、IDだけでは書体を特定できない。
+            /* WHY: 各代替書体は独立のデータベースを持つため、IDだけでは書体を特定できない。 */
             let (database, id) = match &run.face {
                 RunFace::Existing(id) => (&self.database, *id),
                 RunFace::Native(face) => (&face.database, face.id),

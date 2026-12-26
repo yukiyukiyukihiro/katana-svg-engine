@@ -21,7 +21,7 @@ impl PlatformFontStrategy for NativeFonts {
         language: Option<&str>,
         postscript: &str,
     ) -> Option<&'static str> {
-        // Chromeの日本語本文と英語文書中の日本語では、同じ文字でも実書体が異なる。
+        /* WHY: Chromeの日本語本文と英語文書中の日本語では、同じ文字でも実書体が異なる。 */
         if let Some(lang) = language.filter(|value| !value.is_empty())
             && !lang.split('-').next()?.eq_ignore_ascii_case("ja")
         {

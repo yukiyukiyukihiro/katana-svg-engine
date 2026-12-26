@@ -37,7 +37,7 @@ impl HtmlGlyphRasterizer<'_> {
 
 fn eligible_collection(path: &Path, index: u32, name: &str) -> bool {
     (path == Path::new(SYSTEM_TIMES_FILE) && index == 0 && name == "Times-Roman")
-        // 既知の標準書体も実体照合を経て開き、描画時にTTCを複製しない。
+        /* WHY: 既知の標準書体も実体照合を経て開き、描画時にTTCを複製しない。 */
         || (index != 0 && hiragino_pron::matches_file(path, name))
         || (path.starts_with(SYSTEM_FONT_ROOT)
             && index != 0

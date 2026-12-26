@@ -51,7 +51,7 @@ pub(super) fn append(
     let Some(rows) = prefix.as_mut() else { return };
     if let Some(row) = observation.filter(|row| {
         font.is_none_or(|font| {
-            // SAFETY: CoreTextから得た有効な書体の記述子を読む。
+            /* SAFETY: CoreTextから得た有効な書体の記述子を読む。 */
             let descriptor = unsafe { font.font_descriptor() };
             descriptor_path(&descriptor).as_ref() == Some(&row.path)
         }) && row.unchanged()
@@ -96,13 +96,13 @@ mod tests {
     use objc2_core_foundation::{CFArray, CFString};
 
     fn font(name: &str) -> CFRetained<CTFont> {
-        // SAFETY: 固定テスト書体と有効なサイズを渡す。
+        /* SAFETY: 固定テスト書体と有効なサイズを渡す。 */
         unsafe { CTFont::with_name(&CFString::from_str(name), 16.0, std::ptr::null()) }
     }
 
     fn descriptors(items: &[&CTFontDescriptor]) -> Descriptors {
         let descriptors = CFArray::from_objects(items);
-        // SAFETY: CFArrayの要素は全てCFTypeを継承するCTFontDescriptor。
+        /* SAFETY: CFArrayの要素は全てCFTypeを継承するCTFontDescriptor。 */
         unsafe { CFRetained::cast_unchecked(descriptors) }
     }
 
@@ -111,7 +111,7 @@ mod tests {
     -> Result<(), Box<dyn std::error::Error>> {
         let first = font("Times-Roman");
         let second = font("ArialMT");
-        // SAFETY: いずれもCoreTextが作成した有効な書体。
+        /* SAFETY: いずれもCoreTextが作成した有効な書体。 */
         let (first_descriptor, second_descriptor) =
             unsafe { (first.font_descriptor(), second.font_descriptor()) };
         let key = SelectionKey('装' as u16, 16.0_f64.to_bits(), true);
@@ -128,16 +128,10 @@ mod tests {
         assert!(cache.clone().get(&unchanged, key).is_some());
         let reversed = descriptors(&[&second_descriptor, &first_descriptor]);
         assert!(cache.get(&reversed, key).is_none());
-        assert!(
-            cache
-                .get(&unchanged, SelectionKey(key.0, 20.0_f64.to_bits(), key.2))
-                .is_none()
-        );
-        assert!(
-            cache
-                .get(&unchanged, SelectionKey(key.0, key.1, false))
-                .is_none()
-        );
+        let larger = SelectionKey(key.0, 20.0_f64.to_bits(), key.2);
+        let different_style = SelectionKey(key.0, key.1, false);
+        assert!(cache.get(&unchanged, larger).is_none());
+        assert!(cache.get(&unchanged, different_style).is_none());
         assert!(CascadeCache::default().get(&unchanged, key).is_none());
         Ok(())
     }
@@ -149,7 +143,7 @@ mod tests {
         std::fs::write(&path, b"original")?;
         let stamp = stamp_path_uncached(&path).map_err(|()| "initial stat failed")?;
         let font = font("Times-Roman");
-        // SAFETY: CoreTextが作成した有効な書体。
+        /* SAFETY: CoreTextが作成した有効な書体。 */
         let descriptor = unsafe { font.font_descriptor() };
         let list = descriptors(&[&descriptor]);
         let cache = CascadeCache::default();

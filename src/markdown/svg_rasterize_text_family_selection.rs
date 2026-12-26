@@ -11,7 +11,7 @@ pub(super) fn visit(
     mut emit: impl FnMut(char, ID),
 ) {
     let mut memo = HashMap::new();
-    // 指定順ですべての文字を解決できた場合だけ、使用されないOSの代替検索を省く。
+    /* WHY: 指定順ですべての文字を解決できた場合だけ、使用されないOSの代替検索を省く。 */
     if covered(database, candidates, text, &mut memo) {
         for ch in text.chars() {
             emit(ch, memo[&ch]);

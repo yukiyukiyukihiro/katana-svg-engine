@@ -40,7 +40,7 @@ fn resolve_primary_baseline(
     line_height: f32,
     selection: ControlFlow<Option<f32>>,
 ) -> Option<f32> {
-    // 描画フレームをまたぐと同じ別名が違う書体を指すため、通常名のキャッシュには入れない。
+    /* WHY: 描画フレームをまたぐと同じ別名が違う書体を指すため、通常名のキャッシュには入れない。 */
     if let ControlFlow::Break(value) = selection {
         return value;
     }

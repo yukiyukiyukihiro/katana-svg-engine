@@ -4,7 +4,7 @@ use tiny_skia::{PixmapMut, Transform};
 
 const GLYPH_EDGE_PADDING: f32 = 2.0;
 const RGBA_CHANNELS: usize = 4;
-// Chromium の skia/BUILD.gn は Linux の文字マスクに Skia 単体と異なる値を指定する。
+/* WHY: Chromium の skia/BUILD.gn は Linux の文字マスクに Skia 単体と異なる値を指定する。 */
 const LINUX_TEXT_CONTRAST: f32 = 0.2;
 const LINUX_TEXT_GAMMA: f32 = 1.2;
 
@@ -142,12 +142,17 @@ fn lcd_paints_only_after_a_valid_background_copy() -> Result<(), String> {
         });
         assert_eq!(result, expected.map_err(str::to_owned));
         assert_eq!(painted, expected.is_ok());
-        if painted {
-            assert_eq!(image.pixels()[0].red(), 0);
-            assert_eq!(image.pixels()[2].red(), 255);
-        } else {
-            assert_eq!(image.data(), original.as_slice());
-        }
+        assert_lcd_background(&image, &original, painted);
     }
     Ok(())
+}
+
+#[cfg(test)]
+fn assert_lcd_background(image: &tiny_skia::Pixmap, original: &[u8], painted: bool) {
+    if painted {
+        assert_eq!(image.pixels()[0].red(), 0);
+        assert_eq!(image.pixels()[2].red(), 255);
+    } else {
+        assert_eq!(image.data(), original);
+    }
 }

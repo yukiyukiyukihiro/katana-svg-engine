@@ -39,7 +39,7 @@ impl SvgRasterizeOps {
         #[cfg(target_os = "macos")]
         {
             use super::font::platform::{PlatformFontStrategy, font_platform};
-            // 単独描画でもシステム書体の初期化から個々の書体の復号・描画までを同じ解放範囲に含める。
+            /* WHY: 単独描画でもシステム書体の初期化から個々の書体の復号・描画までを同じ解放範囲に含める。 */
             font_platform().with_temporary_font_objects(|| {
                 super::font::rasterize_html_known_or_eager(svg_text, scale, provenance, html_text)
             })

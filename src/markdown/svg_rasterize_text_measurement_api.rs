@@ -3,7 +3,7 @@ use super::HtmlTextMeasurementToken;
 use super::{SvgRasterizeError, SvgRasterizeOps, text, text_shaping};
 use text_shaping::SvgTextFragmentLayout;
 
-// HTMLフレームを作らない描画ワーカーでも、フォールバック中の一時書体を計測ごとに解放する。
+/* WHY: HTMLフレームを作らない描画ワーカーでも、フォールバック中の一時書体を計測ごとに解放する。 */
 fn with_svg_fonts<T>(measure: impl FnOnce() -> T) -> T {
     use super::font::platform::{PlatformFontStrategy, font_platform};
     font_platform().with_temporary_font_objects(measure)

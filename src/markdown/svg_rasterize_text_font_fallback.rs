@@ -92,11 +92,11 @@ pub(super) fn matching_fallback_regular(
     character: char,
     attributes: FallbackAttributes,
     interface_face_is_required: bool,
-    mut probe: impl FnMut(usvg::fontdb::ID, char) -> Option<bool>,
+    probe: impl FnMut(usvg::fontdb::ID, char) -> Option<bool>,
 ) -> (Option<usvg::fontdb::ID>, bool) {
-    #[cfg(not(target_os = "macos"))]
-    let _ = interface_face_is_required;
-    // 計測と描画で同じ代替書体を選び、途中で照合できなかった結果は再利用しない。
+    /* WHY: 計測と描画で同じ代替書体を選び、途中で照合できなかった結果は再利用しない。 */
+    #[cfg(target_os = "macos")]
+    let mut probe = probe;
     #[cfg(target_os = "macos")]
     let cacheable = {
         let (preferred, cacheable) = super::platform_fallback::select(
@@ -113,22 +113,13 @@ pub(super) fn matching_fallback_regular(
     };
     #[cfg(not(target_os = "macos"))]
     let cacheable = true;
-    let (selected, regular_cacheable) = scan_fallback_faces(
+    let (selected, regular_cacheable) = scan_regular_faces(
         database,
         base_face_id,
         character,
         attributes,
-        |id, glyph| {
-            #[cfg(target_os = "macos")]
-            if interface_face_is_required
-                && database
-                    .face(id)
-                    .is_some_and(super::super::super::font::is_interface_face)
-            {
-                return Some(false);
-            }
-            probe(id, glyph)
-        },
+        interface_face_is_required,
+        probe,
     );
     (selected, cacheable && regular_cacheable)
 }
@@ -174,4 +165,33 @@ fn requested_interface_fallback(
     requested_weight == INTERFACE_BOLD_WEIGHT
         && !requested_italic
         && super::super::super::font::is_system_ui_primary(base_face)
+}
+
+fn scan_regular_faces(
+    database: &usvg::fontdb::Database,
+    base_face_id: usvg::fontdb::ID,
+    character: char,
+    attributes: FallbackAttributes,
+    interface_face_is_required: bool,
+    mut probe: impl FnMut(usvg::fontdb::ID, char) -> Option<bool>,
+) -> (Option<usvg::fontdb::ID>, bool) {
+    #[cfg(not(target_os = "macos"))]
+    let _ = interface_face_is_required;
+    scan_fallback_faces(
+        database,
+        base_face_id,
+        character,
+        attributes,
+        |id, glyph| {
+            #[cfg(target_os = "macos")]
+            if interface_face_is_required
+                && database
+                    .face(id)
+                    .is_some_and(super::super::super::font::is_interface_face)
+            {
+                return Some(false);
+            }
+            probe(id, glyph)
+        },
+    )
 }

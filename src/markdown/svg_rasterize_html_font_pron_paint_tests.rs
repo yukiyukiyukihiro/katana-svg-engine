@@ -28,8 +28,6 @@ fn implicit_ascii_keeps_its_lookup_family_from_layout_to_paint() -> Result<(), S
 
 #[test]
 fn paint_alias_requires_the_registered_standard_face_and_implicit_ascii() -> Result<(), String> {
-    use crate::markdown::svg_rasterize::font::platform::{PlatformFontStrategy, font_platform};
-
     let style = HtmlFontStyle {
         family: INITIAL_GOTHIC,
         size: 16.0,
@@ -41,38 +39,7 @@ fn paint_alias_requires_the_registered_standard_face_and_implicit_ascii() -> Res
     let (db, _) = sources::build_known_html_font_db(&request);
     let id = text_shaping::known_matching(&db, INITIAL_GOTHIC, 400, false).ok_or("regular")?;
     let face = db.face(id).ok_or("initial face missing")?;
-    let platform = font_platform();
-    let original = platform.paint_family(face).ok_or("actual family missing")?;
-    assert_ne!(original, INITIAL_GOTHIC);
-    for (requested, text) in [
-        (
-            HtmlFontStyle {
-                family: FAMILY,
-                ..style
-            },
-            SAMPLE,
-        ),
-        (
-            HtmlFontStyle {
-                weight: 500,
-                ..style
-            },
-            SAMPLE,
-        ),
-        (
-            HtmlFontStyle {
-                italic: true,
-                ..style
-            },
-            SAMPLE,
-        ),
-        (style, "保存abc"),
-    ] {
-        assert_eq!(
-            platform.paint_run_family(face, requested, text).as_ref(),
-            Some(&original)
-        );
-    }
+    assert_registered_alias_variants(face, style)?;
     let mut other = face.clone();
     other.source = Source::File("other.ttc".into());
     assert_eq!(sources::pron::paint_alias(&other, style, SAMPLE), None);
@@ -85,4 +52,54 @@ fn paint_alias_requires_the_registered_standard_face_and_implicit_ascii() -> Res
         None
     );
     Ok(())
+}
+
+fn assert_registered_alias_variants(
+    face: &resvg::usvg::fontdb::FaceInfo,
+    style: HtmlFontStyle<'_>,
+) -> Result<(), String> {
+    use crate::markdown::svg_rasterize::font::platform::{PlatformFontStrategy, font_platform};
+
+    let platform = font_platform();
+    let original = platform.paint_family(face).ok_or("actual family missing")?;
+    assert_ne!(original, INITIAL_GOTHIC);
+    for (requested, text) in paint_variants(style) {
+        assert_eq!(
+            platform.paint_run_family(face, requested, text).as_ref(),
+            Some(&original)
+        );
+    }
+    Ok(())
+}
+
+const ALIAS_VARIANT_COUNT: usize = 4;
+
+fn paint_variants(
+    style: HtmlFontStyle<'_>,
+) -> [(HtmlFontStyle<'_>, &'static str); ALIAS_VARIANT_COUNT] {
+    const MEDIUM_WEIGHT: u16 = 500;
+    [
+        (
+            HtmlFontStyle {
+                family: FAMILY,
+                ..style
+            },
+            SAMPLE,
+        ),
+        (
+            HtmlFontStyle {
+                weight: MEDIUM_WEIGHT,
+                ..style
+            },
+            SAMPLE,
+        ),
+        (
+            HtmlFontStyle {
+                italic: true,
+                ..style
+            },
+            SAMPLE,
+        ),
+        (style, "保存abc"),
+    ]
 }

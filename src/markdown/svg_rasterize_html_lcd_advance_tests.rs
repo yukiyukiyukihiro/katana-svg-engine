@@ -29,7 +29,7 @@ fn fixed_advances_preserve_offsets_across_runs_and_scale_only_the_delta() {
         advances
             .apply(face.clone(), &[id], &mut points[2..])
             .expect("second run");
-        // Notoの全角は1000単位。11.75pxではSkiaの16.16の送りが1単位短い。
+        /* WHY: Notoの全角は1000単位。11.75pxではSkiaの16.16の送りが1単位短い。 */
         let unit = scale / 65_536.0;
         assert_eq!(points[0], Point::new(158.125, 14.0));
         assert_eq!(points[1], Point::new(169.875 - unit, 13.0));

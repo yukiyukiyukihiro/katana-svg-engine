@@ -33,35 +33,8 @@ fn control_label_prefers_specified_face_over_system_fallback() -> Result<(), Str
             html_font_db_for_measured_text(FAMILY, LABEL, style.weight, style.italic)
         });
         let base = matching_font_face(&db, FAMILY, 400, false).ok_or("Arial")?;
-        let candidates = specified_family_faces(&db, FAMILY, 400, false);
-        let expected = observe("specified", || {
-            LABEL
-                .chars()
-                .map(|ch| ordered_font_face(&db, &candidates, ch).ok_or("missing glyph"))
-                .collect::<Result<Vec<_>, _>>()
-        })?;
-        let id = *expected.first().ok_or("empty label")?;
-        assert_ne!(id, base);
-        assert!(expected.iter().all(|face| *face == id));
-        assert_eq!(
-            db.face(id).ok_or("ProN")?.post_script_name,
-            "HiraKakuProN-W3"
-        );
-        let resolved = observe("resolved", || {
-            resolved_font_runs(&db, base, FAMILY, LABEL, 400, false)
-        });
-        assert_eq!(resolved, [(id, LABEL.to_owned())]);
-        // 明示された候補で全字を描けるので、別のネイティブ書体へ切り替えない。
-        let advance = observe("native", || {
-            SvgRasterizeOps::native_html_text_advance(
-                LABEL,
-                style,
-                0.,
-                None,
-                TextSpacingTrim::Normal,
-            )
-        });
-        assert_eq!(advance, None);
+        verify_specified_face(&db, base)?;
+        check_native_fallback(style);
         let fallback = observe("fallback", || html_font_runs(&db, base, LABEL, 400, false));
         assert_eq!(
             fallback.into_iter().map(|(_, s)| s).collect::<String>(),
@@ -69,4 +42,38 @@ fn control_label_prefers_specified_face_over_system_fallback() -> Result<(), Str
         );
         Ok(())
     })
+}
+
+fn verify_specified_face(
+    db: &std::sync::Arc<resvg::usvg::fontdb::Database>,
+    base: resvg::usvg::fontdb::ID,
+) -> Result<(), String> {
+    const REGULAR_WEIGHT: u16 = 400;
+    let candidates = specified_family_faces(db, FAMILY, REGULAR_WEIGHT, false);
+    let expected = observe("specified", || {
+        LABEL
+            .chars()
+            .map(|ch| ordered_font_face(db, &candidates, ch).ok_or("missing glyph"))
+            .collect::<Result<Vec<_>, _>>()
+    })?;
+    let id = *expected.first().ok_or("empty label")?;
+    assert_ne!(id, base);
+    assert!(expected.iter().all(|face| *face == id));
+    assert_eq!(
+        db.face(id).ok_or("ProN")?.post_script_name,
+        "HiraKakuProN-W3"
+    );
+    let resolved = observe("resolved", || {
+        resolved_font_runs(db, base, FAMILY, LABEL, REGULAR_WEIGHT, false)
+    });
+    assert_eq!(resolved, [(id, LABEL.to_owned())]);
+    Ok(())
+}
+
+fn check_native_fallback(style: HtmlFontStyle<'_>) {
+    /* WHY: 明示された候補で全字を描けるので、別のネイティブ書体へ切り替えない。 */
+    let advance = observe("native", || {
+        SvgRasterizeOps::native_html_text_advance(LABEL, style, 0., None, TextSpacingTrim::Normal)
+    });
+    assert_eq!(advance, None);
 }

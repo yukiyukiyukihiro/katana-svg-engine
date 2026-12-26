@@ -6,8 +6,8 @@ const BOLD_THRESHOLD: i32 = 600;
 pub(super) type WeightedSpan<'a> = (&'a usvg::layout::Span, u16);
 
 pub(super) fn spans(text: &usvg::Text) -> Option<impl Iterator<Item = WeightedSpan<'_>>> {
-    // usvgは元の順で配置するが、字形のない区間は省くことがある。
-    // 対応を確定できない場合は、部分描画する前に通常の描画経路へ戻す。
+    /* WHY: usvgは元の順で配置するが、字形のない区間は省くことがある。 */
+    /* WHY: 対応を確定できない場合は、部分描画する前に通常の描画経路へ戻す。 */
     let source = text.chunks().iter().flat_map(|chunk| chunk.spans());
     let layout = text.layouted();
     (source.clone().count() == layout.len())
@@ -15,7 +15,7 @@ pub(super) fn spans(text: &usvg::Text) -> Option<impl Iterator<Item = WeightedSp
 }
 
 pub(super) fn for_span(face: Typeface, size: f32, scale_x: f32, weight: u16) -> Font {
-    // 静的書体では明示された可変軸ではなく、元のfont-weightで合成を判断する。
+    /* WHY: 静的書体では明示された可変軸ではなく、元のfont-weightで合成を判断する。 */
     let synthesize = needs_bold(weight, *face.font_style().weight());
     let mut font = Font::new(face, size);
     font.set_scale_x(scale_x)

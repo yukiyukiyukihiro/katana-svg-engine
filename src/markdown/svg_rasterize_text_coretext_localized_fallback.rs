@@ -91,17 +91,17 @@ impl NativeHtmlFallbackQuery {
         selected: &CTFont,
         language: Option<&str>,
     ) -> Option<NativeHtmlFallback> {
-        // SAFETY: 選択済みのCoreText書体から正式名を取得する。
+        /* SAFETY: 選択済みのCoreText書体から正式名を取得する。 */
         let postscript = unsafe { selected.post_script_name() };
         let name = font_platform().html_system_ui_substitute(language, &postscript.to_string())?;
         let (stored, font) = self
             .web_face
             .get_or_init(|| {
                 let requested = CFString::from_str(name);
-                // SAFETY: この照会の基準書体と同じサイズで、変換行列は指定しない。
+                /* SAFETY: この照会の基準書体と同じサイズで、変換行列は指定しない。 */
                 let font =
                     unsafe { CTFont::with_name(&requested, self.base.size(), std::ptr::null()) };
-                // CoreTextは未インストールの書体にも代替を返すため、正式名の一致が必要。
+                /* WHY: CoreTextは未インストールの書体にも代替を返すため、正式名の一致が必要。 */
                 (unsafe { font.post_script_name() } == requested).then_some((name, font))
             })
             .as_ref()?;

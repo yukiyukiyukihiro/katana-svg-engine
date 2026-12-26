@@ -13,7 +13,7 @@ fn preferred_japanese() -> bool {
         let Some(languages) = CFLocale::preferred_languages() else {
             return false;
         };
-        // SAFETY: CFLocaleCopyPreferredLanguages の各要素は言語識別子の CFString。
+        /* SAFETY: CFLocaleCopyPreferredLanguages の各要素は言語識別子の CFString。 */
         let languages: CFRetained<CFArray<CFString>> =
             unsafe { CFRetained::cast_unchecked(languages) };
         languages
@@ -35,7 +35,7 @@ pub(super) fn resolve(family: Option<&str>, language: Option<&str>) -> Option<St
         return None;
     }
     let Some(family) = family else {
-        // Chrome の標準書体は、明示的な serif とは異なる。
+        /* WHY: Chrome の標準書体は、明示的な serif とは異なる。 */
         return Some(GOTHIC.to_owned());
     };
     if !family
@@ -45,6 +45,10 @@ pub(super) fn resolve(family: Option<&str>, language: Option<&str>) -> Option<St
     {
         return None;
     }
+    resolve_generic_families(family)
+}
+
+fn resolve_generic_families(family: &str) -> Option<String> {
     let mut parser = Parser::new(family);
     let mut result = String::new();
     let mut start = 0;
@@ -58,11 +62,8 @@ pub(super) fn resolve(family: Option<&str>, language: Option<&str>) -> Option<St
         if !at_start {
             continue;
         }
-        let replacement = match token {
-            Token::Ident(name) if name.eq_ignore_ascii_case("serif") => MINCHO,
-            Token::Ident(name) if name.eq_ignore_ascii_case("sans-serif") => GOTHIC,
-            Token::Ident(name) if name.eq_ignore_ascii_case("monospace") => FIXED,
-            _ => continue,
+        let Some(replacement) = generic_name(token) else {
+            continue;
         };
         let end = parser.position().byte_index();
         if parser.is_exhausted() || parser.try_parse(|p| p.expect_comma()).is_ok() {
@@ -79,7 +80,7 @@ pub(super) fn resolve(family: Option<&str>, language: Option<&str>) -> Option<St
     Some(result)
 }
 
-// Osaka と Osaka-Mono は同じ family を持つ。等幅の実体だけを別名で参照可能にする。
+/* WHY: Osaka と Osaka-Mono は同じ family を持つ。等幅の実体だけを別名で参照可能にする。 */
 pub(in crate::markdown::svg_rasterize) fn identify_monospace(database: &mut Database) {
     let selected = database
         .faces()
@@ -101,3 +102,12 @@ pub(in crate::markdown::svg_rasterize) fn identify_monospace(database: &mut Data
 #[cfg(test)]
 #[path = "svg_rasterize_html_japanese_family_tests.rs"]
 mod tests;
+
+fn generic_name(token: &Token<'_>) -> Option<&'static str> {
+    match token {
+        Token::Ident(name) if name.eq_ignore_ascii_case("serif") => Some(MINCHO),
+        Token::Ident(name) if name.eq_ignore_ascii_case("sans-serif") => Some(GOTHIC),
+        Token::Ident(name) if name.eq_ignore_ascii_case("monospace") => Some(FIXED),
+        _ => None,
+    }
+}
