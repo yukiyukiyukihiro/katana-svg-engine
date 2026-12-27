@@ -9,32 +9,23 @@ pub(super) fn shaping_variations(
     font: &ResolvedFont,
     font_size: f32,
     optical_sizing: FontOpticalSizing,
-) -> Vec<svg_harfrust::Variation> {
-    use svg_harfrust::{Tag, Variation};
-    let mut variations: Vec<Variation> = variations
+) -> Vec<(harfrust::Tag, f32)> {
+    use harfrust::Tag;
+    let mut variations: Vec<_> = variations
         .iter()
-        .map(|v| Variation {
-            tag: Tag::from_be_bytes(v.tag),
-            value: v.value,
-        })
+        .map(|v| (Tag::from_be_bytes(v.tag), v.value))
         .collect();
     if optical_sizing == FontOpticalSizing::Auto {
-        let has_explicit_opsz = variations.iter().any(|v| v.tag == *b"opsz");
+        let has_explicit_opsz = variations.iter().any(|(tag, _)| *tag == *b"opsz");
         if !has_explicit_opsz && font.has_optical_sizing_axis {
-            variations.push(Variation {
-                tag: crate::svg_engine::usvg::text::OPSZ,
-                value: font_size,
-            });
+            variations.push((crate::svg_engine::usvg::text::OPSZ, font_size));
         }
     }
     variations
 }
 
-pub(super) fn shaping_features(
-    small_caps: bool,
-    apply_kerning: bool,
-) -> Vec<svg_harfrust::Feature> {
-    use svg_harfrust::{Feature, Tag};
+pub(super) fn shaping_features(small_caps: bool, apply_kerning: bool) -> Vec<harfrust::Feature> {
+    use harfrust::{Feature, Tag};
     let mut features = Vec::new();
     if small_caps {
         features.push(Feature::new(Tag::new(b"smcp"), 1, ..));

@@ -3,96 +3,75 @@
 
 use super::glyph_records::{GlyphRecord, append_glyph_records};
 use super::{Glyph, ResolvedFont};
+use harfrust::{Buffer, Direction, Feature, ShapeOptions, ShaperFont};
 use std::sync::Arc;
-use svg_harfrust::ShapeOptions;
 
 pub(super) fn shape_visual_runs(
+    shaper: &ShaperFont<'_, '_>,
     text: &str,
     font: &Arc<ResolvedFont>,
-    shaper: &svg_harfrust::Shaper<'_>,
-    features: &[svg_harfrust::Feature],
-    font_size: f32,
-    bidi_info: &unicode_bidi::BidiInfo<'_>,
-    paragraph: &unicode_bidi::ParagraphInfo,
-) -> Vec<Glyph> {
-    let (levels, runs) = bidi_info.visual_runs(paragraph, paragraph.range.clone());
-    let context = ShapingContext {
-        text,
-        font,
-        shaper,
-        features,
-        font_size,
-    };
+    size: f32,
+    features: &[Feature],
+) -> Option<Vec<Glyph>> {
+    let bidi = unicode_bidi::BidiInfo::new(text, Some(unicode_bidi::Level::ltr()));
+    let paragraph = &bidi.paragraphs[0];
+    let (levels, runs) = bidi.visual_runs(paragraph, paragraph.range.clone());
     let mut glyphs = Vec::new();
-    for run in &runs {
-        append_shaped_run(&context, run, &levels, &mut glyphs);
+    for run in runs {
+        let sub_text = &text[run.clone()];
+        let ltr = levels[run.start].is_ltr();
+        let buffer = shape_run(shaper, sub_text, ltr, size, features)?;
+        append_run(&buffer, sub_text, run.start, ltr, font, &mut glyphs);
     }
-    glyphs
+    Some(glyphs)
 }
 
-struct ShapingContext<'a> {
-    text: &'a str,
-    font: &'a Arc<ResolvedFont>,
-    shaper: &'a svg_harfrust::Shaper<'a>,
-    features: &'a [svg_harfrust::Feature],
-    font_size: f32,
-}
-
-fn append_shaped_run(
-    context: &ShapingContext<'_>,
-    run: &std::ops::Range<usize>,
-    levels: &[unicode_bidi::Level],
-    glyphs: &mut Vec<Glyph>,
-) {
-    /* WHY: visual_runs は非空の段落を非空の区間に分割する。 */
-    let sub_text = &context.text[run.clone()];
-    let ltr = levels[run.start].is_ltr();
+fn shape_run(
+    shaper: &ShaperFont<'_, '_>,
+    sub_text: &str,
+    ltr: bool,
+    size: f32,
+    features: &[Feature],
+) -> Option<Buffer> {
     let direction = if ltr {
-        svg_harfrust::Direction::LeftToRight
+        Direction::LeftToRight
     } else {
-        svg_harfrust::Direction::RightToLeft
+        Direction::RightToLeft
     };
-    let mut buffer = svg_harfrust::UnicodeBuffer::new();
+    let mut buffer = Buffer::new();
     buffer.push_str(sub_text);
     buffer.set_direction(direction);
-    /* WHY: 言語の明示指定には未対応。 */
     buffer.guess_segment_properties();
-    let output = context.shaper.shape(
-        buffer,
+    harfrust::shape(
+        shaper,
+        &mut buffer,
         ShapeOptions::new()
-            .point_size(Some(context.font_size))
-            .features(context.features),
-    );
-    append_shaped_glyphs(&output, sub_text, run.start, ltr, context.font, glyphs);
+            .point_size(Some(size))
+            .features(features),
+    )
+    .ok()?;
+    Some(buffer)
 }
 
-fn append_shaped_glyphs(
-    output: &svg_harfrust::GlyphBuffer,
+fn append_run(
+    buffer: &Buffer,
     sub_text: &str,
-    run_start: usize,
+    start: usize,
     ltr: bool,
     font: &Arc<ResolvedFont>,
     glyphs: &mut Vec<Glyph>,
 ) {
-    let positions = output.glyph_positions();
-    let infos = output.glyph_infos();
-    append_glyph_records(
-        output.len(),
-        sub_text,
-        run_start,
-        ltr,
-        font,
-        glyphs,
-        |index| {
-            let info = infos.get(index)?;
-            let position = positions.get(index)?;
-            Some(GlyphRecord {
-                id: info.glyph_id,
-                cluster: info.cluster as usize,
-                dx: position.x_offset,
-                dy: position.y_offset,
-                width: position.x_advance,
-            })
-        },
-    );
+    let infos = buffer.glyph_infos();
+    let positions = buffer.glyph_positions();
+    append_glyph_records(buffer.len(), sub_text, start, ltr, font, glyphs, |index| {
+        let info = infos.get(index)?;
+        let position = positions.get(index)?;
+        Some(GlyphRecord {
+            id: info.glyph_id,
+            cluster: info.cluster as usize,
+            dx: position.x_offset,
+            dy: position.y_offset,
+            width: position.x_advance,
+        })
+    });
 }

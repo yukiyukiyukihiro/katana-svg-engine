@@ -937,13 +937,13 @@
     },
     {
       "destination": "usvg/text/layout_cached_shaping.rs",
-      "sha256": "472da95f1dc0678149403e718409419e9ad42aaacd27ade02a2966ee6419c3ca",
-      "bytes": 5364
+      "sha256": "165a1b89e2fd969ddb4651a5fff16e7b0b02f94f0b0dae280a23ef950b8cfdf8",
+      "bytes": 2728
     },
     {
       "destination": "usvg/text/layout_font_dispatch.rs",
-      "sha256": "917de80835210b5a9d29bf37a3dcad47bc0a1521b4f42576c18f9d36b0fc7d9d",
-      "bytes": 3335
+      "sha256": "e523f34619a94b53abbdf77ed3bb0d0d4ebfbc20f1b51bc38d4a865203dfc590",
+      "bytes": 2248
     },
     {
       "destination": "usvg/text/mod.rs",
@@ -1062,8 +1062,8 @@
     },
     {
       "destination": "usvg/text/layout.rs",
-      "sha256": "5f0b80e318759bb61e36d14e8e41737eb07fc7276255b95ee1314dd671735347",
-      "bytes": 1290
+      "sha256": "99eae5de4b219e24c93be1390854473e95ae3b9f1211a5c4411f0e91a78ebaea",
+      "bytes": 1178
     },
     {
       "destination": "usvg/text/layout/baseline.rs",
@@ -1172,8 +1172,8 @@
     },
     {
       "destination": "usvg/text/layout/shaping_options.rs",
-      "sha256": "9ffb4c059454bb262072522191779d9ccf3aa7c506b98fec9a3107f7f777aa06",
-      "bytes": 1374
+      "sha256": "d36453bb9677e1081eddb5fba0cad6d76fb49fc42734677d453277b09ac8a25d",
+      "bytes": 1207
     },
     {
       "destination": "usvg/text/layout/span.rs",
@@ -1192,8 +1192,8 @@
     },
     {
       "destination": "usvg/text/layout/visual_runs.rs",
-      "sha256": "8da9c50c23c26af2fa5b11e2b9f28438d0d4050ad7e85fe9192853f1396b8378",
-      "bytes": 2790
+      "sha256": "49a38e6918fd92f89480f1fc8ce306587a4a0cf964a0f4e0a940cacc2d363c45",
+      "bytes": 2205
     },
     {
       "destination": "resvg/filter/box_blur.rs",

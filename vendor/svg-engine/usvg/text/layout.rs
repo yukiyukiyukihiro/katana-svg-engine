@@ -28,7 +28,6 @@ mod span_layout;
 mod text_index;
 mod visual_runs;
 
-#[cfg(target_os = "macos")]
 #[path = "layout_cached_shaping.rs"]
 mod cached_shaping;
 #[path = "layout_font_dispatch.rs"]
@@ -46,7 +45,5 @@ pub(crate) use resolved_font::ResolvedFont;
 pub use span::Span;
 
 use crate::svg_engine::usvg::FontOpticalSizing;
-#[cfg(target_os = "macos")]
-use glyph_records::{GlyphRecord, append_glyph_records};
 use shaping_options::{shaping_features, shaping_variations};
 use visual_runs::shape_visual_runs;

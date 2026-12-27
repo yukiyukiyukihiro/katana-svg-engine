@@ -26,7 +26,7 @@ KRR内部の `crate::svg_engine::{usvg,resvg}` として接続するため、次
 - 元の `crate::` 参照を、各ソースの所属する内部モジュールへの参照へ変更した。
 - resvgからのusvg参照を `crate::svg_engine::usvg` へ変更した。
   `resvg/lib.rs` の元の `pub use usvg;` は、同ファイルで使用する内部aliasに変更した。
-- usvgのHarfRust参照を `svg_harfrust` aliasへ変更した。
+- usvg と HTML は同じ HarfRust で字形を選択する。バイナリと共有マップは既存の所有元を参照し、ファイルは書体の読み込み時に取得する。
   元のusvgが使う0.12系の依存とKRRの別用途の依存を区別するためである。
 - KRRで有効な `text`、`writer`、`svgz`、`system-fonts`、`memmap-fonts`、
   `raster-images` のfeature条件は、既存の全既定feature選択に従って定数評価した。
