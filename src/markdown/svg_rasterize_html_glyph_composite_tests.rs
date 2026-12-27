@@ -34,28 +34,6 @@ const LIGHT_REGULAR: Fixture = Fixture {
     backdrop: [30, 30, 30, 255],
 };
 
-#[test]
-fn opaque_bold_glyph_composite_matches_direct_skia() -> Result<(), String> {
-    compare_compositing(&LIGHT_BOLD)
-}
-
-#[test]
-fn opaque_regular_glyph_composite_matches_direct_skia() -> Result<(), String> {
-    compare_compositing(&LIGHT_REGULAR)
-}
-
-#[test]
-fn empty_and_whitespace_only_text_never_reach_the_glyph_rasterizer() -> Result<(), String> {
-    for text in ["", " "] {
-        let tree = fixture_tree(&Fixture {
-            text,
-            ..LIGHT_REGULAR
-        })?;
-        assert!(tree.node_by_id("run").is_none(), "{text:?}");
-    }
-    Ok(())
-}
-
 fn compare_compositing(fixture: &Fixture) -> Result<(), String> {
     let tree = fixture_tree(fixture)?;
     let Some(Node::Text(text)) = tree.node_by_id("run") else {
@@ -199,3 +177,6 @@ fn pixel_delta(left: &Pixmap, right: &Pixmap) -> (usize, u8) {
             (count + usize::from(delta != 0), maximum.max(delta))
         })
 }
+
+#[path = "svg_rasterize_html_glyph_composite_opacity_tests.rs"]
+mod opacity_tests;

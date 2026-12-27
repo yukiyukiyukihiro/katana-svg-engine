@@ -13,7 +13,7 @@ function probe<T>(script: string, runtime: RuntimeBundleName = "mermaid"): T {
   return runInContext(`(() => { ${script} })()`, context) as T;
 }
 
-for (const runtime of ["drawio", "zenuml"]) {
+for (const runtime of ["drawio", "zenuml"] as const) {
   test(`${runtime} shared DOM installs the declaration parser independently`, () => {
     const actual = probe<{ weight: string; priority: string }>(
       `const node = document.createElement("span");

@@ -1,5 +1,6 @@
-use super::super::{Pixmap, usvg};
+use super::super::usvg;
 use super::{parse_writer_svg, render_tree, writer_options};
+use tiny_skia::Pixmap;
 
 const VIEWPORT: u32 = 64;
 const RECT_ORIGIN: u32 = 8;

@@ -1,17 +1,18 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use std::sync::Arc;
 
-use svgtypes::{Length, LengthUnit as Unit};
-
+use super::converter;
 use super::svgtree::{AId, EId, SvgNode};
-use super::{OptionLog, converter};
 use crate::svg_engine::usvg::{
     Group, Mask, MaskType, Node, NonEmptyString, NonZeroRect, Transform, Units,
 };
 
-pub(crate) fn convert(
+mod region;
+use region::{mask_units, resolved_mask_rect};
+
+pub(super) fn convert(
     node: SvgNode,
     state: &converter::State,
     object_bbox: Option<NonZeroRect>,
@@ -21,7 +22,7 @@ pub(crate) fn convert(
         return None;
     }
     let (units, content_units) = mask_units(node);
-    // objectBoundingBoxは対象ごとに座標が変わるため共有しない。
+    /* WHY: objectBoundingBox は対象ごとに座標が変わるため共有しない。 */
     let cacheable = units == Units::UserSpaceOnUse && content_units == Units::UserSpaceOnUse;
     if cacheable {
         if let Some(mask) = cache.masks.get(node.element_id()) {
@@ -41,49 +42,9 @@ pub(crate) fn convert(
     Some(mask)
 }
 
-fn mask_units(node: SvgNode) -> (Units, Units) {
-    (
-        node.attribute(AId::MaskUnits)
-            .unwrap_or(Units::ObjectBoundingBox),
-        node.attribute(AId::MaskContentUnits)
-            .unwrap_or(Units::UserSpaceOnUse),
-    )
-}
-
-fn mask_rect(node: SvgNode, units: Units, state: &converter::State) -> Option<NonZeroRect> {
-    let rect = NonZeroRect::from_xywh(
-        node.convert_length(AId::X, units, state, Length::new(-10.0, Unit::Percent)),
-        node.convert_length(AId::Y, units, state, Length::new(-10.0, Unit::Percent)),
-        node.convert_length(AId::Width, units, state, Length::new(120.0, Unit::Percent)),
-        node.convert_length(AId::Height, units, state, Length::new(120.0, Unit::Percent)),
-    );
-    rect.log_none(|| log::warn!("Mask '{}' has an invalid size. Skipped.", node.element_id()))
-}
-
-fn resolved_mask_rect(
-    node: SvgNode,
-    units: Units,
-    state: &converter::State,
-    object_bbox: Option<NonZeroRect>,
-) -> Option<(NonZeroRect, bool)> {
-    let mut rect = mask_rect(node, units, state)?;
-    let mut mask_all = false;
-    if units == Units::ObjectBoundingBox {
-        if let Some(bbox) = object_bbox {
-            rect = rect.bbox_transform(bbox);
-        } else {
-            // When mask units are `objectBoundingBox` and bbox is zero-sized - the whole
-            // element should be masked.
-            // Technically an UB, but this is what Chrome and Firefox do.
-            mask_all = true;
-        }
-    }
-    Some((rect, mask_all))
-}
-
 fn mask_id(node: SvgNode, cacheable: bool, cache: &mut converter::Cache) -> Option<NonEmptyString> {
     let mut id = NonEmptyString::new(node.element_id().to_string())?;
-    // Generate ID only when we're parsing `objectBoundingBox` mask for the second time.
+    /* WHY: 同じマスクを異なる境界矩形に再利用するときだけ新しい識別子を作る。 */
     if !cacheable && cache.masks.contains_key(id.get()) {
         id = cache.gen_mask_id();
     }
@@ -110,7 +71,7 @@ fn linked_mask(
     if let Some(link) = node.attribute::<SvgNode>(AId::Mask) {
         mask = convert(link, state, object_bbox, cache);
 
-        // Linked `mask` must be valid.
+        /* WHY: 参照先が無効な場合は現在のマスクも構築できない。 */
         if mask.is_none() {
             return None;
         }
@@ -164,7 +125,7 @@ fn mask_subroot(content_units: Units, object_bbox: Option<NonZeroRect>) -> Optio
             return None;
         }
     };
-    // 子要素にもbbox変換が伝わるよう絶対変換も初期化する。
+    /* WHY: 子要素の境界を換算するため、絶対変換を先に初期化する。 */
     let mut group = Group::empty();
     group.transform = Transform::from_bbox(object_bbox);
     group.abs_transform = group.transform;
@@ -184,8 +145,7 @@ fn populate_mask_root(
         let real_root = subroot.as_mut().unwrap_or(&mut *root);
         converter::convert_children(node, state, cache, real_root);
 
-        // A mask without children at this point is invalid.
-        // Only masks with zero bbox and `objectBoundingBox` can be empty.
+        /* WHY: 境界矩形がゼロの場合を除き、子のないマスクは無効。 */
         if !real_root.has_children() {
             return None;
         }

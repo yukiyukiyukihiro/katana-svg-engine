@@ -1,7 +1,7 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
-pub fn render(
+pub(super) fn render(
     image: &crate::svg_engine::usvg::Image,
     transform: tiny_skia::Transform,
     pixmap: &mut tiny_skia::PixmapMut,
@@ -25,7 +25,7 @@ fn render_vector(
     pixmap: &mut tiny_skia::PixmapMut,
 ) -> Option<()> {
     let mut sub_pixmap = tiny_skia::Pixmap::new(pixmap.width(), pixmap.height()).unwrap();
-    crate::svg_engine::resvg::render(tree, transform, &mut sub_pixmap.as_mut());
+    super::SvgRenderer::render(tree, transform, &mut sub_pixmap.as_mut());
     pixmap.draw_pixmap(
         0,
         0,
@@ -45,6 +45,9 @@ mod raster_images {
     use crate::svg_engine::resvg::OptionLog;
     use crate::svg_engine::usvg::ImageRendering;
     use std::io::Cursor;
+
+    const PREMULTIPLY_ROUNDING: f64 = 0.5;
+    const ALPHA_CHANNEL: usize = 3;
 
     pub(super) fn render_image(
         image: &crate::svg_engine::usvg::ImageKind,
@@ -142,7 +145,7 @@ mod raster_images {
             dst[i + 0] = p.r;
             dst[i + 1] = p.g;
             dst[i + 2] = p.b;
-            dst[i + 3] = 255;
+            dst[i + ALPHA_CHANNEL] = u8::MAX;
 
             i += tiny_skia::BYTES_PER_PIXEL;
         }
@@ -154,11 +157,11 @@ mod raster_images {
         let mut i = 0;
         let dst = pixmap.data_mut();
         for p in data.as_rgba() {
-            let a = p.a as f64 / 255.0;
-            dst[i + 0] = (p.r as f64 * a + 0.5) as u8;
-            dst[i + 1] = (p.g as f64 * a + 0.5) as u8;
-            dst[i + 2] = (p.b as f64 * a + 0.5) as u8;
-            dst[i + 3] = p.a;
+            let a = p.a as f64 / u8::MAX as f64;
+            dst[i + 0] = (p.r as f64 * a + PREMULTIPLY_ROUNDING) as u8;
+            dst[i + 1] = (p.g as f64 * a + PREMULTIPLY_ROUNDING) as u8;
+            dst[i + 2] = (p.b as f64 * a + PREMULTIPLY_ROUNDING) as u8;
+            dst[i + ALPHA_CHANNEL] = p.a;
 
             i += tiny_skia::BYTES_PER_PIXEL;
         }

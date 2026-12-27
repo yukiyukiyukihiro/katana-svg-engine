@@ -1,9 +1,7 @@
 use super::{REGULAR_WEIGHT, text, variable_tree};
+use harfrust::{Buffer, Font, ShapeOptions, ShaperFont, Tag};
 use resvg::usvg::{self, Tree, fontdb::ID};
 use skrifa::raw::TableProvider;
-use svg_harfrust::{
-    FontRef, ShapeOptions, ShaperData, ShaperInstance, Tag, UnicodeBuffer, Variation,
-};
 
 const SIZES: &[f32] = &[10.0, 11.0, 12.0, 12.6];
 const DEFAULT_POINT_SIZE: f32 = 12.0;
@@ -120,22 +118,28 @@ fn comparison_for_face(tree: &Tree, face: ID, size: f32) -> Result<RawComparison
 }
 
 fn raw_run(data: &[u8], index: u32, point_size: Option<f32>) -> Result<RawRun, String> {
-    let font = FontRef::from_index(data, index).map_err(|error| error.to_string())?;
-    let variations = tracking_variations();
-    let instance = ShaperInstance::from_variations(&font, &variations);
-    let shaper_data = ShaperData::new(&font);
-    let shaper = shaper_data.shaper(&font).instance(Some(&instance)).build();
-    let mut buffer = UnicodeBuffer::new();
+    let font = Font::new(data.to_vec(), index).ok_or("tracking font could not be parsed")?;
+    let instance = font
+        .instance_builder()
+        .variations(tracking_variations())
+        .build();
+    let shaper = ShaperFont::new(&instance);
+    let mut buffer = Buffer::new();
     buffer.push_str(SAMPLE);
     buffer.guess_segment_properties();
-    let output = shaper.shape(buffer, ShapeOptions::new().point_size(point_size));
+    harfrust::shape(
+        &shaper,
+        &mut buffer,
+        ShapeOptions::new().point_size(point_size),
+    )
+    .map_err(|error| error.to_string())?;
     Ok(RawRun {
-        ids: output
+        ids: buffer
             .glyph_infos()
             .iter()
             .map(|info| info.glyph_id)
             .collect(),
-        advances: output
+        advances: buffer
             .glyph_positions()
             .iter()
             .map(|position| position.x_advance)
@@ -143,16 +147,10 @@ fn raw_run(data: &[u8], index: u32, point_size: Option<f32>) -> Result<RawRun, S
     })
 }
 
-fn tracking_variations() -> Vec<Variation> {
-    vec![
-        Variation {
-            tag: Tag::new(b"wght"),
-            value: REGULAR_WEIGHT,
-        },
-        Variation {
-            tag: Tag::new(b"opsz"),
-            value: OPTICAL_SIZE,
-        },
+fn tracking_variations() -> [(Tag, f32); 2] {
+    [
+        (Tag::new(b"wght"), REGULAR_WEIGHT),
+        (Tag::new(b"opsz"), OPTICAL_SIZE),
     ]
 }
 

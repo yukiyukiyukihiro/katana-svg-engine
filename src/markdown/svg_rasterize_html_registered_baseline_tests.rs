@@ -2,7 +2,8 @@ use super::{PRIMARY_BASELINE_CACHE, clear_primary_baseline_cache, primary_baseli
 use crate::markdown::svg_rasterize::{HtmlFontStyle, SvgRasterizeOps, font, native_html_faces};
 
 fn baseline(family: &str, size: f32, height: f32) -> Option<f32> {
-    primary_baseline(family, size, 400, false, height)
+    const REGULAR_WEIGHT: u16 = 400;
+    primary_baseline(family, size, REGULAR_WEIGHT, false, height)
 }
 
 #[test]

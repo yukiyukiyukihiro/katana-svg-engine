@@ -102,15 +102,9 @@ pub(in super::super) fn layout_file_font(
         /* WHY: 同じ世代のメモリマップだけを再利用し、未確認ファイルは従来の字形処理へ渡す。 */
         return Ok(font.poisoned.is_none().then_some(font));
     }
-    let Ok(metadata) = path.metadata() else {
+    let Some(length) = eligible_layout_length(database, face_id, path, face_index) else {
         return Ok(None);
     };
-    let length = metadata.len();
-    if !super::immutable_mapping::eligible_source(database, face_id, path, face_index, length)
-        .unwrap_or(false)
-    {
-        return Ok(None);
-    }
     #[cfg(any(test, feature = "test-support"))]
     crate::markdown::svg_rasterize::font::observation::count(
         crate::markdown::svg_rasterize::font::observation::Metric::MetricsLoad,
@@ -119,6 +113,29 @@ pub(in super::super) fn layout_file_font(
         database, face_id, path, face_index, key, generation, length,
     )
     .map(Some)
+}
+
+#[cfg(target_os = "macos")]
+fn eligible_layout_length(
+    database: &Database,
+    face_id: resvg::usvg::fontdb::ID,
+    path: &Path,
+    face_index: u32,
+) -> Option<u64> {
+    let metadata = match path.metadata() {
+        Ok(metadata) => metadata,
+        Err(error) => {
+            log::debug!(
+                "フォントファイルのメタデータを取得できません: {}",
+                error.kind()
+            );
+            return None;
+        }
+    };
+    let length = metadata.len();
+    super::immutable_mapping::eligible_source(database, face_id, path, face_index, length)
+        .unwrap_or(false)
+        .then_some(length)
 }
 
 fn load_file_font_from_path(

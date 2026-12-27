@@ -142,7 +142,7 @@ pub(in super::super) struct FinalGlyphError {
 }
 pub(super) use buffer::append_tree;
 
-pub(super) use katana_render_support::test_support::probe_io::sha256;
+pub(super) use katana_render_support::test_support::probe_io::ProbeIo;
 
 pub(super) fn serialize_tree(tree: &Tree, preserve_text: bool) -> String {
     tree.to_string(&WriteOptions {

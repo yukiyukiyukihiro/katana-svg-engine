@@ -170,22 +170,9 @@ fn same_fallback_attributes(base_face: &fontdb::FaceInfo, face: &fontdb::FaceInf
         && base_face.stretch != face.stretch)
 }
 
-fn log_fallback(base_face: &fontdb::FaceInfo, face: &fontdb::FaceInfo) {
-    let base_family = preferred_family(base_face);
-    let new_family = face
-        .families
-        .iter()
-        .find(|family| family.1 == fontdb::Language::English_UnitedStates)
-        .unwrap_or(&base_face.families[0]);
-    log::warn!("Fallback from {} to {}.", base_family.0, new_family.0);
-}
-
-fn preferred_family(face: &fontdb::FaceInfo) -> &(String, fontdb::Language) {
-    face.families
-        .iter()
-        .find(|family| family.1 == fontdb::Language::English_UnitedStates)
-        .unwrap_or(&face.families[0])
-}
+#[path = "svg_rasterize_text_usvg_cmap_selector_fallback_log.rs"]
+mod fallback_log;
+use fallback_log::log_fallback;
 
 #[cfg(test)]
 #[path = "svg_rasterize_text_usvg_cmap_selector_attribute_tests.rs"]

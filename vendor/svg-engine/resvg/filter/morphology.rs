@@ -1,9 +1,9 @@
-// Copyright 2020 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2020 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use super::ImageRefMut;
-use rgb::RGBA8;
 use crate::svg_engine::usvg::filter::MorphologyOperator;
+use rgb::RGBA8;
 
 /// Applies a morphology filter.
 ///
@@ -12,7 +12,7 @@ use crate::svg_engine::usvg::filter::MorphologyOperator;
 /// # Allocations
 ///
 /// This method will allocate a copy of the `src` image as a back buffer.
-pub fn apply(operator: MorphologyOperator, rx: f32, ry: f32, src: ImageRefMut) {
+pub(super) fn apply(operator: MorphologyOperator, rx: f32, ry: f32, src: ImageRefMut) {
     let width_max = src.width - 1;
     let height_max = src.height - 1;
     let rx = (rx.round() as u32).min(width_max);
@@ -33,7 +33,7 @@ pub fn apply(operator: MorphologyOperator, rx: f32, ry: f32, src: ImageRefMut) {
         }
     }
 
-    // Do not use `mem::swap` because `data` referenced via FFI.
+    /* WHY: FFI が参照するバッファのアドレスを変えずに結果を戻す。 */
     src.data.copy_from_slice(buf.data);
 }
 
@@ -49,10 +49,10 @@ fn morphology_pixel(
     let (width_max, height_max) = bounds;
     let mut new_p = RGBA8::default();
     if operator == MorphologyOperator::Erode {
-        new_p.r = 255;
-        new_p.g = 255;
-        new_p.b = 255;
-        new_p.a = 255;
+        new_p.r = u8::MAX;
+        new_p.g = u8::MAX;
+        new_p.b = u8::MAX;
+        new_p.a = u8::MAX;
     }
     let x_range = x.saturating_sub(rx)..=(x + rx).min(width_max);
     let y_range = y.saturating_sub(ry)..=(y + ry).min(height_max);

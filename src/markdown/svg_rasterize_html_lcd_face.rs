@@ -74,7 +74,7 @@ impl Face {
         };
         let mut builder = CustomTypefaceBuilder::new();
         builder.set_font_style(self.native.font_style());
-        // 同じ字形は一度だけ登録する。元の大きな文字番号に合わせて空の配列を確保しない。
+        /* WHY: 同じ字形は一度だけ登録する。元の大きな文字番号に合わせて空の配列を確保しない。 */
         let mut ids = HashMap::new();
         for id in glyphs {
             let slot = ids.len();
@@ -83,7 +83,7 @@ impl Face {
                 Entry::Vacant(entry) => {
                     let dense = GlyphId::try_from(slot).ok()?;
                     let path = scaled.path(&outlines, *id, size)?;
-                    // 文字位置と字送りは組版済みの座標を使う。
+                    /* WHY: 文字位置と字送りは組版済みの座標を使う。 */
                     builder.set_glyph(dense, 0.0, path);
                     entry.insert(dense)
                 }
@@ -96,7 +96,7 @@ impl Face {
 
 impl SizedOutlines {
     fn new(outlines: &OutlineGlyphCollection<'_>, styles: &GlyphStyles, size: f32) -> Option<Self> {
-        // Chromium の Linux 版と同じく、軽いヒンティングで TrueType の縦方向を揃える。
+        /* WHY: Chromium の Linux 版と同じく、軽いヒンティングで TrueType の縦方向を揃える。 */
         let engine = match outlines.format()? {
             OutlineGlyphFormat::Glyf => Engine::Auto(Some(styles.clone())),
             _ => Engine::AutoFallback,

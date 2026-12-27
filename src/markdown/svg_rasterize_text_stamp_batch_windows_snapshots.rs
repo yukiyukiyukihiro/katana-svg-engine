@@ -3,7 +3,7 @@ use super::MAX_BATCH_PATHS;
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
-    io::Read,
+    io::{self, Read},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -18,6 +18,8 @@ struct GlyphSupportKey {
     face_index: u32,
     character: char,
 }
+
+type FontFileSnapshot = (Vec<u8>, FileStamp);
 
 struct SnapshotValue {
     bytes: Arc<Vec<u8>>,
@@ -126,41 +128,70 @@ impl WindowsFontSnapshots {
     }
 }
 
-fn read_regular_font_file(path: &Path, remaining: usize) -> Option<(Vec<u8>, FileStamp)> {
-    let mut file = File::open(path).ok()?;
-    let metadata = file.metadata().ok()?;
-    if !metadata.is_file() {
-        return None;
+fn read_regular_font_file(path: &Path, remaining: usize) -> Option<FontFileSnapshot> {
+    match read_regular_font_file_io(path, remaining) {
+        Ok(result) => result,
+        Err(error) => {
+            log::debug!(
+                "Windows の書体データを取得できませんでした: {:?}",
+                error.kind()
+            );
+            None
+        }
     }
-    let expected_len = usize::try_from(metadata.len()).ok()?;
+}
+
+fn read_regular_font_file_io(
+    path: &Path,
+    remaining: usize,
+) -> io::Result<Option<FontFileSnapshot>> {
+    let mut file = File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Ok(None);
+    }
+    let expected_len = usize::try_from(metadata.len()).map_err(io::Error::other)?;
     if expected_len > remaining {
-        return None;
+        return Ok(None);
     }
     let mut bytes = vec![0_u8; expected_len];
-    file.read_exact(&mut bytes).ok()?;
+    file.read_exact(&mut bytes)?;
     let mut trailing = [0_u8; 1];
-    matches!(file.read(&mut trailing), Ok(0)).then_some((bytes, non_durable_file_stamp(&metadata)))
+    let trailing_len = file.read(&mut trailing)?;
+    Ok((trailing_len == 0).then_some((bytes, non_durable_file_stamp(&metadata))))
 }
 
 fn regular_font_file_matches(path: &Path, expected: &[u8]) -> bool {
-    let mut file = match File::open(path) {
-        Ok(file) => file,
-        Err(_) => return false,
-    };
-    let metadata = match file.metadata() {
-        Ok(metadata) if metadata.is_file() => metadata,
-        _ => return false,
-    };
-    if usize::try_from(metadata.len()).ok() != Some(expected.len()) {
-        return false;
+    match regular_font_file_matches_io(path, expected) {
+        Ok(result) => result,
+        Err(error) => {
+            log::debug!(
+                "Windows の書体データを照合できませんでした: {:?}",
+                error.kind()
+            );
+            false
+        }
+    }
+}
+
+fn regular_font_file_matches_io(path: &Path, expected: &[u8]) -> io::Result<bool> {
+    let mut file = File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Ok(false);
+    }
+    let expected_len = usize::try_from(metadata.len()).map_err(io::Error::other)?;
+    if expected_len != expected.len() {
+        return Ok(false);
     }
     let mut chunk = [0_u8; VALIDATION_CHUNK_BYTES];
     for expected_chunk in expected.chunks(chunk.len()) {
         let len = expected_chunk.len();
-        if file.read_exact(&mut chunk[..len]).is_err() || &chunk[..len] != expected_chunk {
-            return false;
+        file.read_exact(&mut chunk[..len])?;
+        if &chunk[..len] != expected_chunk {
+            return Ok(false);
         }
     }
     let mut trailing = [0_u8; 1];
-    matches!(file.read(&mut trailing), Ok(0))
+    Ok(file.read(&mut trailing)? == 0)
 }

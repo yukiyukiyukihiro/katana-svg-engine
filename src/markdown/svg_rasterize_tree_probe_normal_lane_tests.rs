@@ -1,4 +1,4 @@
-use super::{TestResult, run_exact_probe, sha256};
+use super::{ProbeProcess, TestResult, sha256};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -95,7 +95,7 @@ fn run_tree_probe(
     std::fs::write(&input, &html)?;
     let source_sha = sha256(html.as_bytes());
     write_tree_request(&request, &input, &output, &source_sha)?;
-    run_exact_probe(
+    ProbeProcess::run_exact_probe(
         &format!("{TREE_MODULE}::{case}"),
         &[("KRR_HTML_FONT_AUDIT_REQUEST", &request)],
     )?;

@@ -1,9 +1,9 @@
-// Copyright 2019 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2019 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use crate::svg_engine::resvg::render::Context;
 
-pub fn apply(
+pub(super) fn apply(
     clip: &crate::svg_engine::usvg::ClipPath,
     transform: tiny_skia::Transform,
     pixmap: &mut tiny_skia::Pixmap,
@@ -40,7 +40,7 @@ fn draw_children(
                     continue;
                 }
 
-                // We could use any values here. They will not be used anyway.
+                /* WHY: パスの塗りでは境界値を参照しないため仮の値を使う。 */
                 let ctx = Context {
                     max_bbox: tiny_skia::IntRect::from_xywh(0, 0, 1, 1).unwrap(),
                 };
@@ -66,9 +66,7 @@ fn draw_group(
 ) {
     let transform = transform.pre_concat(group.transform());
     if let Some(clip) = group.clip_path() {
-        // If a `clipPath` child also has a `clip-path`
-        // then we should render this child on a new canvas,
-        // clip it, and only then draw it to the `clipPath`.
+        /* WHY: 入れ子のクリップは合成前に中間キャンバスが必要になる。 */
         clip_group(group, clip, transform, pixmap);
     } else {
         draw_children(group, mode, transform, pixmap);

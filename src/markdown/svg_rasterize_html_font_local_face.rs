@@ -3,20 +3,21 @@ use objc2_core_foundation::CFString;
 use objc2_core_text::{CTFont, CTFontOptions};
 use std::path::PathBuf;
 
-// 任意導入の書体は、同名のファミリー照合でダウンロードを要求しない。
-// CoreTextは未導入でも代替を返すため、PostScript名と実ファイルの両方を照合する。
+/* WHY: 任意導入の書体は、同名のファミリー照合でダウンロードを要求しない。 */
+/* WHY: CoreTextは未導入でも代替を返すため、PostScript名と実ファイルの両方を照合する。 */
 pub(super) fn path(postscript: &str) -> Option<PathBuf> {
+    const QUERY_SIZE: f64 = 16.0;
     let name = CFString::from_str(postscript);
-    // SAFETY: 正のサイズで変換行列を指定せず、ローカルの書体だけを照会する。
+    /* SAFETY: 正のサイズで変換行列を指定せず、ローカルの書体だけを照会する。 */
     let font = unsafe {
         CTFont::with_name_and_options(
             &name,
-            16.0,
+            QUERY_SIZE,
             std::ptr::null(),
             CTFontOptions::PreventAutoActivation,
         )
     };
-    // SAFETY: CoreTextが生成した書体から公開の記述子を取得する。
+    /* SAFETY: CoreTextが生成した書体から公開の記述子を取得する。 */
     let descriptor = unsafe { font.font_descriptor() };
     if descriptor_name(&descriptor)? != postscript {
         return None;

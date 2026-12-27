@@ -4,7 +4,8 @@ use image::{ImageFormat, RgbImage};
 use std::{io::Cursor, path::Path};
 use tiny_skia::Pixmap;
 
-const PIXELS: usize = 64 * 64 * 3;
+const SIDE: u32 = 64;
+const PIXELS: usize = (SIDE * SIDE * 3) as usize;
 const LEGACY: &[u8; PIXELS] =
     include_bytes!("../tests/svg-engine-fixtures/derived/image-resvg.rgb");
 const BROWSER: &[u8; PIXELS] =
@@ -37,7 +38,7 @@ pub(super) fn verify(input: &Path) -> Result<(), String> {
     let original = render(&parse_source(input, svg.as_bytes())?, Mode::Normal)?;
     let reference = std::fs::read(browser_reference_tests::reference_png_path(input)?)
         .map_err(|e| e.to_string())?;
-    // 上流PNGが使った旧復号色でも、元の配置・補間・透過を従来の全画素検査にかける。
+    /* WHY: 上流PNGが使った旧復号色でも、元の配置・補間・透過を従来の全画素検査にかける。 */
     let historical = render_control(input, &svg, LEGACY)?;
     assert_eq!(
         compare::pixel_differences(&historical, &reference)?,
@@ -45,7 +46,7 @@ pub(super) fn verify(input: &Path) -> Result<(), String> {
         "{}",
         input.display()
     );
-    // 実際のJPEG描画はChromeとlibjpeg-turboで一致した独立のRGBを使う対照と完全一致させる。
+    /* WHY: 実際のJPEG描画はChromeとlibjpeg-turboで一致した独立のRGBを使う対照と完全一致させる。 */
     let expected = render_control(input, &svg, BROWSER)?;
     assert_eq!(original.width(), expected.width());
     assert_eq!(original.height(), expected.height());
@@ -77,7 +78,7 @@ fn render_control(path: &Path, svg: &str, samples: &[u8; PIXELS]) -> Result<Pixm
         }
     }
     let mut png = Cursor::new(Vec::new());
-    RgbImage::from_raw(64, 64, samples.to_vec())
+    RgbImage::from_raw(SIDE, SIDE, samples.to_vec())
         .ok_or("invalid fixture dimensions")?
         .write_to(&mut png, ImageFormat::Png)
         .map_err(|e| e.to_string())?;

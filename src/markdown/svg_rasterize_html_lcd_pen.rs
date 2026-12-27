@@ -18,7 +18,7 @@ impl GlyphPen {
         self.path.detach()
     }
 
-    // Skrifa の上向きのピクセル座標を、Skia がフォントサイズを掛ける前の座標に戻す。
+    /* WHY: Skrifa の上向きのピクセル座標を、Skia がフォントサイズを掛ける前の座標に戻す。 */
     fn point(&self, x: f32, y: f32) -> (f32, f32) {
         (x / self.size, -y / self.size)
     }

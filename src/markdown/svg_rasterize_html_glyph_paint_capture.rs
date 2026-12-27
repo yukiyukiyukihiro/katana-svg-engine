@@ -6,7 +6,9 @@ mod projection;
 mod scope;
 #[path = "svg_rasterize_html_glyph_paint_capture_source.rs"]
 mod source;
-pub(in crate::markdown::svg_rasterize) use projection::record_route;
+pub(in crate::markdown::svg_rasterize) use projection::{
+    record_route, selected_projection, selected_route_projection,
+};
 pub(in crate::markdown::svg_rasterize) use scope::Scope;
 pub(in crate::markdown::svg_rasterize) use source::{
     exclude_selected_routes, record_source, record_tree_route,
@@ -56,16 +58,6 @@ impl Snapshot {
             "complete": self.dropped == 0,
         })
     }
-}
-
-#[cfg(any(test, feature = "test-support"))]
-pub(crate) fn selected_projection(snapshot: &Snapshot) -> serde_json::Value {
-    projection::selected_projection(snapshot)
-}
-
-#[cfg(any(test, feature = "test-support"))]
-pub(crate) fn selected_route_projection(snapshot: &Snapshot) -> serde_json::Value {
-    projection::selected_route_projection(snapshot)
 }
 
 thread_local! {

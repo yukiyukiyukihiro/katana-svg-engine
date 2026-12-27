@@ -23,17 +23,17 @@
     "resvgUsvgPaths": "resvg/lib.rs retains its used internal alias; all other resvg usvg:: paths become crate::svg_engine::usvg::",
     "harfrustAlias": "usvg harfrust:: becomes svg_harfrust:: (original 0.12 dependency identity)",
     "enabledFeaturePredicates": "The original enabled feature counts are retained per file; constant evaluation removes 79 true cfg attributes and four false branches. OS and test conditions are retained; KRR has no optional public SVG-engine feature contract.",
-    "allowAttributes": "The original 46 allow attributes are retained verbatim. Two scoped boundary attributes permit observed external Clippy lints (22 in usvg/lib.rs, 18 in resvg/lib.rs) plus dead_code and unused_imports. Four resvg lints already allowed upstream are omitted from the added list to avoid duplicate attributes. No blanket all, non_minimal_cfg, unsafe-code override, or additional exclusion is introduced.",
-    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units."
+    "allowAttributes": "The original 46 allow attributes are retained verbatim. Two scoped boundary attributes permit observed external Clippy lints (22 in usvg/lib.rs, 18 in resvg/lib.rs) plus unused_imports. Four resvg lints already allowed upstream are omitted from the added list to avoid duplicate attributes. No blanket all, non_minimal_cfg, unsafe-code override, or additional exclusion is introduced.",
+    "sourceSemantics": "Initial mechanical transplant preserves upstream behavior; subsequent scoped fixes pass CSS font size to HarfRust tracking and use hard-edge clipping only for implicit marker viewports. An optional internal fallback callback receives the original requested font attributes while the default legacy resolver remains unchanged; nested SVG forwards the callback. Original SVG, glyph IDs, and variation coordinates are not manually rewritten. Clip bounds, user-clip antialiasing, and upstream test expectations are preserved. ViewBox scale and alignment use f64 intermediate arithmetic before conversion to the existing f32 transform. Linked feImage parsing transfers a child ID only to an unnamed parent and preserves existing referenced IDs across serialization. Skrifa 0.49 compatibility uses the optional SVG glyph-data accessor and reads opsz axis presence from the same face metadata. CSS declarations retain source order among equal-priority values, with important declarations taking precedence over normal values. Inline style parsing recovers after malformed declarations at CSS-aware semicolon boundaries. Displacement-map sampling applies transform-scaled filter scale once and unpremultiplies the map's RGB channels while preserving its alpha. This matches upstream issue 1160 at commit e1a4c92da6d354a41c402f57d65705ad632eba25. Radial-gradient serialization preserves nonzero focal radius fr so parse-write-parse does not reset it to zero; the default zero remains omitted. Diffuse and specular lighting serialize their modeled filter input so SourceAlpha and named references survive parse-write-parse. HrefIter detects previously visited xlink:href nodes, retaining short-chain storage inline and allocating a standard HashSet only when that history overflows. Upstream source hashes and licenses remain unchanged. Test-only cfg module declarations connect KRR-owned model-contract regressions; normal builds retain production behavior and existing public visibility while allowing private helper functions. Image-rendering presentation attributes accept the same supported values as the CSS path. Morphology preserves the input for missing, both-zero, negative, or invalid radii and retains one-axis filtering when only the other radius is zero; transformed nonfinite radii are rejected. Closed-subpath cubic marker-mid vertices bisect the incoming curve tangent and closing-edge tangent; when the second control point coincides with the endpoint, the first control point supplies the incoming tangent; if both controls coincide, the prior start-point fallback is retained. Issue #119 splits 135 functions across 37 transplanted files into responsibility-focused helpers while preserving public API, arithmetic order, caches, and rendering behavior. Regression coverage includes src/svg_engine_box_blur_axis_regression_tests.rs and src/markdown/svg_rasterize_*_tests.rs; the standard AST, existing regressions, image, and performance gates verify these changes. A trailing MoveTo receives marker-end at its own vertex; a MoveTo-only closed subpath receives marker-mid at that vertex with zero angle. Filter coordinate scaling returns its total tuple directly; callers preserve the same arithmetic and existing nonfinite rejection without unreachable optional-result branches. Text-style serialization omits the same default attributes through a single match per attribute. Lighting chooses and converts the same first supported child in one pass. Text-path measurement handles MoveTo once while retaining the same subpath position and curve lengths. Composite dispatch chooses the same arithmetic or blend operation once. The JPEG decoder retains its fixed RGBA output configuration and existing header, decode and pixmap validation. Gradient conversion handles the single-stop case directly after stop discovery has established nonemptiness. Marker endpoint handling uses the normalized path's terminal segment; middle placement still excludes Close vertices before calculating orientation. Text shaping uses nonempty visual runs provided by the bidi library and combines equivalent baseline cases. Font variation tags use the already trimmed comma-separated parts. Path conversion relies on tiny-skia's minimum path length while retaining the debug assertion. An absent SVG text rotation is treated as zero in both text layout paths. Text-presence detection visits embedded SVG roots once through Node::subroots. Box blur trailing-edge reads advance monotonically from the first index, so the unreachable earlier-index guard and its stored index are omitted. Switch conditions consume only elements in the normalized SVG tree, so the repeated non-element guard is omitted. Switch conditions return the existing validated language result directly. Nested textPath is rejected when building the normalized SVG tree. Invalid paint keeps the existing fill and stroke defaults. Clipping rectangles rely on the same nonzero, finite bounds validation in tiny-skia-path. Paint-server attribute resolution stops at the same first incompatible href target through a single guard, including the existing no-tag case. Group filter conversion uses the filter parser's existing absent-attribute handling and retains the clip-path and explicit none guards. PNG glyph images derive their zero-origin bounds from the same validated bitmap size. Embedded image rendering dispatches vector and raster kinds once while preserving decoder diagnostics. Marker ordering uses the parsed permutation to select the two surrounding paint passes. Linked SVG paint servers carry their validated kind into conversion. SVG element text reads the first child kind directly without reindexing the document. SVG text writing uses the font family list populated by the parser, including its default. Object-bounding-box conversion accepts only gradient and pattern paints that use those units. Transform parsing shares one conversion and reports syntax failures at debug level. Invalid syntax and singular matrices keep their distinct handling. Image rendering policy and its tests are separate local modules. Filter error recovery and canvas reset share the existing transparent PixmapExt::clear operation. Filter effects, parser conversions, the SVG node model and font selection are separated into modules. localFiles includes the adapted entry points and all extracted modules. Public drawing and text interfaces remain unchanged."
   },
   "files": [
     {
       "source": "crates/usvg/src/lib.rs",
       "destination": "usvg/lib.rs",
       "sourceSha256": "5660bd30e03e5e5421a58f218b3d3c18774b53a12be81d7421739547329f4f36",
-      "transplantedSha256": "15fabe610787a1ba7905b45fe2d9c07f8fa0c2dbf5b8204f719fea3c0c48bed0",
+      "transplantedSha256": "4d8005f8816c3e8ffafa444df123f3efea415b9ea13e44de8ba32615457a20da",
       "sourceBytes": 2665,
-      "transplantedBytes": 3349,
+      "transplantedBytes": 3340,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {
@@ -60,9 +60,9 @@
       "source": "crates/usvg/src/parser/converter.rs",
       "destination": "usvg/parser/converter.rs",
       "sourceSha256": "e658958b50f48996944cc8cb2025cd2c40cd9acadcd00d993e733806758f0a50",
-      "transplantedSha256": "80af82b3c4d1db7158355098b1f09d76fa49ca1ee0c2262f57fe0dd9b76ad698",
+      "transplantedSha256": "371c78034409982b34a7430cf536adb16c9df3c018b515afd0691febe0926ddd",
       "sourceBytes": 37306,
-      "transplantedBytes": 36745,
+      "transplantedBytes": 1645,
       "adaptations": {
         "cratePaths": 6,
         "enabledFeaturePredicates": {
@@ -127,9 +127,9 @@
       "source": "crates/usvg/src/parser/mod.rs",
       "destination": "usvg/parser/mod.rs",
       "sourceSha256": "ebf56fe3aeddfda8b230d947c00d53e0a9d0b3d90b03cf5032456311ccf4bd7c",
-      "transplantedSha256": "d479ccac7dd839c26ab70d2c6539d78c2faec09215a9da9c356b54fb6100b3da",
+      "transplantedSha256": "7597da0271c22b27e0fb187be390b086b1121ab0195512bfe185ed6874adb874",
       "sourceBytes": 6283,
-      "transplantedBytes": 6203,
+      "transplantedBytes": 6305,
       "adaptations": {
         "cratePaths": 2,
         "enabledFeaturePredicates": {
@@ -200,9 +200,9 @@
       "source": "crates/usvg/src/parser/svgtree/mod.rs",
       "destination": "usvg/parser/svgtree/mod.rs",
       "sourceSha256": "2e0c2d815903e2a2310229cb18796b294a5ee139c474d041c4e07dacf20ecf70",
-      "transplantedSha256": "36977b5cc72781e9f905b9390ca41a10dd1527a582611782253f05069221e23a",
+      "transplantedSha256": "af6d8357035e07ae1fa99cd77ea4f4a76c229aa7e83730b658c7fe2dfd4ddc13",
       "sourceBytes": 32110,
-      "transplantedBytes": 33858,
+      "transplantedBytes": 1428,
       "adaptations": {
         "cratePaths": 1,
         "enabledFeaturePredicates": {},
@@ -345,9 +345,9 @@
       "source": "crates/usvg/src/text/mod.rs",
       "destination": "usvg/text/mod.rs",
       "sourceSha256": "4fe878e63464b869202c0e85c574fc5e12211b659b4a030fabaa4e28a975b88f",
-      "transplantedSha256": "ca040145e9a80fcb44d93263cb5c2024a4511631c8a89c067dd0741432358b9f",
+      "transplantedSha256": "87f7048fd8bc046793c9d6e002bc5c09407827007613e7e8d2ab43c71eef4838",
       "sourceBytes": 9109,
-      "transplantedBytes": 10074,
+      "transplantedBytes": 5785,
       "adaptations": {
         "cratePaths": 3,
         "enabledFeaturePredicates": {},
@@ -557,9 +557,9 @@
       "source": "crates/resvg/src/filter/mod.rs",
       "destination": "resvg/filter/mod.rs",
       "sourceSha256": "478810f477d240503d51881920dba43958d32aab69a8b293b074f132cecd8bf9",
-      "transplantedSha256": "965cfe4e5dd69044292df049901fccfebfd642b562d041c965aecfc3b1f68c17",
+      "transplantedSha256": "94ba1eefe11ec4d02cb2e17a2f8f210a0467a71617654622c2edd10cf927219e",
       "sourceBytes": 36494,
-      "transplantedBytes": 41168,
+      "transplantedBytes": 2505,
       "adaptations": {
         "cratePaths": 4,
         "enabledFeaturePredicates": {},
@@ -624,9 +624,9 @@
       "source": "crates/resvg/src/lib.rs",
       "destination": "resvg/lib.rs",
       "sourceSha256": "d90f2f77488c28ff6e79ce334dcffdb05eefc5fcfd718ba1d0316c023c8f19f3",
-      "transplantedSha256": "f70a83c5e1b8a79c710eb85071ca2e9e4ca624b0ea725fb66d8ea2c6887d1a2e",
+      "transplantedSha256": "e4b605622b5ecc45a6193237b748b676d5df684fd13b86b35d8037727c05cbd9",
       "sourceBytes": 2909,
-      "transplantedBytes": 3639,
+      "transplantedBytes": 3706,
       "adaptations": {
         "cratePaths": 0,
         "enabledFeaturePredicates": {},
@@ -692,8 +692,1343 @@
   "localFiles": [
     {
       "destination": "resvg/image_sampling.rs",
-      "sha256": "851a29abb7590aea5f9e2f36714c80288dad43bfeb21da57265cff87216e3cf1",
-      "bytes": 10519
+      "sha256": "70467a83ea8c5cc0ddf098cf96a36fb93f7a0d39e3bd50c6b1f2f1e461fa9dcd",
+      "bytes": 5032
+    },
+    {
+      "destination": "resvg/sampling_policy.rs",
+      "sha256": "6f437d1d01326a2d663dc0df284db185088e7ece853757ac3b8ae795db3d2d8f",
+      "bytes": 1437
+    },
+    {
+      "destination": "resvg/image_sampling_tests.rs",
+      "sha256": "e90b91785d26e64dde48ab5392df5c22ed7b38e945c6adf92db4110b9571ba30",
+      "bytes": 4209
+    },
+    {
+      "destination": "usvg/parser/transform_attribute.rs",
+      "sha256": "6a0efb85a9086310892172ef2b1ad9c3dc6a4d13fd1e15dcf01d1049759f9458",
+      "bytes": 577
+    },
+    {
+      "destination": "resvg/filter/filter_blend_composite.rs",
+      "sha256": "f01cd7bfc4874551de61ba6551ae8d9e95d1f9cf6b3daf596558172fa13ebf19",
+      "bytes": 4193
+    },
+    {
+      "destination": "resvg/filter/filter_blur_offset.rs",
+      "sha256": "77448345c9edbb647b8a4b5cc82f5ea86c27b9688b1a92fad557eac9f0a39405",
+      "bytes": 1661
+    },
+    {
+      "destination": "resvg/filter/filter_color_tables.rs",
+      "sha256": "3e3349aafc475b929e0b48a60526af1f8c5b3fc035191b394f711bc7b9f0f4a7",
+      "bytes": 4574
+    },
+    {
+      "destination": "resvg/filter/filter_context.rs",
+      "sha256": "89540aedc30b5214a15b35e2851da3069a2d7406af03714cbe6583c6b7be2185",
+      "bytes": 6167
+    },
+    {
+      "destination": "resvg/filter/filter_displacement_turbulence.rs",
+      "sha256": "ae996f1e39d45eae7a046c2758c9abea888bbd15fe030d64b396ab25bea8b155",
+      "bytes": 2273
+    },
+    {
+      "destination": "resvg/filter/filter_flood_tile_image.rs",
+      "sha256": "ed39989fabb4f74c40de3c86e31e1858e9e5366c8bf68f6228711fbae62779bc",
+      "bytes": 2470
+    },
+    {
+      "destination": "resvg/filter/filter_image_state.rs",
+      "sha256": "5f2dad139d268df2e2d20c9b33f4634e02c7a61bd14d07d969047af789a9859b",
+      "bytes": 2427
+    },
+    {
+      "destination": "resvg/filter/filter_input.rs",
+      "sha256": "6db2863d156be085c8a6c4591ce0f54bbd2c783ab631d845d3f12fa6321ed9d6",
+      "bytes": 2266
+    },
+    {
+      "destination": "resvg/filter/filter_lighting.rs",
+      "sha256": "88b8a8b66789dbcfabad78627dc3ba8c455bc3c5e60d1ce168055462b24ae470",
+      "bytes": 3001
+    },
+    {
+      "destination": "resvg/filter/filter_output.rs",
+      "sha256": "9bd9585d38cb097d4c9b24a6ee5be4ccac3f23dfe59a5dcac05a1e1625fee164",
+      "bytes": 2007
+    },
+    {
+      "destination": "resvg/filter/filter_pipeline.rs",
+      "sha256": "5613675fccfdb0841619e452bf470b45c3dd8670f4e71650fae7de161339c90c",
+      "bytes": 4881
+    },
+    {
+      "destination": "resvg/filter/filter_pixel.rs",
+      "sha256": "27692582c7f1410d694eeb1f725322690dd787b20b332bbf062a748dc718f160",
+      "bytes": 4200
+    },
+    {
+      "destination": "resvg/filter/filter_pixel_effects.rs",
+      "sha256": "a7e73ececba69bac2377d65271160f4b4c5238183e8d7eea3755495606eb8ac0",
+      "bytes": 2335
+    },
+    {
+      "destination": "resvg/filter/filter_shadow.rs",
+      "sha256": "de9666786d78c6beb167436a585a1d252cf169056d5a7fd48502caa0b7c5a4d4",
+      "bytes": 2555
+    },
+    {
+      "destination": "resvg/filter/mod.rs",
+      "sha256": "94ba1eefe11ec4d02cb2e17a2f8f210a0467a71617654622c2edd10cf927219e",
+      "bytes": 2505
+    },
+    {
+      "destination": "resvg/lib.rs",
+      "sha256": "af0fedbf6dd33bfa2190a13bb6dd3b6ed4ba1394ba8beb9aa8369a4911cb35c6",
+      "bytes": 4458
+    },
+    {
+      "destination": "usvg/lib.rs",
+      "sha256": "4d8005f8816c3e8ffafa444df123f3efea415b9ea13e44de8ba32615457a20da",
+      "bytes": 3340
+    },
+    {
+      "destination": "usvg/parser/converter.rs",
+      "sha256": "371c78034409982b34a7430cf536adb16c9df3c018b515afd0691febe0926ddd",
+      "bytes": 1645
+    },
+    {
+      "destination": "usvg/parser/converter/cache.rs",
+      "sha256": "288cc2b8ae118a05ac6c97c2195becfe5110fbf23bbef87e54f0134bd10be7ae",
+      "bytes": 5014
+    },
+    {
+      "destination": "usvg/parser/converter/cache_ids.rs",
+      "sha256": "20bd46776f26427c2defa42499b7d47fab81a1209f813af78537fcc60fe1d6b5",
+      "bytes": 2876
+    },
+    {
+      "destination": "usvg/parser/converter/group.rs",
+      "sha256": "1cb78e9f635fc7b4bff9dcb45861f4991fdea8bbac5b83b24501a2d8dd9a8bf8",
+      "bytes": 5084
+    },
+    {
+      "destination": "usvg/parser/converter/node.rs",
+      "sha256": "c9c8455f35b9757dc7877f34e6686206963f82e5860ba7817e447cb7eed1a306",
+      "bytes": 3123
+    },
+    {
+      "destination": "usvg/parser/converter/paint_order.rs",
+      "sha256": "440269ddebf176755184daf864966e7481a12a8aee79c4a5d3b61ba794b31e3a",
+      "bytes": 1859
+    },
+    {
+      "destination": "usvg/parser/converter/path.rs",
+      "sha256": "316f472136a17bb1d8f1f8d36fc611d33e76dbdf0e43cb50488b3f057acdbb51",
+      "bytes": 5220
+    },
+    {
+      "destination": "usvg/parser/converter/root_finish.rs",
+      "sha256": "d517d743736606f6b4a2a7ca422abfe869e13a2aa0e272ee8f7dfdea034b1ea1",
+      "bytes": 5598
+    },
+    {
+      "destination": "usvg/parser/converter/root_init.rs",
+      "sha256": "24d931f2f8dc1e934f21b7fa589a9db66cebe7007755d7e43e8c5feb22fd7ecc",
+      "bytes": 3374
+    },
+    {
+      "destination": "usvg/parser/converter/routing.rs",
+      "sha256": "32154acf8e468654d5674e46086d74f899d0691d8b1d89e4de4827f156d4bab4",
+      "bytes": 4408
+    },
+    {
+      "destination": "usvg/parser/converter/state.rs",
+      "sha256": "799016cabee16b4e0f2fed06d90798ff7a805f3aac05a6bd79fd212becbbb123",
+      "bytes": 908
+    },
+    {
+      "destination": "usvg/parser/converter/transform.rs",
+      "sha256": "93dfc46381a1a2a0048906b65af99a4cf033c42a5ed05dae85fbbaf16caa8039",
+      "bytes": 2138
+    },
+    {
+      "destination": "usvg/parser/mod.rs",
+      "sha256": "0856c92c0dd02e2f32948e80e3620059fe92ebe53ba91a77321d4186641c9fdb",
+      "bytes": 6175
+    },
+    {
+      "destination": "usvg/parser/svgtree/attribute_inheritance.rs",
+      "sha256": "7a227d608475febaf81c14633c54548e7d4ea322eb8174b7725ee76a30bb90ce",
+      "bytes": 2977
+    },
+    {
+      "destination": "usvg/parser/svgtree/attribute_presentation.rs",
+      "sha256": "eb7dae79ed607d7df042589b1db50abb5716c8938050060cd91e6e293cfa8c7f",
+      "bytes": 3475
+    },
+    {
+      "destination": "usvg/parser/svgtree/document.rs",
+      "sha256": "5853c3ce515450bc9f5016e6d03e50c29a5222ace765643ddb50b7ede382fbd0",
+      "bytes": 3565
+    },
+    {
+      "destination": "usvg/parser/svgtree/element_kinds.rs",
+      "sha256": "320a9d2c7a551566fde910518b47d22ad0e6930f470c5a76897340d42c9ec45e",
+      "bytes": 841
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_basic.rs",
+      "sha256": "2be124624438dcf1c8dff3de9f33a57f28a649868480706299688b4408da8838",
+      "bytes": 3130
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_blend.rs",
+      "sha256": "9acaa377cf1e2097cb7bf81f6e422cdbdceeb5ce7687a2aa1c1b068aa7ff89c6",
+      "bytes": 1708
+    },
+    {
+      "destination": "usvg/parser/svgtree/from_value_paint.rs",
+      "sha256": "83611fe10bc9e5e57289bab0e522b04b4d075b2859ff95ce070fa9e5f2330937",
+      "bytes": 3135
+    },
+    {
+      "destination": "usvg/parser/svgtree/mod.rs",
+      "sha256": "8c236ad4735129b2bf4e135b8526d21e5aa3c65d5c202529eb1b6377aba1b89a",
+      "bytes": 1411
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_attributes.rs",
+      "sha256": "c54ad586ca16589b7b1591599324895cbbd24a58c50f53483812f3e8feeea3ad",
+      "bytes": 3948
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_identity.rs",
+      "sha256": "3a2c7781c2129363dc152c459eed26551b710211d460321207334aedd5998f36",
+      "bytes": 1738
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_iterators.rs",
+      "sha256": "d3feeca0a268cad7e3d61002edbd97b50c09168bd392f46235da778d3fa63620",
+      "bytes": 5230
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_model.rs",
+      "sha256": "087a740ab68cf59c4e6a040039883dbfad53d80756884eba2c97a5e389073d9b",
+      "bytes": 2416
+    },
+    {
+      "destination": "usvg/parser/svgtree/node_relationships.rs",
+      "sha256": "42638f1116597bff252ab4ccfbc2282dbb6bddc8f354913cde7427b2cbcdd0b2",
+      "bytes": 3123
+    },
+    {
+      "destination": "usvg/text/font_loader.rs",
+      "sha256": "4af705cfb4aa4a0c568251434afa7b88e6ca53b5ac472e695a37e450b189712b",
+      "bytes": 2185
+    },
+    {
+      "destination": "usvg/text/font_selection.rs",
+      "sha256": "8ba3f59aae12b6d6ef6515e195d3c1199b5d7b7a9445ce817d050b1386076787",
+      "bytes": 4652
+    },
+    {
+      "destination": "usvg/text/layout_cached_shaping.rs",
+      "sha256": "165a1b89e2fd969ddb4651a5fff16e7b0b02f94f0b0dae280a23ef950b8cfdf8",
+      "bytes": 2728
+    },
+    {
+      "destination": "usvg/text/layout_font_dispatch.rs",
+      "sha256": "e523f34619a94b53abbdf77ed3bb0d0d4ebfbc20f1b51bc38d4a865203dfc590",
+      "bytes": 2248
+    },
+    {
+      "destination": "usvg/text/mod.rs",
+      "sha256": "3425e059f7b6c52b1c953ef0992d5f95a577723fac6fa51da51bf5f96eb1b89c",
+      "bytes": 5802
+    },
+    {
+      "destination": "usvg/tree/mod.rs",
+      "sha256": "05832d6ad5c8dc230afae159908a559cffbe87fc6c5e254efc980fe60149679e",
+      "bytes": 1627
+    },
+    {
+      "destination": "usvg/tree/document.rs",
+      "sha256": "50a04ad4629b7c5ab0137540acd5846c93d38df3bee6f803befbbe4e290bd8c8",
+      "bytes": 5723
+    },
+    {
+      "destination": "usvg/tree/group_bounds.rs",
+      "sha256": "a100eb3b4b3a01add70072af22b46049bb40bc0523691a9b9432edb8cc29388e",
+      "bytes": 3561
+    },
+    {
+      "destination": "usvg/tree/group_collections.rs",
+      "sha256": "4154a9c45d57bc433b2bdf01543449978e8f8d28455832e85cb93278e1c0b0d6",
+      "bytes": 2047
+    },
+    {
+      "destination": "usvg/tree/group_model.rs",
+      "sha256": "6ebd7b942f7ccc756afc212c242c42cbdc5963996d2d937bb387a5b62ec6db22",
+      "bytes": 3643
+    },
+    {
+      "destination": "usvg/tree/group_properties.rs",
+      "sha256": "ddd78a09a890bb17d864054acd9623ea62894576353a8f0f3821c0fff98830c5",
+      "bytes": 4129
+    },
+    {
+      "destination": "usvg/tree/image.rs",
+      "sha256": "5adb0815385bec282ea6a5a629530dec6dd620775b6c2f77ca5b83a320e8b1d8",
+      "bytes": 2218
+    },
+    {
+      "destination": "usvg/tree/image_kind.rs",
+      "sha256": "fd749c1c5559436fd00ebdca98398e39517060f049c08e79ec302719d51e444e",
+      "bytes": 1703
+    },
+    {
+      "destination": "usvg/tree/node_dispatch.rs",
+      "sha256": "c86a8c10caa67b8a1a6e83acaa91662aa2d42a973753cddfde6f95f6cec63c1c",
+      "bytes": 4745
+    },
+    {
+      "destination": "usvg/tree/paint_clip_mask.rs",
+      "sha256": "21b0eae4b99c94f8475315541a13308eea298eff3cb9d3caf633397867d14042",
+      "bytes": 2625
+    },
+    {
+      "destination": "usvg/tree/paint_fill.rs",
+      "sha256": "32ba55fd83590f403baf48f3cb1c7f748c22af3008102256576f84a8ccd227c4",
+      "bytes": 3277
+    },
+    {
+      "destination": "usvg/tree/paint_gradients.rs",
+      "sha256": "990b25b571d60e85301653c170de27dd06a6c7076ebb669c04573e639714edeb",
+      "bytes": 3492
+    },
+    {
+      "destination": "usvg/tree/paint_pattern.rs",
+      "sha256": "e301c85a96afd3a87c29fe1ad22409499c053344cae52d10e4720ebb8f5bba46",
+      "bytes": 1223
+    },
+    {
+      "destination": "usvg/tree/path.rs",
+      "sha256": "597dea7bc3d7655803feec747b39ffad13c69c1110c366320fa0090e1958bc93",
+      "bytes": 3139
+    },
+    {
+      "destination": "usvg/tree/path_methods.rs",
+      "sha256": "4b7a38b7a58e64e4b71f4f52a97efc986f3e426ee1e989c7fbed86bad869df86",
+      "bytes": 3552
+    },
+    {
+      "destination": "usvg/tree/path_paint_order.rs",
+      "sha256": "f96c7a672294f9333da4e9ed5e81fbf799b3eca34fce70ba44f9c099aafc8d73",
+      "bytes": 550
+    },
+    {
+      "destination": "usvg/tree/style_compositing.rs",
+      "sha256": "a8194fc06c92cccf6f1001f783edbc3f436d01ad8de664f06bce2e8df4cd160a",
+      "bytes": 1873
+    },
+    {
+      "destination": "usvg/tree/style_rendering.rs",
+      "sha256": "22378056ffb01ca9906a53732b631ef2c3db7424cdedf7765c179db91ad7881b",
+      "bytes": 2927
+    },
+    {
+      "destination": "usvg/tree/style_stroke.rs",
+      "sha256": "d468ed12fe6fbe0dc89b84384c20e66afa672f3e0d81696918b27ec1ccb21321",
+      "bytes": 4276
+    },
+    {
+      "destination": "usvg/tree/style_values.rs",
+      "sha256": "aae728ef40a1982a4a3545768e060b356852539de6af65d431bab2966d83672b",
+      "bytes": 1994
+    },
+    {
+      "destination": "usvg/parser/units.rs",
+      "sha256": "aa6b39b02ba79866ba822504a97d82b3649facfd8de50129cf1c11e07deda033",
+      "bytes": 5122
+    },
+    {
+      "destination": "usvg/parser/units/length.rs",
+      "sha256": "68e8c04336b6e3eb8fb2be8fcbbc0015ddb627e9a7364d0544f1e1dc5bb7ca89",
+      "bytes": 1052
+    },
+    {
+      "destination": "usvg/text/layout.rs",
+      "sha256": "99eae5de4b219e24c93be1390854473e95ae3b9f1211a5c4411f0e91a78ebaea",
+      "bytes": 1178
+    },
+    {
+      "destination": "usvg/text/layout/baseline.rs",
+      "sha256": "5b8ce42a6750b80cedbad773f427d4daf31736589cd647dc9509beb5e3a46cbe",
+      "bytes": 1780
+    },
+    {
+      "destination": "usvg/text/layout/chunk_layout.rs",
+      "sha256": "9d37c7caca0b27d6a62066903818ec14a775987f215ee6bb23656d9d4b34ceb9",
+      "bytes": 4175
+    },
+    {
+      "destination": "usvg/text/layout/chunk_shaping.rs",
+      "sha256": "cc3db14afff5c91a32d9237706d4abba106a6f1256ea4c658524d0f3b2772b80",
+      "bytes": 3680
+    },
+    {
+      "destination": "usvg/text/layout/cluster.rs",
+      "sha256": "7ea435e7977c4f4e888216fd652255813e04c4ff5c7dd40d68a5239c0aacec09",
+      "bytes": 1698
+    },
+    {
+      "destination": "usvg/text/layout/cluster_glyphs.rs",
+      "sha256": "b8ed4d0ce9a588623a58a8f32686e12108e1218f70f7472180c08c762c4fe26d",
+      "bytes": 2395
+    },
+    {
+      "destination": "usvg/text/layout/cluster_offsets.rs",
+      "sha256": "d6e023ce86344e777ecece11c8843b39edc3500177ee496d7901312ad2e236ae",
+      "bytes": 1123
+    },
+    {
+      "destination": "usvg/text/layout/cluster_spacing.rs",
+      "sha256": "ae0f5a38d31d25098f59f6c5b37b369c043e181e4d2a61596035085b247287fc",
+      "bytes": 4549
+    },
+    {
+      "destination": "usvg/text/layout/curve_cursor.rs",
+      "sha256": "1e0ba59a34667e421eef0fe860f6280f48b92566e979a9244af1ab5f3e892a2d",
+      "bytes": 2842
+    },
+    {
+      "destination": "usvg/text/layout/decoration_layout.rs",
+      "sha256": "e84b4646535b9f85530347fb04459165714e477b64eae01e716c2bbd6b176f15",
+      "bytes": 2946
+    },
+    {
+      "destination": "usvg/text/layout/decoration_path.rs",
+      "sha256": "7800bb5a3f0c1456d596a9d8d53e4c8821bbc745ce106f18080ab379612e9c1b",
+      "bytes": 3370
+    },
+    {
+      "destination": "usvg/text/layout/font_database.rs",
+      "sha256": "f74b9a666edc4c64b552596affdccfe274c8955db63767171912fe083d13c8af",
+      "bytes": 4093
+    },
+    {
+      "destination": "usvg/text/layout/font_fallback.rs",
+      "sha256": "ac706ca84f6d86a52229ff21141d2ed750c47fa5e2daebbcf7da3f0e73c627df",
+      "bytes": 4793
+    },
+    {
+      "destination": "usvg/text/layout/font_metrics.rs",
+      "sha256": "9b25b78115641b5bdfe294b34e55be202ce16a28bcb518a6bb35201c2ff294d8",
+      "bytes": 4364
+    },
+    {
+      "destination": "usvg/text/layout/glyph.rs",
+      "sha256": "7218c64f9ea99714fc7ed8b11608549fb40a7332f9546e75811375d2e0c28ef5",
+      "bytes": 1214
+    },
+    {
+      "destination": "usvg/text/layout/glyph_records.rs",
+      "sha256": "001926e8ee1056f8be8b87eda59b71b42a896ae1752b94e3ae4d444f70b64ebd",
+      "bytes": 1282
+    },
+    {
+      "destination": "usvg/text/layout/length_adjustment.rs",
+      "sha256": "4d78926c0cc6fc7155829172faeee2f7d7dcedb5870e8f7fb3420750d571e069",
+      "bytes": 2441
+    },
+    {
+      "destination": "usvg/text/layout/linear_placement.rs",
+      "sha256": "d23e4ba423e81644b2cbf156272835f5ce084d9063926c3341c50ced86439ad4",
+      "bytes": 3506
+    },
+    {
+      "destination": "usvg/text/layout/path_normals.rs",
+      "sha256": "ca438e0977fb23ee9c74adfa03c2a07b25bafad3aa58ef19bc4622deb77bea0e",
+      "bytes": 2949
+    },
+    {
+      "destination": "usvg/text/layout/path_placement.rs",
+      "sha256": "1a7afa23e0e7f1abf3f12c441882931a1c8610f243519a55d1b00d5881bbbf7a",
+      "bytes": 4214
+    },
+    {
+      "destination": "usvg/text/layout/positioned_glyph.rs",
+      "sha256": "a307deba7466f3e50b60e53b4acb6a596b3d9baf4ef288b8c115f4f06c8e2d31",
+      "bytes": 4569
+    },
+    {
+      "destination": "usvg/text/layout/resolved_font.rs",
+      "sha256": "4bf2f6975f25a8c39d3880be32d832614a2989a5952c7c2bb6cdfab5b7ede34f",
+      "bytes": 4985
+    },
+    {
+      "destination": "usvg/text/layout/shaping_options.rs",
+      "sha256": "dd138a55af32a713b2279283e8f373cca730f59bdaa013093ed0328ed4c31c19",
+      "bytes": 1334
+    },
+    {
+      "destination": "usvg/text/layout/span.rs",
+      "sha256": "1f8fd12f613af601b6ea498e8958ef48611b39c23d0720655e8170b5fabb3215",
+      "bytes": 1544
+    },
+    {
+      "destination": "usvg/text/layout/span_layout.rs",
+      "sha256": "e709093da510cc22c95b8abebb8aab2e55024d7b8335e6458aa950b9dc26165e",
+      "bytes": 4624
+    },
+    {
+      "destination": "usvg/text/layout/text_index.rs",
+      "sha256": "f08604b7c86fbb2e6906871e8c74183ad7a3745c936c64b8f3a61ae6fff5a554",
+      "bytes": 1335
+    },
+    {
+      "destination": "usvg/text/layout/visual_runs.rs",
+      "sha256": "49a38e6918fd92f89480f1fc8ce306587a4a0cf964a0f4e0a940cacc2d363c45",
+      "bytes": 2205
+    },
+    {
+      "destination": "resvg/filter/box_blur.rs",
+      "sha256": "0ea42d9b525f893c2f9f4323a765f672e04c5410f0474f22ea3e4a4c34510ad5",
+      "bytes": 2576
+    },
+    {
+      "destination": "resvg/filter/box_blur/coefficients.rs",
+      "sha256": "9fc684cf42b3ec0803bfa54cedbfb165dbfad5b81cbd3be2f68b08fd76b07648",
+      "bytes": 1249
+    },
+    {
+      "destination": "resvg/filter/box_blur/edges.rs",
+      "sha256": "34398323afb7d98a934205beda530ec267fc6baca4fe4175ddc33ed90e455b17",
+      "bytes": 1999
+    },
+    {
+      "destination": "resvg/filter/box_blur/line.rs",
+      "sha256": "f6e92adb44181764ee0acbf85949c7d7ff39d2db280e98836dc475c3017dc1f3",
+      "bytes": 3434
+    },
+    {
+      "destination": "resvg/filter/color_matrix.rs",
+      "sha256": "e36d526bae24f4e16d948b5d2b6e10045eb49430f2c6f0e5e3cd05f1e7f07c25",
+      "bytes": 3760
+    },
+    {
+      "destination": "resvg/filter/component_transfer.rs",
+      "sha256": "a311c6c3042864eb0c4bd87e48baf129c59920c6ed04a318b1fd7a7023472b59",
+      "bytes": 2418
+    },
+    {
+      "destination": "resvg/filter/composite.rs",
+      "sha256": "edea8ea4025b411ccb48ecd3a7ee29e3d03ceb870e6db2d8c76c1ddd228c5069",
+      "bytes": 1541
+    },
+    {
+      "destination": "resvg/filter/convolve_matrix.rs",
+      "sha256": "195274bd53a5d682682b4770c41ce0c5601c2817bb33eb35ec2a39588d977fac",
+      "bytes": 4804
+    },
+    {
+      "destination": "resvg/filter/displacement_map.rs",
+      "sha256": "d2f7eabd7130a36e9e2093741325d6a08555fe5417648bf9a302130d64787545",
+      "bytes": 1967
+    },
+    {
+      "destination": "resvg/filter/iir_blur.rs",
+      "sha256": "f42fc4306c8028e6182f38d289ccdfd5ee3f21601ba05d0a475014a123558a56",
+      "bytes": 4174
+    },
+    {
+      "destination": "resvg/filter/lighting.rs",
+      "sha256": "7be065d06c0213ebeadcf122cbec741d2dde1ddbc517c352b54ed84cde61bb8c",
+      "bytes": 4121
+    },
+    {
+      "destination": "resvg/filter/lighting/geometry.rs",
+      "sha256": "900b46684b3527c536e9692d1c4b3203b9724434404b241b247bbc6ef2b87bc1",
+      "bytes": 2793
+    },
+    {
+      "destination": "resvg/filter/lighting/source.rs",
+      "sha256": "4ad94a98869fc689c7ce876b22a2681be198005d311810b7140c507fd2215c4f",
+      "bytes": 3489
+    },
+    {
+      "destination": "resvg/filter/lighting/surface.rs",
+      "sha256": "1f2c2b92f15d2c2fc57e83af557b9f433014565a9b19e7158ba781361f8b7a8c",
+      "bytes": 5484
+    },
+    {
+      "destination": "resvg/filter/morphology.rs",
+      "sha256": "522eeeea0c8c3bff161517d957b140e35661a71fc8f63ca960077272ef6152a9",
+      "bytes": 2433
+    },
+    {
+      "destination": "resvg/filter/turbulence.rs",
+      "sha256": "baf7a2bafb72dc62466af1816730086938fcff872597bb73150536c90210f58b",
+      "bytes": 639
+    },
+    {
+      "destination": "resvg/filter/turbulence/constants.rs",
+      "sha256": "b4ab6caf77004892ad3bae8d0f705e4782e05908f7c20ff5ba10f9ef31887646",
+      "bytes": 957
+    },
+    {
+      "destination": "resvg/filter/turbulence/noise.rs",
+      "sha256": "a032f104079d6687e063c5ed9241727179c7a944c0a8ef96247857ba3502c843",
+      "bytes": 4094
+    },
+    {
+      "destination": "resvg/filter/turbulence/render.rs",
+      "sha256": "778ab09ecfa88e2147b33f53501733f334a507df3964b3ec54b84046cebc0172",
+      "bytes": 2541
+    },
+    {
+      "destination": "resvg/filter/turbulence/stitch.rs",
+      "sha256": "007415276542cc88dfb4871956b4e23a9d1e990db2a4d2b90b73540436eb4326",
+      "bytes": 1711
+    },
+    {
+      "destination": "resvg/filter/turbulence/tables.rs",
+      "sha256": "0219f91aea033bf53bffc45afb5c65fbcf50c1e177e3708a7034ef5ca97c0905",
+      "bytes": 2211
+    },
+    {
+      "destination": "usvg/parser/marker.rs",
+      "sha256": "02746bbef9a94a235cea6ff8bc4bd645f43c123ad63225d0f4e8e02eeb6fd949",
+      "bytes": 2677
+    },
+    {
+      "destination": "usvg/parser/marker/angles.rs",
+      "sha256": "42a03c6b45b2efc969728352328048e137b514c4dbc2776bcb4ce379b9252c99",
+      "bytes": 1866
+    },
+    {
+      "destination": "usvg/parser/marker/endpoints.rs",
+      "sha256": "d4c16a3f5d72c98fd21b7167ab426801cea3d531135de0d7cfa006b2ec0719cf",
+      "bytes": 2634
+    },
+    {
+      "destination": "usvg/parser/marker/junction.rs",
+      "sha256": "4bd31cf708398631318fb26ae659be057b628fca078c27fa4d88d2b3aa412b23",
+      "bytes": 3828
+    },
+    {
+      "destination": "usvg/parser/marker/placement.rs",
+      "sha256": "79aa883380d8aef54535402ce4088fa890e00ca62741d5cd04d444f086fbf3cb",
+      "bytes": 6385
+    },
+    {
+      "destination": "usvg/parser/marker/segments.rs",
+      "sha256": "ad180c1029bd559d5de255c6b62379abafff1aed76077d729accfb1466b1fbb4",
+      "bytes": 2877
+    },
+    {
+      "destination": "usvg/parser/mask.rs",
+      "sha256": "2f8e1e65ab5bfebaf0a60cd0894a97546e1ab243271631bc2c3ac13b2bed5e48",
+      "bytes": 4711
+    },
+    {
+      "destination": "usvg/parser/mask/region.rs",
+      "sha256": "72466876cceab8dc2e23072687c4bb746304cfeba298507e5affdf40afc02e94",
+      "bytes": 1742
+    },
+    {
+      "destination": "usvg/parser/paint_server.rs",
+      "sha256": "feff9d711debe392fcdf36d7c05da422d70ce52de05663c9d4d1fdde718e98b9",
+      "bytes": 4471
+    },
+    {
+      "destination": "usvg/parser/paint_server/bounds.rs",
+      "sha256": "f1bf07cd30faa26f6b257f5e5e90cbf331615e38ba4622cd426228ff077de169",
+      "bytes": 3472
+    },
+    {
+      "destination": "usvg/parser/paint_server/context.rs",
+      "sha256": "07c422436a7a380e9345b6162011c1a9b3f369fe7eee77bd65716284a8d384c7",
+      "bytes": 2565
+    },
+    {
+      "destination": "usvg/parser/paint_server/coordinates.rs",
+      "sha256": "e5291cc8e725c0b5455647d78346083e018fa58abb63074003eacaed8c444913",
+      "bytes": 3967
+    },
+    {
+      "destination": "usvg/parser/paint_server/gradient.rs",
+      "sha256": "b8d49761fc2fd0e264a9c2a928e6b16ea5bda4d6b068a365bced5982f04ea423",
+      "bytes": 4969
+    },
+    {
+      "destination": "usvg/parser/paint_server/path_paint.rs",
+      "sha256": "35d0e3c500fda0324bad5499e27b03b9491c0769b8d3bb566fdeec339a5d2430",
+      "bytes": 3163
+    },
+    {
+      "destination": "usvg/parser/paint_server/pattern.rs",
+      "sha256": "b8f2225827ae12653dee429a82136d096c8f95cb38df14d9f692b3232a8c7c22",
+      "bytes": 3652
+    },
+    {
+      "destination": "usvg/parser/paint_server/pattern_units.rs",
+      "sha256": "9bf4b35ed7b867b7e45e13029a7bf2d87617d58993307bb7f35a85fff369c3d4",
+      "bytes": 2714
+    },
+    {
+      "destination": "usvg/parser/paint_server/reference.rs",
+      "sha256": "e905e9c605c949bb4239e85d3fd7082cbd01671d219e5826411c40d875d483af",
+      "bytes": 2546
+    },
+    {
+      "destination": "usvg/parser/paint_server/stops.rs",
+      "sha256": "89e31e083ab98bf41128ebf8c6b830a1dce1d341f079b319e0bb49d831198181",
+      "bytes": 4563
+    },
+    {
+      "destination": "usvg/parser/shapes.rs",
+      "sha256": "d58c87924da470f1b7a8d7877c388e8a550dae34d10eeebadd568873f8db1dfb",
+      "bytes": 1634
+    },
+    {
+      "destination": "usvg/parser/shapes/ellipse.rs",
+      "sha256": "34298bad715cc22cd8ff8c133777b51796074ac8230bc0570bf2a7ea150d5d35",
+      "bytes": 2164
+    },
+    {
+      "destination": "usvg/parser/shapes/geometry.rs",
+      "sha256": "6c1c56fee16936abcd89571088d3ba328e00f8bd3daef42a3898264094adf1bb",
+      "bytes": 1680
+    },
+    {
+      "destination": "usvg/parser/shapes/path.rs",
+      "sha256": "f8158f886760907d1f2665c775cb57448ed44a07e4dc1c59f0f93830b2495e7f",
+      "bytes": 1535
+    },
+    {
+      "destination": "usvg/parser/shapes/points.rs",
+      "sha256": "f7dd290d7740004c9afee01ce7646e024225912de2ef6c94feec5ece135f603e",
+      "bytes": 2202
+    },
+    {
+      "destination": "usvg/parser/shapes/rect.rs",
+      "sha256": "abbb06f4480865e0b55c1baad974ab3a3d2270581a702ac73229614fef73a86a",
+      "bytes": 3797
+    },
+    {
+      "destination": "usvg/parser/style.rs",
+      "sha256": "dae71b89b861ff0bb911709c1aa721fc16ab5a792d7ae060772fd09a5331ebaf",
+      "bytes": 4300
+    },
+    {
+      "destination": "usvg/parser/style/dash_pattern.rs",
+      "sha256": "60c425de1663bfe0f966232432b1353a4c5f7ee810383ce705e2f42d39c2a873",
+      "bytes": 1448
+    },
+    {
+      "destination": "usvg/parser/style/paint.rs",
+      "sha256": "586b1467429d3c90821bef51e0088c189c1938821e123196f47bc97f08f950e7",
+      "bytes": 5849
+    },
+    {
+      "destination": "usvg/parser/use_node.rs",
+      "sha256": "6eb88240bb8dc4ff58d9d78f4c72a284f95a2b43ca6550e6865be6f631937833",
+      "bytes": 364
+    },
+    {
+      "destination": "usvg/parser/use_node/children.rs",
+      "sha256": "99fb2531c77ad852e6c17a06bb7e6a8b9b57c05bc05eba8dc2c07d4256433406",
+      "bytes": 1274
+    },
+    {
+      "destination": "usvg/parser/use_node/clip.rs",
+      "sha256": "6a9a62a4de77460e3c1e3e6f3f737833fda2630250a01dcb7e54d3865053cfff",
+      "bytes": 2748
+    },
+    {
+      "destination": "usvg/parser/use_node/reference.rs",
+      "sha256": "542371fee1fa352af71f6ed371f065593dec8f1b69a32174bb8dda11eb53c3aa",
+      "bytes": 3283
+    },
+    {
+      "destination": "usvg/parser/use_node/svg.rs",
+      "sha256": "ee05909470e2ef3e08ffe969f6304281c8b37715eadfa99700ee42b5391599e4",
+      "bytes": 3137
+    },
+    {
+      "destination": "usvg/parser/use_node/symbol.rs",
+      "sha256": "9beb602b44ff97938aa6064002c67df03d962224a2e4a0053469bf6e0cea3035",
+      "bytes": 3585
+    },
+    {
+      "destination": "usvg/parser/clippath.rs",
+      "sha256": "5d26af9540d6c0e49e9ea6046f31dfa554fa30ce8435b1b8db28592477f97b57",
+      "bytes": 4705
+    },
+    {
+      "destination": "usvg/parser/image.rs",
+      "sha256": "cefa67b9e442e287da312e6828a0f610ab9ce510c18afaa1819ce761b79d9af4",
+      "bytes": 1669
+    },
+    {
+      "destination": "usvg/parser/image/convert.rs",
+      "sha256": "5208636b763155a9fe064bc61f3cccd8c1567bd7715a84233e39b5e9814502e0",
+      "bytes": 5797
+    },
+    {
+      "destination": "usvg/parser/image/resolver.rs",
+      "sha256": "006c61493befa88c7701fc952b92842c71344c1800e3e0bff7eee039cc0994b4",
+      "bytes": 6830
+    },
+    {
+      "destination": "usvg/parser/image/slice.rs",
+      "sha256": "1f9e8f4e0693fc5ef8a7fdd0cbe76a0a35997939fa0debfbfa014f736f173531",
+      "bytes": 2314
+    },
+    {
+      "destination": "usvg/parser/options.rs",
+      "sha256": "71f879b4b8784c3610a9c8417c02221a3a062827db707bb4ad6919fd41e2062f",
+      "bytes": 4678
+    },
+    {
+      "destination": "usvg/parser/svgtree/text.rs",
+      "sha256": "42b41491c727f847e71cb2cfe34578ec2aa3d74eae13f71d99739ebe3d43a5e9",
+      "bytes": 512
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/parser.rs",
+      "sha256": "92c325c4300175ab3d3019c10e87cb91da1c760b518aa75aa76e977655c9a976",
+      "bytes": 3733
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/whitespace.rs",
+      "sha256": "2bd062e3a4d66e298a0fcd5892e58f8b8279a8433684baf1d3aa3f13545a7deb",
+      "bytes": 1849
+    },
+    {
+      "destination": "usvg/parser/svgtree/text/whitespace_pairs.rs",
+      "sha256": "e3b0cfed77f85ec15f66e10824902f6ebbd3acae8624c346c8af417535ce1099",
+      "bytes": 5151
+    },
+    {
+      "destination": "usvg/parser/switch.rs",
+      "sha256": "3ac10d0cfd6a94e1b810561e2d15e39e942d28a942ca7e4bb6b054b782a5021e",
+      "bytes": 4437
+    },
+    {
+      "destination": "usvg/tree/filter.rs",
+      "sha256": "dc08657a98a427b5fdc6c9a9556e8f1c18ed9a7e69c766c8036d0a2fc37b4fa4",
+      "bytes": 4572
+    },
+    {
+      "destination": "usvg/tree/filter/color.rs",
+      "sha256": "8078077e4ef603b794c8dd790b0d03cb2a92d602b38e023f7654e4629274608e",
+      "bytes": 2837
+    },
+    {
+      "destination": "usvg/tree/filter/composition.rs",
+      "sha256": "55cb7fec3b46206bdb48c996ef06371997db4299447e5136c7528b4a0a1d8c7e",
+      "bytes": 2095
+    },
+    {
+      "destination": "usvg/tree/filter/convolution.rs",
+      "sha256": "cb1c799649ea2557193fe2b058fe0f7d8da819f3cb73bb93aa14bc4fb07520ba",
+      "bytes": 3419
+    },
+    {
+      "destination": "usvg/tree/filter/displacement.rs",
+      "sha256": "bd13661d725e727d90d5786647b28a273bb7144d8d0cc6602865d19a7a9bdbce",
+      "bytes": 1430
+    },
+    {
+      "destination": "usvg/tree/filter/image.rs",
+      "sha256": "c1929352f619cba034ef5f471177ef6b4d0280f61a3202220cc7b6bedce4a89f",
+      "bytes": 587
+    },
+    {
+      "destination": "usvg/tree/filter/light_source.rs",
+      "sha256": "7fab8482630e7a771bbba539365d7f71d9b490e41b5e2d5f8208f06cb2867e1e",
+      "bytes": 2250
+    },
+    {
+      "destination": "usvg/tree/filter/lighting.rs",
+      "sha256": "3e7fd175b2608c34c60596875a309ede4ccb079aa9ff2674ff9d155742f54583",
+      "bytes": 2524
+    },
+    {
+      "destination": "usvg/tree/filter/shadow.rs",
+      "sha256": "b80ed01db4cbe50f0d2372bab6fad56f8228006655113da30f45619159c7ebe8",
+      "bytes": 2826
+    },
+    {
+      "destination": "usvg/tree/filter/spatial.rs",
+      "sha256": "43595b0d9852877dafb20824651daab94943d79f475b8e2aa7213c9c3fd2932f",
+      "bytes": 2283
+    },
+    {
+      "destination": "usvg/tree/filter/turbulence.rs",
+      "sha256": "2005c0916bf8f1b6badaf868d5fad15a64e13485e74f2475c255d722e890ea99",
+      "bytes": 1778
+    },
+    {
+      "destination": "usvg/tree/text.rs",
+      "sha256": "af0fd4c59babb402b19bf5eaffaeac310b16bb91c6f29865119707b855bf6305",
+      "bytes": 5772
+    },
+    {
+      "destination": "usvg/tree/text/chunk.rs",
+      "sha256": "2a26e2e143d0db430c1cf1e600fea29d0ecb97abd30fd676e8afac3adc3b004f",
+      "bytes": 2211
+    },
+    {
+      "destination": "usvg/tree/text/decoration.rs",
+      "sha256": "16169ca5a2c1a575102bf7b14bca6467620eb3305529d1d2dc704532116a4396",
+      "bytes": 1452
+    },
+    {
+      "destination": "usvg/tree/text/font.rs",
+      "sha256": "24a2f3ad12280a993578b8c88e9359600b52b73834a846bcf8b2b80574603809",
+      "bytes": 4803
+    },
+    {
+      "destination": "usvg/tree/text/metrics.rs",
+      "sha256": "be350b9bce2b30a9488cfb945882eb5adc7da6d8d79e58a7e898e83b05c0889b",
+      "bytes": 1923
+    },
+    {
+      "destination": "usvg/tree/text/span.rs",
+      "sha256": "f036738a5d964ecd6ca9188af2f7c0ebd3ccfee3870e6aa6299b3ec27352464f",
+      "bytes": 3942
+    },
+    {
+      "destination": "resvg/clip.rs",
+      "sha256": "ef0c3858ad37d85e592235e40f3d1c2695035e5991abe9068473c8ca1f98ee38",
+      "bytes": 3148
+    },
+    {
+      "destination": "resvg/geom.rs",
+      "sha256": "4456b40b5dd13794d55c73f4dcee879d130d477d0e1d9b08a03a9d41b8dec5eb",
+      "bytes": 720
+    },
+    {
+      "destination": "resvg/image.rs",
+      "sha256": "d3e0fa992999b88bf8b0ce5da5792a7b974953414e4b7632b23c4263755615db",
+      "bytes": 5484
+    },
+    {
+      "destination": "resvg/mask.rs",
+      "sha256": "27ed95323ed01ed3036234b47a4404fc88944a8b88107026574ae132d18f71b4",
+      "bytes": 1689
+    },
+    {
+      "destination": "resvg/path.rs",
+      "sha256": "9896c987a39ad0104823b5938ffe6ce0a792c5e182d3f6a663092e851babbe44",
+      "bytes": 841
+    },
+    {
+      "destination": "resvg/path/gradient.rs",
+      "sha256": "0c2a8c2698a3da91752a58b3e12e3f671a6371f32792570c8411778a4022cfee",
+      "bytes": 2054
+    },
+    {
+      "destination": "resvg/path/paint.rs",
+      "sha256": "4dc3c1ad1d297b2a77d949946e64ce973beae5f74405a8d112b32ccff7e7815b",
+      "bytes": 2904
+    },
+    {
+      "destination": "resvg/path/pattern.rs",
+      "sha256": "4f01f783eb82f454a59f3c4db0acdf2a4414ad1838c1e0ff68b169281af3fe90",
+      "bytes": 1642
+    },
+    {
+      "destination": "resvg/render.rs",
+      "sha256": "37bbccd9b4321b17b5b237f1fc90bc0706e0d9197cf0058804aba20c5cd2f06f",
+      "bytes": 3647
+    },
+    {
+      "destination": "resvg/render/blend.rs",
+      "sha256": "879ce94e7f730932f42445709c4fa31d1b7423ddc69fb6dfc62e3ae323ca0b16",
+      "bytes": 1735
+    },
+    {
+      "destination": "resvg/render/dispatch.rs",
+      "sha256": "6107723eed6f67ddd44afb32abe39a48392c219795ce7871a3d404b77881114e",
+      "bytes": 1308
+    },
+    {
+      "destination": "resvg/render/layer.rs",
+      "sha256": "ebaaadba25da3258928497cb3edea71856cfe5411a1538ab2cabe595d1bee414",
+      "bytes": 5469
+    },
+    {
+      "destination": "usvg/parser/text.rs",
+      "sha256": "e62b65a3925a0eba49f5492e7474d205ee25f8baf153ee08a8541c2a285b72cb",
+      "bytes": 4575
+    },
+    {
+      "destination": "usvg/parser/text/attributes.rs",
+      "sha256": "3147d0ae8c142cad3171d0402c6226175d6dad9422e69ac61364c6a29fb31271",
+      "bytes": 3149
+    },
+    {
+      "destination": "usvg/parser/text/axes.rs",
+      "sha256": "7f7d0e309b9d63068148cf9009613b1f12f6a5e2a1c27d4371738cda535b85d0",
+      "bytes": 2700
+    },
+    {
+      "destination": "usvg/parser/text/chunks.rs",
+      "sha256": "849714b216aa57a593f8ff0bb28542e858f8890a63279d11111c3e80cc06b115",
+      "bytes": 4798
+    },
+    {
+      "destination": "usvg/parser/text/decoration.rs",
+      "sha256": "24d8c2ea30bfe7d6562c1847188061748e2d5c1bfeaeba306ec831784b54207e",
+      "bytes": 3300
+    },
+    {
+      "destination": "usvg/parser/text/font.rs",
+      "sha256": "0edb8f3837b147e2c8c28d1e51a67ca1c9d7f49654d54eaa8118034c2256bcbb",
+      "bytes": 4274
+    },
+    {
+      "destination": "usvg/parser/text/path.rs",
+      "sha256": "d3b90a963fca99cd7e4d4432a788130cfa3e2977599a5d87c0ccad826a0330f6",
+      "bytes": 3727
+    },
+    {
+      "destination": "usvg/parser/text/position.rs",
+      "sha256": "858100ebc22c818631169ca9271ff04d00f2b9f75dffbd1bdd5044fbaed6d83d",
+      "bytes": 4601
+    },
+    {
+      "destination": "usvg/parser/text/span.rs",
+      "sha256": "9cf1d845b6df3207188da02450643cfac62910783658922959ef022950f9ee2a",
+      "bytes": 4358
+    },
+    {
+      "destination": "usvg/parser/text/variation.rs",
+      "sha256": "c20a1ede097dcee352ea79c06488a9a597f570397eaa06183c6ba0e035b0afec",
+      "bytes": 2566
+    },
+    {
+      "destination": "usvg/parser/filter.rs",
+      "sha256": "612ef8660d412b627522a58c61686d857233eea2c3a5a0499fed52882d354f20",
+      "bytes": 4810
+    },
+    {
+      "destination": "usvg/parser/filter/children.rs",
+      "sha256": "c8b4144e44ad3521e2f76aa6b17da82f0659392fc15f00eb72dd292389d3befa",
+      "bytes": 3201
+    },
+    {
+      "destination": "usvg/parser/filter/color.rs",
+      "sha256": "d9a8e10e066b68e98fa7d70e9b9d826b0d9827a5f2c43732383e333e035de1a8",
+      "bytes": 4329
+    },
+    {
+      "destination": "usvg/parser/filter/color_matrix.rs",
+      "sha256": "adb721931a7f98f6d6bff7baad25b161d53ad7b4f77c8057b0353b3d907ddbf1",
+      "bytes": 2476
+    },
+    {
+      "destination": "usvg/parser/filter/composite.rs",
+      "sha256": "d43da672a6f4079ee759d28969b485bb48212bedd95eb7709c95b35ccb24038b",
+      "bytes": 4236
+    },
+    {
+      "destination": "usvg/parser/filter/effects.rs",
+      "sha256": "37106f88bf7267db2796b7f50e35db01d76d09fa67e89f4a885a8291b20f5af7",
+      "bytes": 3622
+    },
+    {
+      "destination": "usvg/parser/filter/functions.rs",
+      "sha256": "123f06b69ddbddede20e0b0810b84093297a5c7d7b4bd82328671462791c4c27",
+      "bytes": 3322
+    },
+    {
+      "destination": "usvg/parser/filter/image.rs",
+      "sha256": "8ecaef1173271acc77f4405d33e4e0bf34669fb2abee87ae003be885e78dd766",
+      "bytes": 3560
+    },
+    {
+      "destination": "usvg/parser/filter/input.rs",
+      "sha256": "64c0bc334eee18893772c83f168045f856ab1364c50ddecfb517535dd1eb321a",
+      "bytes": 2461
+    },
+    {
+      "destination": "usvg/parser/filter/lighting.rs",
+      "sha256": "e2a515c2d22613321dd44471f09ba9f5816a468d3e9e5dcf7eda76e1980e82f9",
+      "bytes": 4155
+    },
+    {
+      "destination": "usvg/parser/filter/primitive.rs",
+      "sha256": "d3eaf4539aaf923c220be722a0425945e0da8c6f0a5c21f148113820900d6b66",
+      "bytes": 2837
+    },
+    {
+      "destination": "usvg/parser/filter/reference.rs",
+      "sha256": "3cafb25d48a908001723a12983ec779c16c5760a6729db9a854cf974457dfce1",
+      "bytes": 4892
+    },
+    {
+      "destination": "usvg/parser/filter/region.rs",
+      "sha256": "0effd6035ea7a8808dbb6b7fce8760c9f14c2feb8d763772442372d6b14288f6",
+      "bytes": 2001
+    },
+    {
+      "destination": "usvg/parser/filter/spatial.rs",
+      "sha256": "388a6728a16e75f0c288a14343760ab9bdb8dfaf0998036209179368330be511",
+      "bytes": 3528
+    },
+    {
+      "destination": "usvg/parser/filter/transfer.rs",
+      "sha256": "c3295f28a37bf1fb0b37c17dfa516028fee92db91398ef3ff8963e393b9fb79b",
+      "bytes": 2383
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse.rs",
+      "sha256": "dc4961c090e32a952dc6217bd4a88e3840c3853b3b88cc4e6fd5046a97e2a303",
+      "bytes": 4400
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/attributes.rs",
+      "sha256": "d0a5678531b82d28081779e665fa52401d1a397b146a03d706b2da7a3204c7cb",
+      "bytes": 3077
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/css.rs",
+      "sha256": "8e3a5779bcfd8066713a836fe304c23edbeb18fbf63be033a5ac1308e464eb1f",
+      "bytes": 1910
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/inheritance.rs",
+      "sha256": "b587a5af64c6ac76e3e0bf8b0ca9c7771a912bdd2b5f63e1d3402c7d00bd0021",
+      "bytes": 3119
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/nodes.rs",
+      "sha256": "f910ca34a8b86fe86e26514faa12a265e6027fc8f6ddbd63edec46ad03eb772a",
+      "bytes": 3635
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/recursion.rs",
+      "sha256": "ce89718d12da5a984c2001f4cb6bd8f881a42d224bcc353f01bfdc735281a30b",
+      "bytes": 3847
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/references.rs",
+      "sha256": "16d1f584a5864195480b9a76c16a183bee602d64b672c6d57e35b7c2133d8112",
+      "bytes": 3120
+    },
+    {
+      "destination": "usvg/parser/svgtree/parse/style.rs",
+      "sha256": "41da6010a57bc87cb2ef2888a1fd3c4ed568b096f8ad24c9be8aab278032d98c",
+      "bytes": 5205
+    },
+    {
+      "destination": "usvg/text/colr.rs",
+      "sha256": "d5d75038a0585beaf8fd94d98836ddc1c57ed280c52888e9d939bbab5df11170",
+      "bytes": 1254
+    },
+    {
+      "destination": "usvg/text/colr/brush.rs",
+      "sha256": "e282c447277214dff15a75b1307e9bca82a4bbdc5d2afdc1bab7998b5ba3f9dc",
+      "bytes": 2914
+    },
+    {
+      "destination": "usvg/text/colr/builder.rs",
+      "sha256": "587689bfdd17b1f8c02c6caf587e32f90e7bd47a015254b9009c8e7c804ee996",
+      "bytes": 3446
+    },
+    {
+      "destination": "usvg/text/colr/color_painter.rs",
+      "sha256": "cbfcff64620e871afb7404fed36f31a05ca84ce35907523f7efb1039c4c11f5e",
+      "bytes": 4773
+    },
+    {
+      "destination": "usvg/text/colr/geometry.rs",
+      "sha256": "b573a26880179567421f9c85501cdd70c6c6f351d60c79466f3d958833a58add",
+      "bytes": 2511
+    },
+    {
+      "destination": "usvg/text/colr/gradient.rs",
+      "sha256": "474dc45ef0b78d8523ff883da8134addac7acb30d8f72feec567e4e1a3918d65",
+      "bytes": 4336
+    },
+    {
+      "destination": "usvg/text/colr/outline.rs",
+      "sha256": "f15cdc331e1d01d69f50978f8e3f160765b1f2994e448f440444eda123ec5b9e",
+      "bytes": 2187
+    },
+    {
+      "destination": "usvg/text/flatten.rs",
+      "sha256": "e765de86cd54164b63c8d17ed1e477026e96a5bcb8ae0394dc50c4d4de32ead1",
+      "bytes": 4717
+    },
+    {
+      "destination": "usvg/text/flatten/assets.rs",
+      "sha256": "27d2e1b17eda31ffda34cc0049efe6125821520a542f80aca8dcdc22af2664e2",
+      "bytes": 6164
+    },
+    {
+      "destination": "usvg/text/flatten/database.rs",
+      "sha256": "c7dc8087221a5e2c9a0eb868c90245047e6d253b2760cf742ff175125192cdf0",
+      "bytes": 3479
+    },
+    {
+      "destination": "usvg/text/flatten/span.rs",
+      "sha256": "926536b9560739aa07361318ea532e0deec0f3fd22fc9ab8097460bc63c4f066",
+      "bytes": 3936
+    },
+    {
+      "destination": "usvg/text/transform.rs",
+      "sha256": "680ecd477efe58749ac2f6a9408821f50ab6ed61eed23c7367c5bb98171c50b9",
+      "bytes": 511
+    },
+    {
+      "destination": "usvg/tree/geom.rs",
+      "sha256": "da8870b6809ad8b7cd4f916578766bf70500fcfb4ae5414885a484153b697da0",
+      "bytes": 5130
+    },
+    {
+      "destination": "usvg/writer.rs",
+      "sha256": "2fd7582db7d944715b413996b1991bc768ee2873eac96224d05333b717005d80",
+      "bytes": 1915
+    },
+    {
+      "destination": "usvg/writer/chunks.rs",
+      "sha256": "fcd2e0a7ba539444d7f08f6504a8936fe63ddcaec51bc97f9fd1cc662258995c",
+      "bytes": 3054
+    },
+    {
+      "destination": "usvg/writer/color.rs",
+      "sha256": "490e7e037d9f76aebb4cd49c6b7fa7fcd2f6f32dbe1b6e6ca0fd2c1e6c68a115",
+      "bytes": 3552
+    },
+    {
+      "destination": "usvg/writer/composition.rs",
+      "sha256": "e54a6461312bb7f8cc5754ac282a39ba40c4d7fb4dd51b759126d67632127fae",
+      "bytes": 2974
+    },
+    {
+      "destination": "usvg/writer/defaults.rs",
+      "sha256": "b547ab1d01ed6280af712a3e78774325ee01f3498f3e67328bc86271ce3006b9",
+      "bytes": 396
+    },
+    {
+      "destination": "usvg/writer/definitions.rs",
+      "sha256": "8035f25b864308859bddb424e0ad5408c660336984887e5d557f66c28e684e03",
+      "bytes": 4766
+    },
+    {
+      "destination": "usvg/writer/effects.rs",
+      "sha256": "06cc9f27742cd0f7250088e431be2059627141a20ac4b3f75966f56865978917",
+      "bytes": 3042
+    },
+    {
+      "destination": "usvg/writer/elements.rs",
+      "sha256": "e6af5b216ff2b6c2cfd2a40b4d41b292b347c7706ed9f9f557bed7746ac485a4",
+      "bytes": 2439
+    },
+    {
+      "destination": "usvg/writer/filter_attrs.rs",
+      "sha256": "e1c5ff35daedacabdec26f9bdcaf08972d0e10bc26dad5ebcbc395e458a20d2e",
+      "bytes": 3385
+    },
+    {
+      "destination": "usvg/writer/filters.rs",
+      "sha256": "5e77d435856874093c2bff9eb283c5bf44adb0d0ebe5e1d701e8555e2d2daab9",
+      "bytes": 5482
+    },
+    {
+      "destination": "usvg/writer/geometry.rs",
+      "sha256": "5351c8c69857cfd7c00387b65ad90932955b470e928d84267b9f939c9f2286de",
+      "bytes": 3348
+    },
+    {
+      "destination": "usvg/writer/groups.rs",
+      "sha256": "790314e90d9aebb3b48784a1b365e6f56cb4784f6825eb3c161d11e6dcfda17a",
+      "bytes": 3036
+    },
+    {
+      "destination": "usvg/writer/layout.rs",
+      "sha256": "c4d8742570b4f2fdada41314fdf16b62a7c9cad5f81be784f04853fae822e63d",
+      "bytes": 3055
+    },
+    {
+      "destination": "usvg/writer/light.rs",
+      "sha256": "540611d22d46aab6b6bbe3a2a39c17c1c78729ff575dc38318dbb3f4cbf16c80",
+      "bytes": 3116
+    },
+    {
+      "destination": "usvg/writer/links.rs",
+      "sha256": "405b7f89e3fa450d40ad5bde9b79cdf6e76bfcb5d38e93e0cc8e8bfa4f277725",
+      "bytes": 1398
+    },
+    {
+      "destination": "usvg/writer/numbers.rs",
+      "sha256": "aecae6149f27934304655ebe2c2039883b127aea23b82cc39a35f6b6fa398ee1",
+      "bytes": 981
+    },
+    {
+      "destination": "usvg/writer/options.rs",
+      "sha256": "f6adad99f8764c7b8a67380467d9067b768d46418b7b9da0868bedb7487855e0",
+      "bytes": 2416
+    },
+    {
+      "destination": "usvg/writer/paint.rs",
+      "sha256": "c6c36292fdff3db3e8581e6a58504719ef75c880a81671bb9bd6b13239842141",
+      "bytes": 3273
+    },
+    {
+      "destination": "usvg/writer/path.rs",
+      "sha256": "18d378f8394d515c2086a79194cf124a6b90ff70c9b48cfd0b2107eba524ce68",
+      "bytes": 3083
+    },
+    {
+      "destination": "usvg/writer/spans.rs",
+      "sha256": "1e2beb13d4e1a897b8cafa0f773cafd76ca2dc42dfe7bcff4da6f51b14c66c69",
+      "bytes": 4353
+    },
+    {
+      "destination": "usvg/writer/text.rs",
+      "sha256": "5426722a99823b0d1c939d98fe9dfeedf1155bb26fe11f67667d3d10eb17bc5d",
+      "bytes": 2210
+    },
+    {
+      "destination": "usvg/writer/text_path.rs",
+      "sha256": "09435cd7b034745eb02c99477f817c5ca2e639bbdfaac57dab30c1f844786e0c",
+      "bytes": 2268
+    },
+    {
+      "destination": "usvg/writer/xml.rs",
+      "sha256": "88f4d1027adb20c306632ce8332594bc7dd613d9903ed02573b8951e2d0a7ea5",
+      "bytes": 5346
+    },
+    {
+      "destination": "usvg/parser/svgtree/names.rs",
+      "sha256": "c07d4a6a8ab2dbee21de480b2b33816d2bdca5b74f3fe1347cedda3b4d038d47",
+      "bytes": 1850
+    },
+    {
+      "destination": "usvg/parser/svgtree/names/attributes.rs",
+      "sha256": "1f5a53cb01cde36441db24e6c207adc756a4a3789815c743bbad6b9f1c4ea53e",
+      "bytes": 6837
+    },
+    {
+      "destination": "usvg/parser/svgtree/names/elements.rs",
+      "sha256": "253ec6b9ee686ae972523f4f9bbfdf525567c6fdc96d9773321915dade56ec5e",
+      "bytes": 1563
+    },
+    {
+      "destination": "usvg/parser/svgz.rs",
+      "sha256": "d60fff88ecb4dfda7fcb93cddf41e263a2986c425fc642731138c8f148691003",
+      "bytes": 758
     }
   ]
 }

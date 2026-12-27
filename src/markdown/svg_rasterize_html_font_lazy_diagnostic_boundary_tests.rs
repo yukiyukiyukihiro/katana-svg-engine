@@ -1,7 +1,7 @@
 use super::super::diagnostic_binary_fixture::real_database;
 use super::{
-    Capture, MAX_CAPTURED_RECORDS, Mode, SourceRoute, active, measure, record_selected_face,
-    with_route,
+    Capture, FontSourceCapture, MAX_CAPTURED_RECORDS, Mode, SourceRoute, active, measure,
+    record_selected_face,
 };
 use resvg::usvg::fontdb::{Database, ID};
 use std::sync::{Arc, Weak};
@@ -21,7 +21,7 @@ fn lazy_capture_real_face_enforces_weighted_limit_and_restores_nested_route() ->
     let (database, id, bytes) = real_database()?;
     let owner = Arc::downgrade(&database);
     assert!(!active());
-    let (inner, capture) = with_route(SourceRoute::File, Mode::Measure, || {
+    let (inner, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Measure, || {
         fill_real_faces(&database, id);
         let inner = audit_binary_nested(&database, id);
         finish_at_capacity(&database, id);
@@ -48,12 +48,13 @@ fn fill_real_faces(database: &Arc<Database>, id: ID) {
 }
 
 fn audit_binary_nested(database: &Arc<Database>, id: ID) -> Capture {
-    let (returned, capture) = with_route(SourceRoute::SharedFile, Mode::Audit, || {
-        assert!(active());
-        assert_eq!(measure("audit-no-clock", || id), id);
-        record_selected_face(database, Some(id));
-        id
-    });
+    let (returned, capture) =
+        FontSourceCapture::with_route(SourceRoute::SharedFile, Mode::Audit, || {
+            assert!(active());
+            assert_eq!(measure("audit-no-clock", || id), id);
+            record_selected_face(database, Some(id));
+            id
+        });
     assert_eq!(returned, id);
     assert!(active());
     assert!(matches!(
@@ -124,7 +125,7 @@ fn assert_real_sources(capture: &Capture, database: &Arc<Database>) -> Result<()
 
 fn assert_disabled_record_not_retained(database: &Arc<Database>, id: ID) {
     record_selected_face(database, Some(id));
-    let (_, fresh) = with_route(SourceRoute::File, Mode::Measure, || {});
+    let (_, fresh) = FontSourceCapture::with_route(SourceRoute::File, Mode::Measure, || {});
     assert!(fresh.faces.is_empty());
     assert!(fresh.selected_database_owners.is_empty());
     assert!(fresh.stages.is_empty());
@@ -180,100 +181,8 @@ fn record_markup_samples(family: &str) -> Capture {
     capture
 }
 
-#[test]
-fn actual_binary_face_audit_keeps_fallback_evidence_and_ignores_missing_ids() -> Result<(), String>
-{
-    let (database, id, _) = real_database()?;
-    let (_, capture) = super::with_actual_route(|| {
-        super::record_actual_selected_face(&database, None);
-        super::record_actual_selected_face(&database, Some(ID::dummy()));
-        super::record_actual_selected_face(&database, Some(id));
-    });
-    assert_eq!(capture.faces.len(), 1);
-    assert_eq!(capture.faces[0].kind, "Binary");
-    assert_eq!(
-        capture.errors,
-        ["selected font source bytes or stable physical stamp could not be audited"]
-    );
-    assert_eq!(capture.dropped, 0);
-    Ok(())
-}
-
-#[test]
-fn inner_actual_route_panic_restores_outer_diagnostic_scope() {
-    let ((), capture) = with_route(SourceRoute::File, Mode::Audit, || {
-        let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            super::with_actual_route(|| std::panic::resume_unwind(Box::new("inner audit panic")))
-        }));
-        assert!(panic.is_err());
-        assert!(active());
-        assert!(matches!(
-            super::ROUTE.with(std::cell::Cell::get),
-            Some(SourceRoute::File)
-        ));
-        assert!(matches!(
-            super::MODE.with(std::cell::Cell::get),
-            Mode::Audit
-        ));
-        assert!(!super::PASSIVE_AUDIT.with(std::cell::Cell::get));
-        crate::markdown::svg_rasterize::SvgRasterizeOps::record_actual_html_font_markup(
-            "scope restored",
-            REGULAR_FONT_WEIGHT,
-            None,
-            REGULAR_FONT_WEIGHT_STYLE,
-        );
-    });
-    assert!(!active());
-    assert_eq!(capture.html_font_markups.len(), 1);
-    assert_eq!(
-        capture.html_font_markups[0]["computedFamily"],
-        "scope restored"
-    );
-}
-
-#[test]
-fn missing_active_capture_reports_route_error_and_restores_scope() {
-    let cases: [MissingCaptureRouteCase; 2] = [
-        (
-            missing_regular_route_capture,
-            "diagnostic scope missing after operation",
-        ),
-        (
-            missing_actual_route_capture,
-            "actual font audit scope missing after operation",
-        ),
-    ];
-    for (run, expected_error) in cases {
-        let capture = run();
-        assert_eq!(capture.errors, [expected_error]);
-        assert_scope_is_restored();
-    }
-}
-
-fn missing_regular_route_capture() -> Capture {
-    let (_, capture) = with_route(SourceRoute::File, Mode::Audit, remove_active_capture);
-    capture
-}
-
-fn missing_actual_route_capture() -> Capture {
-    let (_, capture) = super::with_actual_route(remove_active_capture);
-    capture
-}
-
-fn remove_active_capture() {
-    let _discarded = super::ACTIVE.with(|active| active.take());
-}
-
-fn assert_scope_is_restored() {
-    assert!(!active());
-    assert!(super::ROUTE.with(std::cell::Cell::get).is_none());
-    assert!(matches!(
-        super::MODE.with(std::cell::Cell::get),
-        Mode::Measure
-    ));
-    assert!(!super::PASSIVE_AUDIT.with(std::cell::Cell::get));
-    assert!(super::ACTIVE.with(|active| active.borrow().is_none()));
-}
-
 #[path = "svg_rasterize_html_font_lazy_diagnostic_file_audit_tests.rs"]
 mod file_audit;
+
+#[path = "svg_rasterize_html_font_lazy_diagnostic_boundary_scope_restore_tests.rs"]
+mod scope_restore_tests;

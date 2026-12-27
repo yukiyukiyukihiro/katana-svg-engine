@@ -61,10 +61,9 @@ fn cached_file_cmap(
         remove_face(database, face_id);
         return Ok(None);
     }
-    cache()
-        .lock()
+    lock_cache()
         .map(|mut cache| cache.lookup(database, face_id, face_index, generation))
-        .map_err(|_| ())
+        .ok_or(())
 }
 
 fn load_cmap(
@@ -125,7 +124,7 @@ fn finish_cmap(
 ) -> ProbeResult {
     let after = file_source_stamp(database, face_id).2;
     if after == *generation && after.is_file() && after.reusable() && after.durable_reusable() {
-        let Ok(mut cache) = cache().lock() else {
+        let Some(mut cache) = lock_cache() else {
             return ProbeResult::Complete(Some(supported));
         };
         cache.insert(database, face_id, face_index, generation.clone(), bytes);
@@ -153,10 +152,20 @@ fn has_character(bytes: &[u8], character: char) -> Option<bool> {
 }
 
 pub(super) fn remove_face(database: &Arc<Database>, face_id: ID) {
-    let Ok(mut cache) = cache().lock() else {
+    let Some(mut cache) = lock_cache() else {
         return;
     };
     cache.remove_face(database, face_id);
+}
+
+fn lock_cache() -> Option<std::sync::MutexGuard<'static, Cache>> {
+    match cache().lock() {
+        Ok(cache) => Some(cache),
+        Err(error) => {
+            log::debug!("文字マップキャッシュを利用できませんでした: {error}");
+            None
+        }
+    }
 }
 
 fn cache() -> &'static Mutex<Cache> {

@@ -1,4 +1,4 @@
-use super::{canonical_svg_font_family, escape_xml_attribute, escape_xml_text, usvg};
+use super::{XmlAttribute, canonical_svg_font_family, escape_xml_text, usvg};
 use crate::markdown::svg_rasterize::font::html_rasterizer_options;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -69,7 +69,7 @@ fn text_node(tree: &usvg::Tree) -> ProbeResult<(&usvg::Node, &usvg::Text)> {
 }
 
 fn probe_svg(text: &str, weight: u16) -> String {
-    let family = escape_xml_attribute(&canonical_svg_font_family(FAMILY));
+    let family = XmlAttribute::escape(&canonical_svg_font_family(FAMILY));
     let text = escape_xml_text(text);
     format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="16384" height="56"><text id="krr-text-measure" x="0" y="28" font-family="{family}" font-size="14" font-weight="{weight}" font-style="normal" letter-spacing="0">{text}</text></svg>"#

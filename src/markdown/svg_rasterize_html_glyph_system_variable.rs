@@ -25,18 +25,7 @@ impl HtmlGlyphRasterizer<'_> {
         if index != 0 || path != Path::new(SYSTEM_VARIABLE_FILE) {
             return None;
         }
-        let stamp = match registered {
-            Some((stamp, _)) => stamp.clone(),
-            None => {
-                let (Source::File(file), source_index) = self.database.face_source(id)? else {
-                    return None;
-                };
-                if file != path || source_index != index {
-                    return None;
-                }
-                stamp_path_uncached(path).ok()?
-            }
-        };
+        let stamp = self.system_variable_stamp(id, path, index, registered)?;
         let face = self.database.face(id)?;
         if face.post_script_name != SYSTEM_VARIABLE_NAME {
             return None;
@@ -53,5 +42,26 @@ impl HtmlGlyphRasterizer<'_> {
         /* WHY: 共有キャッシュはCoreText由来の書体だけを保持し、セッションのmappingを保持しない。 */
         (stamp_path_uncached(path).ok().as_ref() == Some(&stamp))
             .then_some(CachedTypeface::NativeSingleFaceVariable(native))
+    }
+
+    fn system_variable_stamp(
+        &self,
+        id: ID,
+        path: &Path,
+        index: u32,
+        registered: Option<&(FileStamp, MappedFontBytes)>,
+    ) -> Option<FileStamp> {
+        match registered {
+            Some((stamp, _)) => Some(stamp.clone()),
+            None => {
+                let (Source::File(file), source_index) = self.database.face_source(id)? else {
+                    return None;
+                };
+                if file != path || source_index != index {
+                    return None;
+                }
+                stamp_path_uncached(path).ok()
+            }
+        }
     }
 }

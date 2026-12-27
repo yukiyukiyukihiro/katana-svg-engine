@@ -41,7 +41,7 @@ impl Underline {
         text: &usvg::Text,
         map: Transform,
     ) -> Option<Self> {
-        // 折れ線や複数区間を外接矩形で塗らない。対応外なら文字列ごと通常の描画へ戻す。
+        /* WHY: 折れ線や複数区間を外接矩形で塗らない。対応外なら文字列ごと通常の描画へ戻す。 */
         let [a, b, c, d] = path.data().points() else {
             return None;
         };
@@ -50,8 +50,9 @@ impl Underline {
         }
         let bounds = path.data().bounds();
         let baseline = underline_baseline(text)?;
-        // HTML の自動下線はフォントの post テーブルではなく、文字サイズと基準線で決まる。
-        let thickness = (span.font_size.get() / 10.0).max(1.0);
+        /* WHY: HTML の自動下線はフォントの post テーブルではなく、文字サイズと基準線で決まる。 */
+        const UNDERLINE_EM_DIVISOR: f32 = 10.0;
+        let thickness = (span.font_size.get() / UNDERLINE_EM_DIVISOR).max(1.0);
         let gap = (thickness / 2.0).ceil();
         let top = ((baseline + gap) * map.sy + map.ty).round();
         let rect = Rect::new(
@@ -71,7 +72,7 @@ impl Underline {
     }
 }
 
-// 先頭字形の座標は結合記号の配置を含む。下線には組版前の行の基準線だけを使う。
+/* WHY: 先頭字形の座標は結合記号の配置を含む。下線には組版前の行の基準線だけを使う。 */
 fn underline_baseline(text: &usvg::Text) -> Option<f32> {
     let [chunk] = text.chunks() else {
         return None;

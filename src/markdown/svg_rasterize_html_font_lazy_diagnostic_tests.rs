@@ -94,8 +94,8 @@ thread_local! {
 }
 #[path = "svg_rasterize_html_font_audit_scope.rs"]
 mod scope;
+pub use scope::FontSourceCapture;
 pub(super) use scope::active;
-pub use scope::with_route;
 use scope::{actual_audit_json, with_actual_route};
 #[path = "svg_rasterize_html_font_audit_selection.rs"]
 mod selection;

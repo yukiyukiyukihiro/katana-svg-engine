@@ -1,11 +1,6 @@
 use super::{
     additional_middle_layout_supported, layout_supported, layout_supported_with_zero_first_dy,
 };
-use crate::markdown::svg_rasterize::{
-    GeneratedClipProvenance,
-    provenance::{self, AuthoredTextContext},
-};
-use resvg::usvg::{Node, Options, Text, Tree};
 
 const FONT_SIZE: f32 = 14.0;
 const FIRST_BASELINE: f32 = 20.0;
@@ -23,6 +18,13 @@ const FILE_FONT_FAMILY: &str = "Trebuchet MS";
 mod proof;
 #[path = "svg_rasterize_html_glyph_baseline_middle_text_path_tests.rs"]
 mod text_path_tests;
+
+#[path = "svg_rasterize_html_glyph_baseline_middle_lane_support.rs"]
+mod support;
+use support::{
+    assert_additional_rejected, assert_prepared_line_origins, assert_proven_admission,
+    authored_context, file_fixture, fixture, primary_shift, rasterizer, source, text,
+};
 
 #[test]
 fn flat_middle_keeps_the_original_zero_baseline_correction() -> Result<(), String> {
@@ -54,7 +56,6 @@ fn explicit_chunk_line_breaks_admit_uniform_middle_text() -> Result<(), String> 
     assert_proven_admission(&tree, MULTILINE, "")?;
     Ok(())
 }
-
 #[test]
 fn additional_lane_rejects_mixed_sizes_spacing_and_rotation() -> Result<(), String> {
     for attributes in [
@@ -79,7 +80,6 @@ fn additional_lane_rejects_mixed_sizes_spacing_and_rotation() -> Result<(), Stri
     }
     Ok(())
 }
-
 #[test]
 fn additional_lane_rejects_mid_chunk_dy_and_unreset_line_breaks() -> Result<(), String> {
     assert_additional_rejected(&MULTILINE.replace("dy='0'", "dy='0 1'"), "")?;
@@ -135,161 +135,4 @@ fn explicit_multiline_reuses_the_existing_primary_baseline_shift() -> Result<(),
         assert_prepared_line_origins(&tree, &context, expected, count)?;
     }
     Ok(())
-}
-
-fn assert_additional_rejected(body: &str, attributes: &str) -> Result<(), String> {
-    let tree = fixture(body, attributes)?;
-    assert!(
-        !additional_middle_layout_supported(text(&tree)?),
-        "{body} {attributes}"
-    );
-    Ok(())
-}
-
-#[cfg(target_os = "macos")]
-fn primary_shift(tree: &Tree, context: Option<&AuthoredTextContext>) -> Result<f32, String> {
-    let rasterizer = rasterizer(tree, context);
-    super::super::resolved_policy(&rasterizer, text(tree)?)?
-        .and_then(|policy| policy.primary_shift)
-        .ok_or_else(|| "middle primary correction missing".to_owned())
-}
-
-#[cfg(target_os = "macos")]
-fn assert_prepared_line_origins(
-    tree: &Tree,
-    context: &AuthoredTextContext,
-    expected: f32,
-    count: usize,
-) -> Result<(), String> {
-    let rasterizer = rasterizer(tree, Some(context));
-    let super::super::super::Prepared::Ready(spans) = rasterizer.prepare(text(tree)?)? else {
-        return Err("middle line fixture was not prepared".to_owned());
-    };
-    assert_eq!(spans.len(), count);
-    let mut origins = Vec::new();
-    for span in spans {
-        origins.push(prepared_origin(&span, expected)?);
-    }
-    assert_eq!(origins.len(), count);
-    assert_line_gaps(&origins);
-    Ok(())
-}
-
-#[cfg(target_os = "macos")]
-fn prepared_origin(
-    span: &super::super::super::PreparedSpan,
-    expected: f32,
-) -> Result<(f32, f32), String> {
-    assert_eq!(span.baseline_shift, expected);
-    let glyph = span.glyphs.first().ok_or("middle line glyph missing")?;
-    let raw_y = glyph.transform().ty;
-    let painted = super::super::super::paint::normalized_transform(span, glyph, 1.0);
-    assert_eq!(painted.ty, raw_y + expected);
-    Ok((raw_y, painted.ty))
-}
-
-#[cfg(target_os = "macos")]
-fn assert_line_gaps(origins: &[(f32, f32)]) {
-    for pair in origins.windows(MULTILINE_CHUNK_COUNT) {
-        let first = pair[0];
-        let second = pair[1];
-        let raw_gap = second.0 - first.0;
-        let painted_gap = second.1 - first.1;
-        let rounding_bound = first.1.abs().max(second.1.abs()) * f32::EPSILON;
-        assert!((raw_gap - LINE_ADVANCE).abs() <= rounding_bound);
-        assert!((painted_gap - raw_gap).abs() <= rounding_bound);
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn rasterizer<'a>(
-    tree: &'a Tree,
-    context: Option<&'a AuthoredTextContext>,
-) -> super::super::super::HtmlGlyphRasterizer<'a> {
-    match context {
-        Some(context) => {
-            super::super::super::HtmlGlyphRasterizer::with_resvg_text_and_source_context(
-                tree.fontdb(),
-                std::collections::HashSet::new(),
-                context,
-            )
-        }
-        None => super::super::super::HtmlGlyphRasterizer::new(tree.fontdb()),
-    }
-}
-
-fn assert_proven_admission(tree: &Tree, body: &str, attributes: &str) -> Result<(), String> {
-    let text = text(tree)?;
-    assert!(super::super::has_nested_middle_candidate(tree));
-    assert!(super::super::uniform_policy(text).is_none());
-    let context = authored_context(body, attributes, FONT_FAMILY)?;
-    assert!(!context.matches(text));
-    assert!(context.matches_additional(text));
-    let admitted = super::super::policy::uniform_policy_with_context(
-        text,
-        false,
-        context.matches_additional(text),
-    );
-    assert!(admitted.is_some());
-    Ok(())
-}
-
-fn authored_context(
-    body: &str,
-    attributes: &str,
-    family: &str,
-) -> Result<AuthoredTextContext, String> {
-    provenance::authored_svg_context(
-        &source(body, attributes, family),
-        &GeneratedClipProvenance::default(),
-        false,
-    )
-    .map(|context| context.text)
-    .map_err(|error| error.to_string())
-}
-
-fn text(tree: &Tree) -> Result<&Text, String> {
-    match tree.node_by_id("run") {
-        Some(Node::Text(text)) => Ok(text),
-        _ => Err("middle lane text missing".to_owned()),
-    }
-}
-
-fn fixture(body: &str, attributes: &str) -> Result<Tree, String> {
-    let mut database = resvg::usvg::fontdb::Database::new();
-    database.load_font_data(crate::markdown::svg_rasterize::font_file_fixture::FONT_BYTES.to_vec());
-    parse(body, attributes, FONT_FAMILY, std::sync::Arc::new(database))
-}
-
-#[cfg(target_os = "macos")]
-fn file_fixture(body: &str, attributes: &str) -> Result<Tree, String> {
-    let database = crate::markdown::svg_rasterize::font::html_font_db_for_text(
-        "Trebuchet MS, Hiragino Kaku Gothic ProN",
-        "ABCDEF動物",
-    );
-    parse(body, attributes, FILE_FONT_FAMILY, database)
-}
-
-fn parse(
-    body: &str,
-    attributes: &str,
-    family: &str,
-    database: std::sync::Arc<resvg::usvg::fontdb::Database>,
-) -> Result<Tree, String> {
-    Tree::from_str(
-        &source(body, attributes, family),
-        &Options {
-            fontdb: database,
-            ..Options::default()
-        },
-    )
-    .map_err(|error| error.to_string())
-}
-
-fn source(body: &str, attributes: &str, family: &str) -> String {
-    format!(
-        "<svg xmlns='http://www.w3.org/2000/svg'><text id='run' x='0' y='{FIRST_BASELINE}' \
-         font-family='{family}' font-size='{FONT_SIZE}' dominant-baseline='middle' \
-         {attributes}>{body}</text></svg>"
-    )
 }

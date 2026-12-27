@@ -114,8 +114,12 @@ fn stamp_all_paths(
     first_memo_usable: &mut Option<bool>,
 ) -> bool {
     for (index, path) in paths.iter().enumerate() {
-        let Ok(stamp) = stamp_path_uncached(path) else {
-            return false;
+        let stamp = match stamp_path_uncached(path) {
+            Ok(stamp) => stamp,
+            Err(()) => {
+                log::debug!("テスト用書体の更新情報を取得できませんでした");
+                return false;
+            }
         };
         remember_stamp(path, stamp);
         if record_first_observation && index == 0 {

@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use std::str::FromStr;
 use std::sync::Arc;
@@ -8,7 +8,7 @@ use super::converter;
 use super::svgtree::{AId, EId, SvgNode};
 use crate::svg_engine::usvg::{ClipPath, Group, NonEmptyString, NonZeroRect, Transform, Units};
 
-pub(crate) fn convert_reference(
+pub(super) fn convert_reference(
     node: SvgNode,
     state: &converter::State,
     object_bbox: Option<NonZeroRect>,
@@ -29,7 +29,7 @@ fn convert(
     object_bbox: Option<NonZeroRect>,
     cache: &mut converter::Cache,
 ) -> Option<Arc<ClipPath>> {
-    // The whole clip path should be ignored when a transform is invalid.
+    /* WHY: 変換が無効な場合はクリップパス全体を無効にする。 */
     let transform = resolve_clip_path_transform(node, state)?;
 
     let units = clip_units(node);
@@ -45,7 +45,7 @@ fn convert(
 }
 
 fn cached_clip(node: SvgNode, cacheable: bool, cache: &converter::Cache) -> Option<Arc<ClipPath>> {
-    // objectBoundingBoxは各ノード固有のため共有しない。
+    /* WHY: objectBoundingBox 座標は各ノードの境界に依存する。 */
     if cacheable {
         return cache.clip_paths.get(node.element_id()).cloned();
     }
@@ -57,7 +57,11 @@ fn clip_units(node: SvgNode) -> Units {
         .unwrap_or(Units::UserSpaceOnUse)
 }
 
-fn apply_clip_units(mut transform: Transform, units: Units, object_bbox: Option<NonZeroRect>) -> Option<Transform> {
+fn apply_clip_units(
+    mut transform: Transform,
+    units: Units,
+    object_bbox: Option<NonZeroRect>,
+) -> Option<Transform> {
     if units == Units::ObjectBoundingBox {
         let object_bbox = match object_bbox {
             Some(v) => v,
@@ -82,7 +86,7 @@ fn build_clip(
     clip_path: Option<Arc<ClipPath>>,
 ) -> Option<Arc<ClipPath>> {
     let mut id = NonEmptyString::new(node.element_id().to_string())?;
-    // Generate ID only when we're parsing `objectBoundingBox` clip for the second time.
+    /* WHY: 同じ objectBoundingBox クリップを再度解析するときだけ別の ID が必要になる。 */
     if !cacheable && cache.clip_paths.contains_key(id.get()) {
         id = cache.gen_clip_path_id();
     }
@@ -101,21 +105,24 @@ fn build_clip(
     finish_clip(clip, id_copy, cache)
 }
 
-fn finish_clip(mut clip: ClipPath, id: String, cache: &mut converter::Cache) -> Option<Arc<ClipPath>> {
+fn finish_clip(
+    mut clip: ClipPath,
+    id: String,
+    cache: &mut converter::Cache,
+) -> Option<Arc<ClipPath>> {
     if clip.root.has_children() {
         clip.root.calculate_bounding_boxes();
         let clip = Arc::new(clip);
         cache.clip_paths.insert(id, clip.clone());
         Some(clip)
     } else {
-        // A clip path without children is invalid.
+        /* WHY: 子を持たないクリップパスは無効になる。 */
         None
     }
 }
 
 fn resolve_clip_path_transform(node: SvgNode, state: &converter::State) -> Option<Transform> {
-    // Do not use Node::attribute::<Transform>, because it will always
-    // return a valid transform.
+    /* WHY: Node::attribute::<Transform> は常に有効な変換を返す。 */
 
     let value: &str = match node.attribute(AId::Transform) {
         Some(v) => v,

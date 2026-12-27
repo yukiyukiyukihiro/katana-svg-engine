@@ -122,7 +122,7 @@ fn distinct_inputs_and_nested_unvalidated_scope_cannot_reuse_metrics() -> Result
 #[test]
 fn persistent_metrics_are_bounded_and_factory_is_required_outside_frame()
 -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::text_shaping::line_metrics::persistent::tests::persistent_metrics_are_bounded_and_factory_is_required_outside_frame_in_fresh_process",
         &[],
     )?;

@@ -48,10 +48,19 @@ fn html_measurement_public_routes_use_the_real_svg_owner() {
         #[cfg(target_os = "macos")]
         language: None,
     };
+    assert_font_family_routes();
+    assert_line_metric_routes(style);
+    assert_paint_and_input_routes(style);
+}
+
+fn assert_font_family_routes() {
     let _ = SvgRasterizeOps::html_control_arial_family();
     let _ = SvgRasterizeOps::resolve_html_font_family(Some("sans-serif"), Some("ja"));
     let _ = SvgRasterizeOps::localized_html_sans_serif("ja");
     let _ = SvgRasterizeOps::localized_html_font_family("sans-serif", "Noto Sans");
+}
+
+fn assert_line_metric_routes(style: HtmlFontStyle<'_>) {
     assert_eq!(
         SvgRasterizeOps::html_line_metrics_for_style("fixture", style),
         SvgRasterizeOps::html_line_metrics(
@@ -59,16 +68,17 @@ fn html_measurement_public_routes_use_the_real_svg_owner() {
             style.family,
             style.size,
             style.weight,
-            false
+            false,
         )
     );
+    const LINE_HEIGHT: f32 = 20.0;
     let _ = SvgRasterizeOps::html_text_baseline_for_text(
         "fixture日本語",
         style.family,
         style.size,
         style.weight,
         style.italic,
-        20.0,
+        LINE_HEIGHT,
         false,
     );
     let _ = SvgRasterizeOps::html_line_metrics(
@@ -78,6 +88,9 @@ fn html_measurement_public_routes_use_the_real_svg_owner() {
         style.weight,
         style.italic,
     );
+}
+
+fn assert_paint_and_input_routes(style: HtmlFontStyle<'_>) {
     let _ = SvgRasterizeOps::shape_html_paint_dx(
         "fixture",
         style,

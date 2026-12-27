@@ -52,11 +52,37 @@ impl<'a> LinuxLcdText<'a> {
 
     fn prepare_span(
         &self,
-        (span, weight): font::WeightedSpan<'_>,
+        weighted: font::WeightedSpan<'_>,
         text: &usvg::Text,
         map: Transform,
     ) -> Option<PaintSpan> {
+        let span = weighted.0;
         let paint = span_paint(span)?;
+        let mut runs = self.glyph_runs(weighted, map)?;
+        let mut advances = advance::Advances::for_text(text, span.font_size.get(), map.sx);
+        for run in &mut runs {
+            let face = self.face(run.face_id)?;
+            if let Some(adjustment) = &mut advances {
+                adjustment.apply(face.source()?, &run.glyphs, &mut run.points)?;
+            }
+            face.prepare(&mut run.font, &mut run.glyphs)?;
+        }
+        let underline = match &span.underline {
+            Some(path) => Some(paint::Underline::prepare(path, span, text, map)?),
+            None => None,
+        };
+        Some(PaintSpan {
+            paint,
+            underline,
+            runs,
+        })
+    }
+
+    fn glyph_runs(
+        &self,
+        (span, weight): font::WeightedSpan<'_>,
+        map: Transform,
+    ) -> Option<Vec<GlyphRun>> {
         let mut runs: Vec<GlyphRun> = Vec::new();
         for glyph in &span.positioned_glyphs {
             let transform = glyph.transform();
@@ -79,23 +105,7 @@ impl<'a> LinuxLcdText<'a> {
                 transform.ty * map.sy + map.ty,
             ));
         }
-        let mut advances = advance::Advances::for_text(text, span.font_size.get(), map.sx);
-        for run in &mut runs {
-            let face = self.face(run.face_id)?;
-            if let Some(adjustment) = &mut advances {
-                adjustment.apply(face.source()?, &run.glyphs, &mut run.points)?;
-            }
-            face.prepare(&mut run.font, &mut run.glyphs)?;
-        }
-        let underline = match &span.underline {
-            Some(path) => Some(paint::Underline::prepare(path, span, text, map)?),
-            None => None,
-        };
-        Some(PaintSpan {
-            paint,
-            underline,
-            runs,
-        })
+        Some(runs)
     }
 }
 

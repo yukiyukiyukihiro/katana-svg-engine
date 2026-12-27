@@ -134,6 +134,7 @@ mod tests {
 
     const CASE: &str = "markdown::svg_rasterize::text_shaping::immutable_font_mappings::tests::poisoned_mapping_pool_recovers_and_rejects_failed_mapping";
     const STAMP_BYTES: &[u8] = b"stamp";
+    const INVALID_MAPPING_LENGTH: u64 = 0;
 
     #[test]
     fn poisoned_mapping_pool_recovers_and_rejects_failed_mapping()
@@ -142,6 +143,13 @@ mod tests {
             return Ok(());
         }
 
+        poison_mapping_pool()?;
+
+        let fixture = tempfile::tempdir()?;
+        verify_mapping_recovery(fixture.path())
+    }
+
+    fn poison_mapping_pool() -> Result<(), Box<dyn std::error::Error>> {
         let guard = MAPPINGS
             .lock()
             .ok()
@@ -152,20 +160,25 @@ mod tests {
         }));
         assert!(interrupted.is_err());
         assert!(MAPPINGS.is_poisoned());
+        Ok(())
+    }
 
-        let fixture = tempfile::tempdir()?;
-        let stamp_source = fixture.path().join("stamp-source.ttf");
+    fn verify_mapping_recovery(
+        fixture_path: &std::path::Path,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let stamp_source = fixture_path.join("stamp-source.ttf");
         std::fs::write(&stamp_source, STAMP_BYTES)?;
         let stamp = observe_path_stamp(&stamp_source)
             .ok()
             .ok_or("fixture stamp missing")?;
-        let missing = fixture.path().join("missing.ttf");
-        assert!(acquire_verified(&missing, &stamp, 0).is_err());
-        let mapped = acquire_verified(&stamp_source, &stamp, STAMP_BYTES.len() as u64)?;
+        let missing = fixture_path.join("missing.ttf");
+        assert!(acquire_verified(&missing, &stamp, INVALID_MAPPING_LENGTH).is_err());
+        let length = STAMP_BYTES.len() as u64;
+        let mapped = acquire_verified(&stamp_source, &stamp, length)?;
         assert_eq!(mapped.as_ref().as_ref(), STAMP_BYTES);
-        let reused = acquire_verified(&stamp_source, &stamp, STAMP_BYTES.len() as u64)?;
+        let reused = acquire_verified(&stamp_source, &stamp, length)?;
         assert!(std::sync::Arc::ptr_eq(&mapped, &reused));
-        assert!(acquire_verified(&stamp_source, &stamp, 0).is_err());
+        assert!(acquire_verified(&stamp_source, &stamp, INVALID_MAPPING_LENGTH).is_err());
         let weak = std::sync::Arc::downgrade(&mapped);
         drop(reused);
         drop(mapped);

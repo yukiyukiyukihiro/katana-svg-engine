@@ -1,5 +1,5 @@
-// Copyright 2020 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2020 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use super::{ImageRef, ImageRefMut};
 use crate::svg_engine::usvg::filter::{ColorChannel, DisplacementMap};
@@ -13,7 +13,7 @@ use rgb::RGBA8;
 /// `scale_x` and `scale_y` include the filter scale and canvas transform.
 ///
 /// `src`, `map` and `dest` dimensions must match.
-pub fn apply(
+pub(super) fn apply(
     fe: &DisplacementMap,
     scale_x: f32,
     scale_y: f32,
@@ -35,7 +35,7 @@ pub fn apply(
         let ox = (x as f32 + dx * scale_x).round() as i32;
         let oy = (y as f32 + dy * scale_y).round() as i32;
 
-        // TODO: we should use some kind of anti-aliasing when offset is on a pixel border
+        /* WHY: 現状は補間せず、画素境界のオフセットも最近傍の画素を参照する。 */
 
         if x < w as u32 && y < h as u32 && ox >= 0 && ox < w && oy >= 0 && oy < h {
             let idx = (oy * w + ox) as usize;
@@ -58,5 +58,6 @@ fn channel_offset(pixel: &RGBA8, channel: ColorChannel) -> f32 {
         ColorChannel::R => pixel.r,
         ColorChannel::A => pixel.a,
     };
-    c as f32 / 255.0 - 0.5
+    const CHANNEL_MIDPOINT: f32 = 0.5;
+    c as f32 / f32::from(u8::MAX) - CHANNEL_MIDPOINT
 }

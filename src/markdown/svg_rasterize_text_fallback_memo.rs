@@ -63,7 +63,7 @@ pub(super) fn with_attempt<T>(operation: impl FnOnce() -> T) -> T {
 pub(in super::super) fn with_validated_tree_parse<T>(mut parse: impl FnMut() -> T) -> T {
     let operation = || super::font::with_validated_stamp_batch(|| with_attempt(&mut parse));
     #[cfg(target_os = "macos")]
-    return usvg::with_layout_font_loader(super::harfrust::load_layout_font, operation);
+    return usvg::LayoutFontScope::run(super::harfrust::load_layout_font, operation);
     #[cfg(not(target_os = "macos"))]
     {
         let mut operation = operation;

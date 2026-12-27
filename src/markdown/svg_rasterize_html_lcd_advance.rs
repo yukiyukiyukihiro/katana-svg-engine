@@ -15,7 +15,7 @@ pub(super) struct Advances {
 
 impl Advances {
     pub(super) fn for_text(text: &usvg::Text, size: f32, scale: f32) -> Option<Self> {
-        // 位置指定された文字や複数の起点を持つ文字列は、元の配置を優先する。
+        /* WHY: 位置指定された文字や複数の起点を持つ文字列は、元の配置を優先する。 */
         let [chunk] = text.chunks() else {
             return None;
         };
@@ -40,8 +40,8 @@ impl Advances {
         let design = source.glyph_metrics(Size::unscaled(), LocationRef::default());
         let scaled = source.glyph_metrics(Size::new(self.size), LocationRef::default());
         let ratio = f64::from(self.size) / f64::from(units.get());
-        // 組版済みのカーニングやオフセットを残し、固定小数点への換算差だけを
-        // 次の字の原点に加える。丸め境界では1/65536pxの差も描画位置を変える。
+        /* WHY: 組版済みのカーニングやオフセットを残し、固定小数点への換算差だけを */
+        /* WHY: 次の字の原点に加える。丸め境界では1/65536pxの差も描画位置を変える。 */
         for (&id, point) in glyphs.iter().zip(points) {
             let id = skrifa::GlyphId::new(u32::from(id));
             point.x = (f64::from(point.x) + self.correction * f64::from(self.scale)) as f32;

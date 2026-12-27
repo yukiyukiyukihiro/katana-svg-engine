@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readDomSource } from "./dom-source-test-adapter";
 import { createContext, runInContext } from "node:vm";
-
-const RUNTIME_DIRECTORY = new URL("./dom/", import.meta.url);
 
 type SvgMetricCell = { x: number; y: number; width: number; height: number };
 type SvgMetrics = {
@@ -31,7 +29,7 @@ function measureNativeSvgMetricCell(
     "dom_layout.js",
     "dom_text_measure.js",
   ]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   const box = runInContext(
     'katanaAnchoredTextNodeBox(metricNode, "x", 10, 20)',
@@ -63,7 +61,7 @@ function measureSvgFallbackMetricCell(
     "dom_text_fragment_layout.js",
     "dom_text_run_lines.js",
   ]) {
-    runInContext(readFileSync(new URL(name, RUNTIME_DIRECTORY), "utf8"), context);
+    runInContext(readDomSource(name), context);
   }
   const expression = positioned
     ? `(() => {

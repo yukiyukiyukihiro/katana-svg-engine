@@ -10,7 +10,7 @@ use std::sync::Arc;
 #[path = "svg_rasterize_text_width_fallback.rs"]
 mod width_fallback;
 #[cfg(test)]
-use super::escape_xml_attribute;
+use super::XmlAttribute;
 use width_fallback::fallback_text_width;
 #[cfg(test)]
 use width_fallback::{canonical_svg_font_family, escape_xml_text};
@@ -54,67 +54,11 @@ impl<'a> HtmlTextMeasure<'a> {
 mod prepared;
 pub use prepared::PreparedHtmlTextMeasurement;
 
-pub(super) fn measure_html_text(
-    text: &str,
-    font_family: &str,
-    font_size: f32,
-    font_weight: u16,
-    italic: bool,
-    letter_spacing: f32,
-    font_feature_settings: Option<&str>,
-) -> Result<f32, SvgRasterizeError> {
-    measure_html_text_with_trim(
-        text,
-        font_family,
-        font_size,
-        (font_weight, italic),
-        letter_spacing,
-        font_feature_settings,
-        TextSpacingTrim::Normal,
-    )
-}
-
-pub(super) fn measure_html_text_with_trim(
-    text: &str,
-    font_family: &str,
-    font_size: f32,
-    font_style: (u16, bool),
-    letter_spacing: f32,
-    font_feature_settings: Option<&str>,
-    trim: TextSpacingTrim,
-) -> Result<f32, SvgRasterizeError> {
-    HtmlTextMeasure::new(
-        font_family,
-        font_size,
-        font_style,
-        letter_spacing,
-        font_feature_settings,
-    )
-    .with_trim(trim)
-    .measure(text)
-}
-
+#[path = "svg_rasterize_text_measurement.rs"]
+mod measurement;
+pub(super) use measurement::measure_html_text;
 #[cfg(any(test, feature = "test-support"))]
-pub(super) fn measure_html_text_with_cache_status(
-    text: &str,
-    font_family: &str,
-    font_size: f32,
-    font_weight: u16,
-    italic: bool,
-    letter_spacing: f32,
-    font_feature_settings: Option<&str>,
-) -> Result<(f32, bool), SvgRasterizeError> {
-    HtmlTextMeasure {
-        font_family,
-        font_size,
-        font_weight,
-        italic,
-        letter_spacing,
-        font_feature_settings,
-        trim: TextSpacingTrim::Normal,
-    }
-    .measure_with_status(text)
-}
+pub(super) use measurement::measure_html_text_with_cache_status;
 
 impl HtmlTextMeasure<'_> {
     fn measure(&self, text: &str) -> Result<f32, SvgRasterizeError> {

@@ -17,7 +17,8 @@ pub(super) fn assert_cmap_rewrite_rejects_an_invalid_sfnt_signature(
     cmap_directory: fn(&[u8]) -> CmapDirectory,
 ) {
     let mut font = crate::markdown::svg_rasterize::font_file_fixture::FONT_BYTES.to_vec();
-    font[..4].copy_from_slice(b"bad!");
+    const INVALID_SIGNATURE: &[u8] = b"bad!";
+    font[..INVALID_SIGNATURE.len()].copy_from_slice(INVALID_SIGNATURE);
     assert_eq!(
         font_with_only_b_cmap(&font, cmap_directory)
             .err()

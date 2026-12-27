@@ -27,9 +27,7 @@ fn rewrite_geometry_properties(svg: &str) -> Option<String> {
     if !svg.contains("style") || (!svg.contains("rx") && !svg.contains("ry")) {
         return None;
     }
-    let Ok(document) = Document::parse(svg) else {
-        return None;
-    };
+    let document = super::parse_for_edits(svg)?;
     let mut style_sheet = StyleSheet::new();
     parse_style_sheets(&document, &mut style_sheet);
     let plans = collect_geometry_plans(&document, &style_sheet);

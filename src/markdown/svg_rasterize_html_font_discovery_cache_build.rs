@@ -31,7 +31,7 @@ pub(super) fn build_miss(
     #[cfg(not(target_os = "macos"))]
     let _ = entries;
     CacheValue {
-        // eager探索には既知DBの共有マッピングを持ち込まず、常駐メモリの増加を防ぐ。
+        /* WHY: eager探索には既知DBの共有マッピングを持ち込まず、常駐メモリの増加を防ぐ。 */
         database: Arc::new(sources::build_html_font_db(&key.request)),
         #[cfg(target_os = "macos")]
         proof: None,

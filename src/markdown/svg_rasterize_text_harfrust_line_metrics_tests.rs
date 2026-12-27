@@ -14,26 +14,6 @@ const I16_BYTE_WIDTH: usize = 2;
 const TEST_TYPO_LINE_GAP: i16 = 200;
 const USE_TYPO_METRICS_FLAG: u16 = 1 << 7;
 
-#[test]
-fn library_table_line_metrics_match_full_parser_for_real_static_face() -> Result<(), String> {
-    let mut database = Database::new();
-    database.load_font_data(include_bytes!("../../assets/fonts/NotoSans-Regular.ttf").to_vec());
-    let id = database.faces().next().ok_or("real font face absent")?.id;
-    SvgRasterizeOps::with_html_font_render_scope(|| {
-        for size in LINE_METRIC_TEST_SIZES {
-            let expected = database
-                .with_face_data(id, |data, index| legacy_metrics(data, index, size))
-                .flatten()
-                .ok_or("legacy real font metrics absent")?;
-            let actual = cached_face_line_metrics(&database, id, size)
-                .map_err(|()| "generation or poison rejected")?
-                .ok_or("cached real font metrics absent")?;
-            assert_eq!(actual, expected);
-        }
-        Ok(())
-    })
-}
-
 pub(super) fn legacy_metrics(data: &[u8], index: u32, size: f32) -> Option<(f32, f32)> {
     let face = rustybuzz::ttf_parser::Face::parse(data, index).ok()?;
     let scale = size / face.units_per_em() as f32;
@@ -43,16 +23,6 @@ pub(super) fn legacy_metrics(data: &[u8], index: u32, size: f32) -> Option<(f32,
         (face.ascender() as f32 * scale).round() + before,
         (-f32::from(face.descender()) * scale).round() + leading - before,
     ))
-}
-
-#[test]
-fn unsorted_real_face_uses_legacy_metrics() -> Result<(), String> {
-    directory_fallback_metrics(false)
-}
-
-#[test]
-fn duplicate_real_face_uses_legacy_metrics() -> Result<(), String> {
-    directory_fallback_metrics(true)
 }
 
 fn directory_fallback_metrics(duplicate: bool) -> Result<(), String> {
@@ -209,3 +179,6 @@ fn check_unsorted_os2_metrics(
     assert_eq!(unguarded, expected);
     Ok(())
 }
+
+#[path = "svg_rasterize_text_harfrust_line_metrics_static_fonts_tests.rs"]
+mod static_fonts_tests;

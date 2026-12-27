@@ -41,7 +41,7 @@ pub(super) fn lookup(
         remove_face(database, face_id, face_index);
         return Ok(None);
     }
-    let mut cache = cache().lock().map_err(|_| ())?;
+    let mut cache = lock_cache().ok_or(())?;
     purge_dead(&mut cache);
     Ok(cache.entries.iter().find_map(|entry| {
         entry_matches(entry, database, face_id, face_index, generation).then(|| CachedCmap {
@@ -66,7 +66,7 @@ pub(super) fn insert(
     if !entry_fits(cmap_sfnt.len()) {
         return false;
     }
-    let Ok(mut cache) = cache().lock() else {
+    let Some(mut cache) = lock_cache() else {
         return false;
     };
     purge_dead(&mut cache);
@@ -100,7 +100,7 @@ fn store_entry(
 }
 
 pub(super) fn remove_face(database: &Arc<Database>, face_id: ID, face_index: u32) {
-    let Ok(mut cache) = cache().lock() else {
+    let Some(mut cache) = lock_cache() else {
         return;
     };
     cache.entries.retain(|entry| {
@@ -172,6 +172,16 @@ fn recompute_bytes(cache: &mut Cache) {
         .iter()
         .map(|entry| entry.cmap_sfnt.len())
         .sum();
+}
+
+fn lock_cache() -> Option<std::sync::MutexGuard<'static, Cache>> {
+    match cache().lock() {
+        Ok(cache) => Some(cache),
+        Err(error) => {
+            log::debug!("文字マップキャッシュを利用できませんでした: {error}");
+            None
+        }
+    }
 }
 
 fn cache() -> &'static Mutex<Cache> {

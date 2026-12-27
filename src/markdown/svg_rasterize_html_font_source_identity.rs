@@ -26,7 +26,13 @@ pub(in super::super) fn load_font_paths_once(
         let path = Path::new(path);
         let should_load = match canonical_font_source_path(path) {
             Ok(identity) => loaded_paths.insert(identity),
-            Err(_) => true,
+            Err(error) => {
+                log::debug!(
+                    "書体のパスが解決できないため元の場所を確認します: {}",
+                    error.kind()
+                );
+                true
+            }
         };
         if path.is_file() && should_load {
             database.load_font_source(usvg::fontdb::Source::File(path.to_path_buf()));

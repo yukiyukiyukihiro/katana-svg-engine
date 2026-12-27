@@ -1,10 +1,15 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use std::sync::Arc;
 
 use crate::svg_engine::usvg::FontResolver;
-use crate::svg_engine::usvg::{ImageHrefResolver, ImageRendering, ShapeRendering, Size, TextRendering};
+use crate::svg_engine::usvg::{
+    ImageHrefResolver, ImageRendering, ShapeRendering, Size, TextRendering,
+};
+
+const DEFAULT_DPI: f32 = 96.0;
+const DEFAULT_FONT_SIZE: f32 = 12.0;
 
 /// Processing options.
 #[derive(Debug)]
@@ -100,10 +105,10 @@ impl Default for Options<'_> {
     fn default() -> Options<'static> {
         Options {
             resources_dir: None,
-            dpi: 96.0,
-            // Default font is user-agent dependent so we can use whichever we like.
+            dpi: DEFAULT_DPI,
+            /* WHY: 既定のフォントはユーザーエージェント側で決められる。 */
             font_family: "Times New Roman".to_owned(),
-            font_size: 12.0,
+            font_size: DEFAULT_FONT_SIZE,
             languages: vec!["en".to_string()],
             shape_rendering: ShapeRendering::default(),
             text_rendering: TextRendering::default(),

@@ -1,9 +1,9 @@
-// Copyright 2019 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2019 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use crate::svg_engine::resvg::render::Context;
 
-pub fn apply(
+pub(super) fn apply(
     mask: &crate::svg_engine::usvg::Mask,
     ctx: &Context,
     transform: tiny_skia::Transform,
@@ -37,8 +37,7 @@ fn render_mask(
     transform: tiny_skia::Transform,
     mask_pixmap: &mut tiny_skia::Pixmap,
 ) {
-    // TODO: only when needed
-    // Mask has to be clipped by mask.region
+    /* WHY: マスクの描画範囲は指定された領域に限定する。 */
     let mut alpha_mask = tiny_skia::Mask::new(mask_pixmap.width(), mask_pixmap.height()).unwrap();
     alpha_mask.fill_path(
         &tiny_skia::PathBuilder::from_rect(mask.rect().to_rect()),
@@ -46,6 +45,11 @@ fn render_mask(
         true,
         transform,
     );
-    crate::svg_engine::resvg::render::render_nodes(mask.root(), ctx, transform, &mut mask_pixmap.as_mut());
+    crate::svg_engine::resvg::render::render_nodes(
+        mask.root(),
+        ctx,
+        transform,
+        &mut mask_pixmap.as_mut(),
+    );
     mask_pixmap.apply_mask(&alpha_mask);
 }

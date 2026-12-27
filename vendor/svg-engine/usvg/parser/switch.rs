@@ -1,32 +1,32 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use super::svgtree::{AId, SvgNode};
 use super::{Options, converter};
 use crate::svg_engine::usvg::{Group, Node};
 
-// Full list can be found here: https://www.w3.org/TR/SVG11/feature.html
+/* WHY: 機能名の判定には SVG 1.1 の一覧を使う。 */
 static FEATURES: &[&str] = &[
     "http://www.w3.org/TR/SVG11/feature#SVGDOM-static",
     "http://www.w3.org/TR/SVG11/feature#SVG-static",
-    "http://www.w3.org/TR/SVG11/feature#CoreAttribute", // no xml:base and xml:lang
+    "http://www.w3.org/TR/SVG11/feature#CoreAttribute", /* WHY: この分類のうち xml:base と xml:lang は未対応。 */
     "http://www.w3.org/TR/SVG11/feature#Structure",
     "http://www.w3.org/TR/SVG11/feature#BasicStructure",
-    "http://www.w3.org/TR/SVG11/feature#ContainerAttribute", // `enable-background`
+    "http://www.w3.org/TR/SVG11/feature#ContainerAttribute", /* WHY: enable-background を扱えるため、この分類に対応する。 */
     "http://www.w3.org/TR/SVG11/feature#ConditionalProcessing",
     "http://www.w3.org/TR/SVG11/feature#Image",
     "http://www.w3.org/TR/SVG11/feature#Style",
-    // "http://www.w3.org/TR/SVG11/feature#ViewportAttribute", // `clip` and `overflow`, not yet
+    /* WHY: clip と overflow は未対応のためビューポート機能を含めない。 */
     "http://www.w3.org/TR/SVG11/feature#Shape",
     "http://www.w3.org/TR/SVG11/feature#Text",
     "http://www.w3.org/TR/SVG11/feature#BasicText",
-    "http://www.w3.org/TR/SVG11/feature#PaintAttribute", // no color-interpolation and color-rendering
-    "http://www.w3.org/TR/SVG11/feature#BasicPaintAttribute", // no color-interpolation
+    "http://www.w3.org/TR/SVG11/feature#PaintAttribute", /* WHY: この分類のうち color-interpolation と color-rendering は未対応。 */
+    "http://www.w3.org/TR/SVG11/feature#BasicPaintAttribute", /* WHY: この分類のうち color-interpolation は未対応。 */
     "http://www.w3.org/TR/SVG11/feature#OpacityAttribute",
     "http://www.w3.org/TR/SVG11/feature#GraphicsAttribute",
     "http://www.w3.org/TR/SVG11/feature#BasicGraphicsAttribute",
     "http://www.w3.org/TR/SVG11/feature#Marker",
-    // "http://www.w3.org/TR/SVG11/feature#ColorProfile", // not yet
+    /* WHY: 未対応の ColorProfile は含めない。 */
     "http://www.w3.org/TR/SVG11/feature#Gradient",
     "http://www.w3.org/TR/SVG11/feature#Pattern",
     "http://www.w3.org/TR/SVG11/feature#Clip",
@@ -34,13 +34,12 @@ static FEATURES: &[&str] = &[
     "http://www.w3.org/TR/SVG11/feature#Mask",
     "http://www.w3.org/TR/SVG11/feature#Filter",
     "http://www.w3.org/TR/SVG11/feature#BasicFilter",
-    // only xlink:href
+    /* WHY: XLink で扱う属性は xlink:href に限る。 */
     "http://www.w3.org/TR/SVG11/feature#XlinkAttribute",
-    // "http://www.w3.org/TR/SVG11/feature#Font",
-    // "http://www.w3.org/TR/SVG11/feature#BasicFont",
+    /* WHY: 未対応の Font と BasicFont は含めない。 */
 ];
 
-pub(crate) fn convert(
+pub(super) fn convert(
     node: SvgNode,
     state: &converter::State,
     cache: &mut converter::Cache,
@@ -58,16 +57,12 @@ pub(crate) fn convert(
     Some(())
 }
 
-pub(crate) fn is_condition_passed(node: SvgNode, opt: &Options) -> bool {
+pub(super) fn is_condition_passed(node: SvgNode, opt: &Options) -> bool {
     if node.has_attribute(AId::RequiredExtensions) {
         return false;
     }
 
-    // 'The value is a list of feature strings, with the individual values separated by white space.
-    // Determines whether all of the named features are supported by the user agent.
-    // Only feature strings defined in the Feature String appendix are allowed.
-    // If all of the given features are supported, then the attribute evaluates to true;
-    // otherwise, the current element and its children are skipped and thus will not be rendered.'
+    /* WHY: SVG 1.1 の requiredFeatures は、空白区切りの全機能を満たした要素だけを描画する。 */
     if let Some(features) = node.attribute::<&str>(AId::RequiredFeatures) {
         for feature in features.split(' ') {
             if !FEATURES.contains(&feature) {
@@ -81,11 +76,7 @@ pub(crate) fn is_condition_passed(node: SvgNode, opt: &Options) -> bool {
 
 /// SVG spec 5.8.5
 fn is_valid_sys_lang(node: SvgNode, opt: &Options) -> bool {
-    // 'The attribute value is a comma-separated list of language names
-    // as defined in BCP 47.'
-    //
-    // But we support only simple cases like `en` or `en-US`.
-    // No one really uses this, especially with complex BCP 47 values.
+    /* WHY: BCP 47 の言語リストのうち en や en-US など単純な指定に対応する。 */
     if let Some(langs) = node.attribute::<&str>(AId::SystemLanguage) {
         matches_system_language(langs, opt)
     } else {
@@ -94,28 +85,25 @@ fn is_valid_sys_lang(node: SvgNode, opt: &Options) -> bool {
 }
 
 fn matches_system_language(langs: &str, opt: &Options) -> bool {
-        let mut has_match = false;
-        for lang in langs.split(',') {
-            let lang = lang.trim();
+    let mut has_match = false;
+    for lang in langs.split(',') {
+        let lang = lang.trim();
 
-            // 'Evaluates to `true` if one of the languages indicated by user preferences exactly
-            // equals one of the languages given in the value of this parameter.'
-            if opt.languages.iter().any(|v| v == lang) {
+        /* WHY: 言語タグは地域指定を含む完全一致を優先する。 */
+        if opt.languages.iter().any(|v| v == lang) {
+            has_match = true;
+            break;
+        }
+
+        /* WHY: 完全一致しない場合も、最初のハイフンまでが利用言語と一致すれば選択できる。 */
+        if let Some(idx) = lang.bytes().position(|c| c == b'-') {
+            let lang_prefix = &lang[..idx];
+            if opt.languages.iter().any(|v| v == lang_prefix) {
                 has_match = true;
                 break;
             }
-
-            // 'If one of the languages indicated by user preferences exactly equals a prefix
-            // of one of the languages given in the value of this parameter such that
-            // the first tag character following the prefix is `-`.'
-            if let Some(idx) = lang.bytes().position(|c| c == b'-') {
-                let lang_prefix = &lang[..idx];
-                if opt.languages.iter().any(|v| v == lang_prefix) {
-                    has_match = true;
-                    break;
-                }
-            }
         }
+    }
 
-        has_match
+    has_match
 }

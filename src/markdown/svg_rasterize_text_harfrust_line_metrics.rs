@@ -99,8 +99,12 @@ fn sorted_blob_directory(database: &Database, id: ID, font: &Font) -> bool {
     let Some((_, index)) = database.face_source(id) else {
         return false;
     };
-    let Ok(face) = FontRef::from_index(bytes.as_ref(), index) else {
-        return false;
+    let face = match FontRef::from_index(bytes.as_ref(), index) {
+        Ok(value) => value,
+        Err(error) => {
+            log::debug!("書体のテーブルを確認できません: {error:?}");
+            return false;
+        }
     };
     face.table_directory()
         .table_records()
@@ -155,7 +159,10 @@ fn optional_os2(tables: &Tables) -> Option<Option<&[u8]>> {
     match tables.os2() {
         Ok(os2) => Some(Some(os2.offset_data().as_bytes())),
         Err(ReadError::TableIsMissing(_)) => Some(None),
-        Err(_) => None,
+        Err(error) => {
+            log::debug!("OS/2 テーブルの読み取りに失敗しました: {error:?}");
+            None
+        }
     }
 }
 

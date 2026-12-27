@@ -8,17 +8,8 @@ const AMIRI: &[u8] =
 
 #[test]
 fn a_positioned_initial_mark_does_not_move_the_underline() -> Result<(), String> {
-    let mut database = usvg::fontdb::Database::new();
-    database.load_font_data(AMIRI.to_vec());
-    let options = usvg::Options {
-        fontdb: Arc::new(database),
-        ..Default::default()
-    };
-    let tree = usvg::Tree::from_str(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64">
-        <text x="16" y="32" font-family="Amiri" font-size="24" text-decoration="underline">اِ</text></svg>"#,
-        &options,
-    ).map_err(|error| error.to_string())?;
+    let options = amiri_options();
+    let tree = positioned_mark_tree(&options)?;
     let Some(usvg::Node::Text(text)) = tree.root().children().first() else {
         return Err("missing text".into());
     };
@@ -35,18 +26,31 @@ fn a_positioned_initial_mark_does_not_move_the_underline() -> Result<(), String>
         .prepare_span(span, text, text.flattened().transform())
         .ok_or("run")?;
     assert_eq!(prepared.underline.ok_or("underline")?.rect.top, 34.0);
-    let multi = usvg::Tree::from_str(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64">
-        <text x="16" y="16" font-family="Amiri">ا<tspan y="32">ا</tspan></text></svg>"#,
-        &options,
-    )
-    .map_err(|error| error.to_string())?;
+    let multi = shifted_row_tree(&options)?;
     let Some(usvg::Node::Text(rows)) = multi.root().children().first() else {
         return Err("missing lines".into());
     };
     assert_eq!(rows.chunks().len(), 2);
     assert!(super::underline_baseline(rows).is_none());
     Ok(())
+}
+
+fn positioned_mark_tree(options: &usvg::Options<'_>) -> Result<usvg::Tree, String> {
+    usvg::Tree::from_str(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64">
+        <text x="16" y="32" font-family="Amiri" font-size="24" text-decoration="underline">اِ</text></svg>"#,
+        options,
+    )
+    .map_err(|error| error.to_string())
+}
+
+fn shifted_row_tree(options: &usvg::Options<'_>) -> Result<usvg::Tree, String> {
+    usvg::Tree::from_str(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64">
+        <text x="16" y="16" font-family="Amiri">ا<tspan y="32">ا</tspan></text></svg>"#,
+        options,
+    )
+    .map_err(|error| error.to_string())
 }
 
 #[test]
@@ -74,4 +78,13 @@ fn shifted_underlines_defer_before_any_glyph_is_drawn() -> Result<(), String> {
         assert!(canvas.pixels().iter().all(|pixel| pixel.red() == 255));
     }
     Ok(())
+}
+
+fn amiri_options() -> usvg::Options<'static> {
+    let mut database = usvg::fontdb::Database::new();
+    database.load_font_data(AMIRI.to_vec());
+    usvg::Options {
+        fontdb: Arc::new(database),
+        ..Default::default()
+    }
 }

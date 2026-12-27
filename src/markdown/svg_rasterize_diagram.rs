@@ -43,7 +43,7 @@ fn portable_font_names(mut svg: String) -> Result<String, String> {
                 family.map(|family| {
                     (
                         attribute.range_value(),
-                        super::escape_xml_attribute(&format!("\"{family}\"")),
+                        super::XmlAttribute::escape(&format!("\"{family}\"")),
                     )
                 })
             })

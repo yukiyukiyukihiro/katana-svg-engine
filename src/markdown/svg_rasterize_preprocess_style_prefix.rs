@@ -1,9 +1,9 @@
 use std::ops::Range;
 
 use cssparser::{Parser, Token};
-use resvg::usvg::roxmltree::{Document, Node};
+use resvg::usvg::roxmltree::Node;
 
-use super::super::escape_xml_attribute;
+use super::super::XmlAttribute;
 use super::source_edits::{SourceEdit, apply_source_edits};
 
 const SVG_NAMESPACE: &str = "http://www.w3.org/2000/svg";
@@ -12,9 +12,7 @@ pub(super) fn normalize_inline_style_prefixes(svg: &str) -> Option<String> {
     if !svg.contains("style") || !svg.contains(';') {
         return None;
     }
-    let Ok(document) = Document::parse(svg) else {
-        return None;
-    };
+    let document = super::parse_for_edits(svg)?;
     let edits = document
         .descendants()
         .filter(|node| is_svg_element(*node))
@@ -35,7 +33,7 @@ fn normalize_style_attribute(node: Node<'_, '_>) -> Option<SourceEdit> {
     let normalized = remove_leading_empty_declarations(attribute.value())?;
     Some(SourceEdit::new(
         attribute.range_value(),
-        escape_xml_attribute(&normalized),
+        XmlAttribute::escape(&normalized),
     ))
 }
 

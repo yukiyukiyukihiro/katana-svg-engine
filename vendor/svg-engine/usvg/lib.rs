@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 /*!
 `usvg` (micro SVG) is an [SVG] parser that tries to solve most of SVG complexity.
@@ -53,7 +53,6 @@ and can focus just on the rendering part.
 
 /* WHY: 外部移植ソースの既存styleを保持し、KRR自身の実装には例外を広げない。 */
 #![allow(
-    dead_code,
     unused_imports,
     clippy::assign_op_pattern,
     clippy::cognitive_complexity,

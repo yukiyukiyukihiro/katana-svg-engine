@@ -17,31 +17,35 @@ impl Drop for Restore {
         });
     }
 }
-pub fn with_route<T>(
-    route: SourceRoute,
-    mode: Mode,
-    operation: impl FnOnce() -> T,
-) -> (T, Capture) {
-    let old_route = ROUTE.with(|value| value.replace(Some(route)));
-    let old_mode = MODE.with(|value| value.replace(mode));
-    let old_passive_audit = PASSIVE_AUDIT.with(Cell::get);
-    let old_capture = ACTIVE.with(|value| value.replace(Some(Capture::default())));
-    let restore = Restore {
-        route: old_route,
-        mode: old_mode,
-        passive_audit: old_passive_audit,
-        capture: old_capture,
-    };
-    let result = operation();
-    let capture = ACTIVE.with(|value| match value.borrow().as_ref() {
-        Some(capture) => capture.clone(),
-        None => Capture {
-            errors: vec!["diagnostic scope missing after operation".into()],
-            ..Capture::default()
-        },
-    });
-    drop(restore);
-    (result, capture)
+pub struct FontSourceCapture;
+
+impl FontSourceCapture {
+    pub fn with_route<T>(
+        route: SourceRoute,
+        mode: Mode,
+        operation: impl FnOnce() -> T,
+    ) -> (T, Capture) {
+        let old_route = ROUTE.with(|value| value.replace(Some(route)));
+        let old_mode = MODE.with(|value| value.replace(mode));
+        let old_passive_audit = PASSIVE_AUDIT.with(Cell::get);
+        let old_capture = ACTIVE.with(|value| value.replace(Some(Capture::default())));
+        let restore = Restore {
+            route: old_route,
+            mode: old_mode,
+            passive_audit: old_passive_audit,
+            capture: old_capture,
+        };
+        let result = operation();
+        let capture = ACTIVE.with(|value| match value.borrow().as_ref() {
+            Some(capture) => capture.clone(),
+            None => Capture {
+                errors: vec!["diagnostic scope missing after operation".into()],
+                ..Capture::default()
+            },
+        });
+        drop(restore);
+        (result, capture)
+    }
 }
 pub(in super::super) fn active() -> bool {
     ROUTE.with(|value| value.get().is_some())

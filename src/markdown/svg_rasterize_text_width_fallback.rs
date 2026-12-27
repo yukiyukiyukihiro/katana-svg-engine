@@ -1,4 +1,4 @@
-use super::super::escape_xml_attribute;
+use super::super::XmlAttribute;
 use super::super::font::html_rasterizer_options;
 use super::SvgRasterizeError;
 use resvg::usvg;
@@ -20,7 +20,7 @@ pub(super) fn fallback_text_width(
     let baseline = font_size * FALLBACK_BASELINE_FACTOR;
     let svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="{FALLBACK_SVG_WIDTH}" height="{height}"><text id="krr-text-measure" x="0" y="{baseline}" font-family="{}" font-size="{font_size}" font-weight="{font_weight}" font-style="{style}" letter-spacing="{letter_spacing}">{}</text></svg>"#,
-        escape_xml_attribute(&canonical_svg_font_family(font_family)),
+        XmlAttribute::escape(&canonical_svg_font_family(font_family)),
         escape_xml_text(text)
     );
     let options = html_rasterizer_options(&svg);

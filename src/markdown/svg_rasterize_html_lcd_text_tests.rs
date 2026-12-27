@@ -4,38 +4,45 @@ use resvg::usvg::{self, fontdb};
 use std::sync::Arc;
 use tiny_skia::{Color, Pixmap, Transform};
 
+fn draw(weight: i32, scale: u32, extra: &str) -> Result<u32, String> {
+    const BOLD_WEIGHT: i32 = 700;
+    const WIDTH: u32 = 64;
+    const HEIGHT: u32 = 32;
+    let tree = text_tree(&format!(r#"font-weight="{weight}" {extra}"#))?;
+    let Some(usvg::Node::Text(text)) = tree.root().children().first() else {
+        return Err("missing test text".into());
+    };
+    let mut canvas = Pixmap::new(WIDTH * scale, HEIGHT * scale).ok_or("missing test canvas")?;
+    canvas.fill(Color::WHITE);
+    let renderer = LinuxLcdText::new(tree.fontdb());
+    let span = super::font::spans(text)
+        .and_then(|mut spans| spans.next())
+        .ok_or("missing span")?;
+    let paint = renderer
+        .prepare_span(span, text, text.flattened().transform())
+        .ok_or("missing paint")?;
+    let run = paint.runs.first().ok_or("missing glyph run")?;
+    assert_eq!(
+        run.font.is_embolden(),
+        weight == BOLD_WEIGHT,
+        "{:?}",
+        span.0.variations
+    );
+    let transform = Transform::from_scale(scale as f32, scale as f32);
+    assert!(renderer.render(text, transform, &mut canvas.as_mut())?);
+    Ok(ink_coverage(&canvas))
+}
+
+fn ink_coverage(canvas: &Pixmap) -> u32 {
+    canvas
+        .pixels()
+        .iter()
+        .map(|px| u32::from(u8::MAX - px.red()))
+        .sum()
+}
+
 #[test]
 fn regular_face_synthesizes_bold_for_body_and_heading() -> Result<(), String> {
-    let draw = |weight, scale: u32, extra: &str| -> Result<_, String> {
-        let tree = text_tree(&format!(r#"font-weight="{weight}" {extra}"#))?;
-        let Some(usvg::Node::Text(text)) = tree.root().children().first() else {
-            return Err("missing test text".into());
-        };
-        let mut canvas = Pixmap::new(64 * scale, 32 * scale).ok_or("missing test canvas")?;
-        canvas.fill(Color::WHITE);
-        let renderer = LinuxLcdText::new(tree.fontdb());
-        let span = super::font::spans(text)
-            .and_then(|mut spans| spans.next())
-            .ok_or("missing span")?;
-        let paint = renderer
-            .prepare_span(span, text, text.flattened().transform())
-            .ok_or("missing paint")?;
-        let run = paint.runs.first().ok_or("missing glyph run")?;
-        assert_eq!(
-            run.font.is_embolden(),
-            weight == 700,
-            "{:?}",
-            span.0.variations
-        );
-        let transform = Transform::from_scale(scale as f32, scale as f32);
-        assert!(renderer.render(text, transform, &mut canvas.as_mut())?);
-        let ink: u32 = canvas
-            .pixels()
-            .iter()
-            .map(|px| u32::from(255 - px.red()))
-            .sum();
-        Ok(ink)
-    };
     let body = (draw(700, 1, "")?, draw(400, 1, "")?);
     let heading = (draw(700, 2, "")?, draw(400, 2, "")?);
     assert_eq!(
@@ -46,7 +53,7 @@ fn regular_face_synthesizes_bold_for_body_and_heading() -> Result<(), String> {
         draw(700, 1, r#"font-variation-settings="'wght' 400""#)?,
         body.0
     );
-    // 合成の有無に加え、Linuxでは本文と見出しの濃度を実画素で確認する。
+    /* WHY: 合成の有無に加え、Linuxでは本文と見出しの濃度を実画素で確認する。 */
     assert_ne!(body.0, body.1);
     #[cfg(target_os = "linux")]
     assert!(body.0 > body.1, "16px={body:?}");

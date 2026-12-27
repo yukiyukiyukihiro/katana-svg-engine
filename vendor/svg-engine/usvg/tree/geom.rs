@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 use strict_num::ApproxEqUlps;
 use svgtypes::{Align, AspectRatio};
@@ -170,7 +170,7 @@ impl BBox {
 }
 
 /// Returns object aligned position.
-pub(crate) fn aligned_pos<T>(align: Align, x: T, y: T, w: T, h: T) -> (T, T)
+pub(in crate::svg_engine::usvg) fn aligned_pos<T>(align: Align, x: T, y: T, w: T, h: T) -> (T, T)
 where
     T: Copy + From<f32> + std::ops::Add<Output = T> + std::ops::Div<Output = T>,
 {

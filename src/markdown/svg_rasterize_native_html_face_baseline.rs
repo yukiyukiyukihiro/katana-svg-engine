@@ -34,7 +34,7 @@ fn registered_metrics(entry: &RegisteredFace) -> Option<BaselineMetrics> {
     if let Some(metrics) = entry.metrics.get() {
         return Some(metrics);
     }
-    // 書体名で選び直すと代替表示に使ったウェイトやコレクション内の位置が失われる。
+    /* WHY: 書体名で選び直すと代替表示に使ったウェイトやコレクション内の位置が失われる。 */
     let mut face = entry.face.clone();
     face.id = ID::dummy();
     let mut database = Database::new();

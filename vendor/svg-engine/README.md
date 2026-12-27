@@ -6,8 +6,18 @@
 Apache-2.0 / MITのライセンス本文を同梱する。
 
 `usvg/` は元の `crates/usvg/src/`、`resvg/` は `crates/resvg/src/` に対応する。
-相対階層を保持した48個のRustファイルを収録し、両方の `main.rs` は含めない。
-加えて、KRR独自の画像縮小処理 `resvg/image_sampling.rs` を収録する。このファイルは移植元に存在せず、`PROVENANCE.json` の `localFiles` で独立してサイズとSHA256を検証する。
+移植時の48個のRustファイルを記録し、両方の `main.rs` は含めない。
+独自の画像縮小処理と変換属性の解釈に加え、フィルタ効果、SVG の変換、ノード走査、
+書体選択、ツリーの構成要素を分離した。変更した入口と分離先は
+`PROVENANCE.json` の `localFiles` にサイズと SHA256 を記録し、開発元のファイルと
+同じ行数検査の対象にする。`files` の移植元のパスと SHA256 は元の記録を保持する。
+
+`usvg/tree/mod.rs` は移植時に追加された使用例の `use katana_svg_engine::usvg;` と
+空のドキュメント行（計45バイト）を除いた内容が移植記録に一致する。使用例は移動先で維持した。
+`usvg/text/layout.rs` は移植時のコミット `c4f5187` で記録と一致する。
+その後の `aaad4fe` と `6f7e2da` を含む `1fa58c5` を基に、文字配置を字形生成・書体メトリクス・
+クラスタ配置・装飾の責務に分けた。CSS の絶対単位換算は表示属性と書体サイズの間で共通化した。
+変更後のファイルは `localFiles` で管理し、移植時の `files` は維持する。
 元ソース内の `cfg(test)` とテスト2件は保持する。別crateのmanifest、CLI、外部fixture、
 crate外を参照するREADMEのsymlinkは持ち込まない。
 
@@ -16,7 +26,7 @@ KRR内部の `crate::svg_engine::{usvg,resvg}` として接続するため、次
 - 元の `crate::` 参照を、各ソースの所属する内部モジュールへの参照へ変更した。
 - resvgからのusvg参照を `crate::svg_engine::usvg` へ変更した。
   `resvg/lib.rs` の元の `pub use usvg;` は、同ファイルで使用する内部aliasに変更した。
-- usvgのHarfRust参照を `svg_harfrust` aliasへ変更した。
+- usvg と HTML は同じ HarfRust で字形を選択する。バイナリと共有マップは既存の所有元を参照し、ファイルは書体の読み込み時に取得する。
   元のusvgが使う0.12系の依存とKRRの別用途の依存を区別するためである。
 - KRRで有効な `text`、`writer`、`svgz`、`system-fonts`、`memmap-fonts`、
   `raster-images` のfeature条件は、既存の全既定feature選択に従って定数評価した。
@@ -32,7 +42,7 @@ KRRの既存の有効動作を変えるものではない。
 
 元から存在する `allow` 属性46個は原文のまま保持した。
 KRRへの移植境界である `usvg/lib.rs` と `resvg/lib.rs` に限り、
-実測指摘のうち、定数cfg解決後に残る外部Clippy指摘と `dead_code` / `unused_imports` を対象にした
+実測指摘のうち、定数cfg解決後に残る外部Clippy指摘と `unused_imports` を対象にした
 限定 `allow` 属性を1個ずつ、計2個追加した。Clippy項目はusvgが22種類、resvgが18種類である。
 resvgの `identity_op` / `too_many_arguments` / `upper_case_acronyms` / `wrong_self_convention` は、
 元の属性による許可を保持し、追加リストでは重複させない。
@@ -45,6 +55,7 @@ resvgの `identity_op` / `too_many_arguments` / `upper_case_acronyms` / `wrong_s
 - radial gradientの書き出しでは、非ゼロの焦点半径 `fr` を保持する。
   再parseで焦点半径がゼロへ変わり色分布が失われる問題を、公開COLRv1フォントと
   正・ゼロ半径のSVG回帰で確認する。既定のゼロは省略し、既存の期待SVGは変更しない。
+- フィルター失敗時と再描画前の透明色による初期化は、同じ処理を持つ既存の `PixmapExt::clear` に集約した。
 - feDisplacementMapでは、callerがfilter scaleとcanvas transformを適用した倍率を渡す。
   sampler内でscaleを重ねて掛けず、premultiplied mapのRGBだけstraight化してから変位量を評価する。
   これは本家 [Issue 1160](https://github.com/linebender/resvg/issues/1160) の修正に基づき、
@@ -87,10 +98,24 @@ SVG text要素の部分木にはRootノードが含まれないため、Element�
 隣接テキストの空白除去は、対象NodeIdのText判定と先頭・末尾の編集を共通の境界に集約する。
 filter操作はURLとprimitiveを区別し、URLの変換は有効なFilterまたはエラーだけを返す。
 
+## 移植後の検査
+
+XML の解析と書き出し、フィルターの解釈と描画、テキストの配置と字形の描画は、
+それぞれの処理を担当するモジュールに分けている。`files` は移植時の記録で、
+分離したファイルの現在の内容は `localFiles` で照合する。
+
+`usvg/parser/svgtree/names.rs` の移植元は生成済みのハッシュ表だった。
+元のファイルの記録を `files` に保持し、現在は 53 要素と 211 属性を
+`names/elements.rs` と `names/attributes.rs` に分けて管理する。
+移植時の列挙順と XML 名を維持し、宣言から双方向の変換と表示を導出する。
+移植元を更新する際は各列挙値と XML 名を対応付けて比較し、全件の往復テストを実行する。
+変更後の実装と名前の定義はともに `localFiles` に登録し、
+行数検査・KAL・整形検査の対象とする。
+
 ## 更新方法
 
 1. 更新対象の元commitと、KRRで使うfeature集合・依存版を先に確定する。
-2. 現在の全ファイルを `PROVENANCE.json` の移植後SHA256と照合し、
+2. 現在の全ファイルを `PROVENANCE.json` の `localFiles` または未変更の移植元と照合し、
    KRR側で追加された差分があれば個別に保全・評価する。無差別に上書きしない。
 3. 確定した元commitからライブラリソースを取得し、両 `main.rs` を除外する。
    元バイトのSHA256を記録してから、上記の内部参照・alias・feature適応を適用する。

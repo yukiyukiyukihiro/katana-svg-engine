@@ -1,4 +1,6 @@
-use super::{embedded_background, embedded_background_with_lookup, solid_background};
+use super::{
+    background_rect, embedded_background, embedded_background_with_lookup, solid_background,
+};
 use crate::markdown::svg_rasterize::SvgRasterizeOps;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use resvg::usvg;
@@ -111,6 +113,16 @@ fn prefixed_svg_and_important_background_preserve_xml_and_cascade()
     );
     assert_eq!(rect.attribute("fill"), Some("#fff"));
     assert_eq!(rect.attribute("x"), Some("2"));
+    Ok(())
+}
+
+#[test]
+fn invalid_viewbox_uses_full_background_rect() -> Result<(), roxmltree::Error> {
+    let document = roxmltree::Document::parse(r#"<svg viewBox='0 0 nope 10'/>"#)?;
+    let rect = background_rect(document.root_element(), "red");
+    assert!(rect.contains("width=\"100%\""));
+    assert!(rect.contains("height=\"100%\""));
+    assert!(!rect.contains("x=\"0\""));
     Ok(())
 }
 

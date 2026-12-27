@@ -53,11 +53,23 @@ pub(super) fn excludes(descriptor: &CTFontDescriptor, unit: u16) -> Option<bool>
 
 fn validated_coverage(key: &ProofKey) -> Option<bool> {
     let (path, stamp, name, unit) = key;
-    let info = path.metadata().ok()?;
+    let info = match path.metadata() {
+        Ok(info) => info,
+        Err(error) => {
+            log::debug!("書体ファイルのメタデータを取得できません: {}", error.kind());
+            return None;
+        }
+    };
     if !eligible_immutable_system_path(path, info.len()).ok()? {
         return None;
     }
-    let file = File::open(path).ok()?;
+    let file = match File::open(path) {
+        Ok(file) => file,
+        Err(error) => {
+            log::debug!("書体ファイルを開けません: {}", error.kind());
+            return None;
+        }
+    };
     if !same_file_instance(&file, &info) {
         return None;
     }
@@ -69,8 +81,15 @@ fn validated_coverage(key: &ProofKey) -> Option<bool> {
 }
 
 fn same_file_instance(file: &File, expected: &std::fs::Metadata) -> bool {
-    let Ok(actual) = file.metadata() else {
-        return false;
+    let actual = match file.metadata() {
+        Ok(actual) => actual,
+        Err(error) => {
+            log::debug!(
+                "開いた書体ファイルのメタデータを取得できません: {}",
+                error.kind()
+            );
+            return false;
+        }
     };
     (actual.dev(), actual.ino(), actual.len()) == (expected.dev(), expected.ino(), expected.len())
 }

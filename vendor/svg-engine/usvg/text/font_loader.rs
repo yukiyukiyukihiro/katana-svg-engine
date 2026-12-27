@@ -15,20 +15,19 @@ thread_local! {
     static LAYOUT_FONT_LOADER: Cell<Option<LayoutFontLoader>> = const { Cell::new(None) };
 }
 
-struct LoaderScope(Option<LayoutFontLoader>);
+pub(crate) struct LayoutFontScope(Option<LayoutFontLoader>);
 
-impl Drop for LoaderScope {
+impl Drop for LayoutFontScope {
     fn drop(&mut self) {
         LAYOUT_FONT_LOADER.set(self.0);
     }
 }
 
-pub(crate) fn with_layout_font_loader<T>(
-    loader: LayoutFontLoader,
-    operation: impl FnOnce() -> T,
-) -> T {
-    let _scope = LoaderScope(LAYOUT_FONT_LOADER.replace(Some(loader)));
-    operation()
+impl LayoutFontScope {
+    pub(crate) fn run<T>(loader: LayoutFontLoader, operation: impl FnOnce() -> T) -> T {
+        let _scope = Self(LAYOUT_FONT_LOADER.replace(Some(loader)));
+        operation()
+    }
 }
 
 pub(super) fn with_font<T>(
@@ -51,7 +50,7 @@ pub(super) fn with_font<T>(
 
 #[cfg(test)]
 mod tests {
-    use super::{Database, Font, ID, LayoutFontLoad, with_font, with_layout_font_loader};
+    use super::{Database, Font, ID, LayoutFontLoad, LayoutFontScope, with_font};
 
     fn reject_source(_: &Database, _: ID, _: &mut dyn FnMut(&Font) -> bool) -> LayoutFontLoad {
         LayoutFontLoad::Rejected
@@ -71,7 +70,7 @@ mod tests {
             .id;
         let units = || with_font(&database, id, |font| Some(font.units_per_em()));
         assert_eq!(units(), None);
-        with_layout_font_loader(reject_source, || assert_eq!(units(), Some(None)));
+        LayoutFontScope::run(reject_source, || assert_eq!(units(), Some(None)));
         assert_eq!(units(), None);
         Ok(())
     }

@@ -92,20 +92,7 @@ fn covered_characters_do_not_start_system_fallback() -> Result<(), String> {
 
 #[test]
 fn missing_first_candidate_invalidates_covered_selection() -> Result<(), String> {
-    let (mut database, base) = real_font_database()?;
-    let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
-    let path = directory.path().join("removed.ttf");
-    std::fs::write(
-        &path,
-        include_bytes!("../../assets/fonts/NotoSans-Regular.ttf"),
-    )
-    .map_err(|error| error.to_string())?;
-    let file_faces = Arc::get_mut(&mut database)
-        .ok_or("expected an unshared font database")?
-        .load_font_source(Source::File(path.clone()));
-    let removed = *file_faces.first().ok_or("test file font did not load")?;
-    std::fs::remove_file(path).map_err(|error| error.to_string())?;
-
+    let (database, base, removed) = missing_file_database()?;
     let mut attempts = Vec::new();
     super::super::font::with_validated_stamp_batch(|| {
         let started_cached = super::super::font::memo_usable();
@@ -127,6 +114,24 @@ fn missing_first_candidate_invalidates_covered_selection() -> Result<(), String>
     });
     assert_eq!(attempts, [(true, true), (false, true)]);
     Ok(())
+}
+
+fn missing_file_database() -> Result<(Arc<Database>, ID, ID), String> {
+    let (mut database, base) = real_font_database()?;
+    let directory = tempfile::tempdir().map_err(|error| error.to_string())?;
+    let path = directory.path().join("removed.ttf");
+    std::fs::write(
+        &path,
+        include_bytes!("../../assets/fonts/NotoSans-Regular.ttf"),
+    )
+    .map_err(|error| error.to_string())?;
+    let file_faces = Arc::get_mut(&mut database)
+        .ok_or("expected an unshared font database")?
+        .load_font_source(Source::File(path.clone()));
+    let removed = *file_faces.first().ok_or("test file font did not load")?;
+    std::fs::remove_file(path).map_err(|error| error.to_string())?;
+
+    Ok((database, base, removed))
 }
 
 #[test]

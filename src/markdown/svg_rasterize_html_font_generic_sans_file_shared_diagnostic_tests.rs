@@ -15,6 +15,7 @@ const MAX_OBSERVER_EVENTS: usize = 256;
 const MAX_SERIALIZED_EVENT_BYTES: usize = 4096;
 const EXPECTED_SELECTED_FACES: usize = 3;
 const MAX_CAPTURED_STAGES: usize = 512;
+const SESSION_TIMING_COUNT: usize = 3;
 const PAIR_COUNT: usize = 5;
 const PAIR_ORDER_PERIOD: usize = 2;
 struct Arm {
@@ -28,6 +29,8 @@ struct Arm {
     drop_ns: u128,
     capture: Capture,
 }
+pub struct FileSharedDiagnostics;
+
 pub struct FrameRecord {
     pixels: Vec<u8>,
     sha: String,
@@ -43,7 +46,7 @@ impl FrameRecord {
         pixels: Vec<u8>,
         sha: String,
         observer: super::raster_observer::Snapshot,
-        timings: [u128; 3],
+        timings: [u128; SESSION_TIMING_COUNT],
     ) -> Result<Self, String> {
         let [session_ns, close_ns, drop_ns] = timings;
         validate_observer(&observer.events)?;
@@ -62,7 +65,8 @@ impl FrameRecord {
 type ObserveSession = fn(Mode) -> Result<FrameRecord, String>;
 
 fn session(route: SourceRoute, mode: Mode, observe_session: ObserveSession) -> Result<Arm, String> {
-    let (result, capture) = lazy_diagnostic::with_route(route, mode, || observe_session(mode));
+    let (result, capture) =
+        lazy_diagnostic::FontSourceCapture::with_route(route, mode, || observe_session(mode));
     let frame = result?;
     validate_capture(mode, &capture)?;
     Ok(Arm {
@@ -105,44 +109,46 @@ fn print_arm(pair: usize, fixture_sha: &str, arm: &Arm) -> Result<(), String> {
     );
     Ok(())
 }
-pub fn diagnostic_rejects_an_otherwise_valid_file_arm_with_a_dropped_event(
-    observe_session: ObserveSession,
-) -> Result<(), String> {
-    let mut arm = session(SourceRoute::File, Mode::Measure, observe_session)?;
-    validate_arm(&arm)?;
-    arm.observer_dropped = 1;
-    assert_eq!(
-        validate_arm(&arm).err().as_deref(),
-        Some("existing raster observer dropped events")
-    );
-    Ok(())
-}
+impl FileSharedDiagnostics {
+    pub fn diagnostic_rejects_an_otherwise_valid_file_arm_with_a_dropped_event(
+        observe_session: ObserveSession,
+    ) -> Result<(), String> {
+        let mut arm = session(SourceRoute::File, Mode::Measure, observe_session)?;
+        validate_arm(&arm)?;
+        arm.observer_dropped = 1;
+        assert_eq!(
+            validate_arm(&arm).err().as_deref(),
+            Some("existing raster observer dropped events")
+        );
+        Ok(())
+    }
 
-pub fn diagnose_real_interaction_file_vs_sharedfile_stage_costs(
-    fixture: &str,
-    observe_session: ObserveSession,
-) -> Result<(), String> {
-    let fixture_sha = Sha256::digest(fixture.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
-    let audit_arm = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
-    validate_audit(&audit_arm)?;
-    let audit = audit_arm.capture;
-    if audit.faces.len() != EXPECTED_SELECTED_FACES {
-        return Err("untimed audit face count differs from pinned fixture".into());
+    pub fn diagnose_real_interaction_file_vs_sharedfile_stage_costs(
+        fixture: &str,
+        observe_session: ObserveSession,
+    ) -> Result<(), String> {
+        let fixture_sha = Sha256::digest(fixture.as_bytes())
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        let audit_arm = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
+        validate_audit(&audit_arm)?;
+        let audit = audit_arm.capture;
+        if audit.faces.len() != EXPECTED_SELECTED_FACES {
+            return Err("untimed audit face count differs from pinned fixture".into());
+        }
+        for pair in 0..PAIR_COUNT {
+            run_pair(pair, &fixture_sha, &audit, observe_session)?;
+        }
+        if audit.faces.iter().any(|face| face.bytes_sha256.is_none()) {
+            return Err("untimed source-byte audit omitted a digest".into());
+        }
+        println!(
+            "KRR_FILE_SHARED_AUDIT {}",
+            serde_json::json!({"fixtureSha256":fixture_sha,"auditedFaces":audit.faces,"sharedTransientDropRequired":true,"formal250Replacement":false,"performanceAcceptance":false})
+        );
+        Ok(())
     }
-    for pair in 0..PAIR_COUNT {
-        run_pair(pair, &fixture_sha, &audit, observe_session)?;
-    }
-    if audit.faces.iter().any(|face| face.bytes_sha256.is_none()) {
-        return Err("untimed source-byte audit omitted a digest".into());
-    }
-    println!(
-        "KRR_FILE_SHARED_AUDIT {}",
-        serde_json::json!({"fixtureSha256":fixture_sha,"auditedFaces":audit.faces,"sharedTransientDropRequired":true,"formal250Replacement":false,"performanceAcceptance":false})
-    );
-    Ok(())
 }
 fn run_pair(
     pair: usize,
@@ -162,10 +168,6 @@ fn run_pair(
 
 #[path = "svg_rasterize_html_font_file_shared_validator_boundary_tests.rs"]
 mod validator_boundaries;
-pub use validator_boundaries::{
-    actual_file_shared_capture_validators_reject_missing_provenance_and_live_owners,
-    actual_shared_audit_rejects_additional_boundary_mutations,
-};
 
 #[test]
 fn tree_parse_samples_accepts_nonnegative_values_and_rejects_malformed_values() {

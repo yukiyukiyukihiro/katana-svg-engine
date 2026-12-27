@@ -7,113 +7,6 @@ use resvg::usvg::{Node, Options, Tree};
 use std::sync::Arc;
 use tiny_skia::{Pixmap, Transform};
 
-#[test]
-fn removed_real_font_face_is_reported_unavailable() -> Result<(), Box<dyn std::error::Error>> {
-    let directory = tempfile::tempdir()?;
-    let path = directory.path().join("font.ttf");
-    let fixture = font_file_fixture::create(path, font_file_fixture::FONT_BYTES)?;
-    let mut database = fixture.database.clone();
-    let face = fixture.face_id;
-    let source = HtmlGlyphRasterizer::new(&database)
-        .face_file(face)?
-        .ok_or("file face missing")?;
-    assert_eq!(source.0, fixture.path);
-    assert!(fixture.path.is_file());
-    database.remove_face(face);
-    assert!(database.face(face).is_none());
-    let error = HtmlGlyphRasterizer::new(&database)
-        .face_file(face)
-        .err()
-        .ok_or("removed face was accepted")?;
-    assert!(error.contains("SVG font face") && error.contains("is unavailable"));
-    Ok(())
-}
-
-#[test]
-fn unsupported_non_solid_fill_leaves_pixmap_unchanged() -> Result<(), String> {
-    let path = std::env::temp_dir().join(format!("krr-html-glyph-fill-{}.ttf", std::process::id()));
-    let fixture = font_file_fixture::create(path, font_file_fixture::FONT_BYTES)
-        .map_err(|error| error.to_string())?;
-    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"><text id="run" x="0" y="40" font-family="Noto Sans" font-size="28" fill="none">Ag</text></svg>"#;
-    let tree = Tree::from_str(
-        svg,
-        &Options {
-            fontdb: Arc::new(fixture.database.clone()),
-            ..Options::default()
-        },
-    )
-    .map_err(|error| error.to_string())?;
-    let Some(Node::Text(text)) = tree.node_by_id("run") else {
-        return Err("non-solid-fill text fixture missing".to_string());
-    };
-    let rasterizer = HtmlGlyphRasterizer::new(tree.fontdb());
-    let mut pixmap =
-        Pixmap::new(FIXTURE_WIDTH, FIXTURE_HEIGHT).ok_or("pixmap allocation failed")?;
-    assert_unsupported(&rasterizer, text, &mut pixmap)
-}
-
-#[test]
-fn gradient_fill_falls_back_to_resvg_without_partial_glyph_paint() -> Result<(), String> {
-    let path = std::env::temp_dir().join(format!(
-        "krr-html-glyph-gradient-{}.ttf",
-        std::process::id()
-    ));
-    let fixture = font_file_fixture::create(path, font_file_fixture::FONT_BYTES)
-        .map_err(|error| error.to_string())?;
-    let tree = gradient_tree(&fixture.database)?;
-    let Some(Node::Text(text)) = tree.node_by_id("run") else {
-        return Err("gradient text fixture missing".to_owned());
-    };
-    assert_gradient_fallback(&tree, text)
-}
-
-fn assert_gradient_fallback(tree: &Tree, text: &resvg::usvg::Text) -> Result<(), String> {
-    let rasterizer = HtmlGlyphRasterizer::new(tree.fontdb());
-    let mut pixmap =
-        Pixmap::new(FIXTURE_WIDTH, FIXTURE_HEIGHT).ok_or("pixmap allocation failed")?;
-    assert_unsupported(&rasterizer, text, &mut pixmap)?;
-    resvg::render(tree, tiny_skia::Transform::identity(), &mut pixmap.as_mut());
-    assert!(
-        pixmap
-            .data()
-            .as_chunks::<{ super::RGBA_CHANNELS }>()
-            .0
-            .iter()
-            .any(|pixel| pixel[super::ALPHA_CHANNEL] != 0)
-    );
-    Ok(())
-}
-
-fn gradient_tree(database: &resvg::usvg::fontdb::Database) -> Result<Tree, String> {
-    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"><defs><linearGradient id="paint"><stop stop-color="red"/><stop offset="1" stop-color="blue"/></linearGradient></defs><text id="run" x="0" y="40" font-family="Noto Sans" font-size="28" fill="url(#paint)">Ag</text></svg>"##;
-    Tree::from_str(
-        svg,
-        &Options {
-            fontdb: Arc::new(database.clone()),
-            ..Options::default()
-        },
-    )
-    .map_err(|error| error.to_string())
-}
-
-#[test]
-fn malformed_typeface_is_rejected_without_poisoning_font_manager() -> Result<(), String> {
-    let database = resvg::usvg::fontdb::Database::new();
-    let rasterizer = HtmlGlyphRasterizer::new(&database);
-    let malformed = skia_safe::Data::new_copy(b"not a font");
-    assert!(rasterizer.create_backend_face(&malformed, 0)?.is_none());
-
-    let valid = skia_safe::Data::new_copy(font_file_fixture::FONT_BYTES);
-    let first = rasterizer
-        .create_backend_face(&valid, 0)?
-        .ok_or("valid face missing")?;
-    let second = HtmlGlyphRasterizer::new(&database)
-        .create_backend_face(&valid, 0)?
-        .ok_or("reused face missing")?;
-    assert_eq!(first.as_skia().unique_id(), second.as_skia().unique_id());
-    Ok(())
-}
-
 const OUT_OF_RANGE_GLYPH: u32 = 70_000;
 
 #[test]
@@ -250,3 +143,6 @@ fn binary_font_fallback_renders_real_glyphs_without_partial_paint() -> Result<()
     assert!(super::alpha_bounds(&pixmap).is_some());
     Ok(())
 }
+
+#[path = "svg_rasterize_html_glyph_preparation_rejection_tests.rs"]
+mod rejection_tests;

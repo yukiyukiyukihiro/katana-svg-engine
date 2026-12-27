@@ -1,7 +1,9 @@
 use crate::svg_engine::usvg::ImageRendering;
 use skia_safe::{AlphaType, ColorType, Image, ImageInfo, M44, Matrix, SamplingOptions};
 
-const MINIFICATION_THRESHOLD: f32 = 0.5;
+#[path = "sampling_policy.rs"]
+mod sampling_policy;
+use sampling_policy::{cache_size, filter_quality, uses_skia_minification};
 
 pub(super) fn render_raster(
     raster: &tiny_skia::Pixmap,
@@ -26,18 +28,6 @@ pub(super) fn render_raster(
     paint.shader = pattern;
     pixmap.fill_rect(rect, &paint, transform, None);
     Some(())
-}
-
-fn filter_quality(rendering_mode: ImageRendering) -> tiny_skia::FilterQuality {
-    match rendering_mode {
-        ImageRendering::OptimizeQuality | ImageRendering::HighQuality => {
-            tiny_skia::FilterQuality::Bicubic
-        }
-        ImageRendering::OptimizeSpeed | ImageRendering::CrispEdges | ImageRendering::Pixelated => {
-            tiny_skia::FilterQuality::Nearest
-        }
-        ImageRendering::Smooth => tiny_skia::FilterQuality::Bilinear,
-    }
 }
 
 fn render_with_skia_sampling(
@@ -65,17 +55,6 @@ fn render_scaled_image(
         return false;
     };
     paint_scaled_image(&image, transform, scale_x, scale_y, destination).is_some()
-}
-
-fn uses_skia_minification(transform: tiny_skia::Transform, rendering_mode: ImageRendering) -> bool {
-    if !matches!(
-        rendering_mode,
-        ImageRendering::OptimizeQuality | ImageRendering::HighQuality
-    ) {
-        return false;
-    }
-    let (scale_x, scale_y) = transform.get_scale();
-    scale_x < MINIFICATION_THRESHOLD || scale_y < MINIFICATION_THRESHOLD
 }
 
 fn scaled_raster(
@@ -133,26 +112,6 @@ fn finish_resample(
     )
 }
 
-fn cache_size(
-    mut width: u32,
-    mut height: u32,
-    target_width: u32,
-    target_height: u32,
-) -> (u32, u32) {
-    loop {
-        let next_width = width.div_ceil(2);
-        let next_height = height.div_ceil(2);
-        if next_width < target_width
-            || next_height < target_height
-            || (next_width == width && next_height == height)
-        {
-            break;
-        }
-        (width, height) = (next_width, next_height);
-    }
-    (width, height)
-}
-
 fn paint_scaled_image(
     image: &Image,
     transform: tiny_skia::Transform,
@@ -195,123 +154,8 @@ fn premultiplied_info(width: u32, height: u32) -> ImageInfo {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        ImageRendering, cache_size, render_raster, render_with_skia_sampling, scaled_raster,
-    };
-
-    #[test]
-    fn anisotropic_shrink_keeps_original_when_other_axis_cannot_shrink() -> Result<(), String> {
-        let source = tiny_skia::Pixmap::new(100, 20).ok_or("source allocation failed")?;
-        let transform = tiny_skia::Transform::from_scale(0.1, 1.0);
-        let (image, scale_x, scale_y) =
-            scaled_raster(&source, transform).ok_or("scaling failed")?;
-        assert_eq!((image.width(), image.height()), (100, 20));
-        assert_eq!((scale_x, scale_y), (1.0, 1.0));
-        Ok(())
-    }
-
-    #[test]
-    fn bitmap_glyph_uses_bicubic_while_authored_image_uses_skia() -> Result<(), String> {
-        let source = sampling_test_source()?;
-        let glyph = sampling_test_render(&source, true)?;
-        let image = sampling_test_render(&source, false)?;
-        let mut skia = tiny_skia::Pixmap::new(4, 4).ok_or("skia allocation failed")?;
-        assert!(render_with_skia_sampling(
-            &source,
-            tiny_skia::Transform::from_scale(0.25, 0.25),
-            ImageRendering::OptimizeQuality,
-            &mut skia.as_mut()
-        ));
-        assert_eq!(image.data(), skia.data());
-        assert_ne!(glyph.data(), skia.data());
-        Ok(())
-    }
-
-    fn sampling_test_source() -> Result<tiny_skia::Pixmap, String> {
-        let mut source = tiny_skia::Pixmap::new(16, 16).ok_or("source allocation failed")?;
-        for (index, pixel) in source
-            .data_mut()
-            .as_chunks_mut::<4>()
-            .0
-            .iter_mut()
-            .enumerate()
-        {
-            *pixel = if index % 3 == 0 {
-                [255; 4]
-            } else {
-                [0, 0, 0, 255]
-            };
-        }
-        Ok(source)
-    }
-
-    fn sampling_test_render(
-        source: &tiny_skia::Pixmap,
-        glyph: bool,
-    ) -> Result<tiny_skia::Pixmap, String> {
-        let mut image = tiny_skia::Pixmap::new(4, 4).ok_or("image allocation failed")?;
-        render_raster(
-            source,
-            tiny_skia::Transform::from_scale(0.25, 0.25),
-            ImageRendering::OptimizeQuality,
-            glyph,
-            &mut image.as_mut(),
-        )
-        .ok_or("image render failed")?;
-        Ok(image)
-    }
-
-    #[test]
-    fn cache_level_remains_at_least_as_large_as_both_target_axes() {
-        assert_eq!(cache_size(101, 51, 20, 10), (26, 13));
-        assert_eq!(cache_size(101, 51, 20, 30), (101, 51));
-        assert_eq!(cache_size(101, 51, 1, 1), (1, 1));
-    }
-
-    #[test]
-    fn explicit_nearest_modes_are_not_replaced() -> Result<(), String> {
-        let source = tiny_skia::Pixmap::new(100, 20).ok_or("source allocation failed")?;
-        let mut target = tiny_skia::Pixmap::new(100, 20).ok_or("target allocation failed")?;
-        let transform = tiny_skia::Transform::from_scale(0.1, 0.25);
-        assert!(!render_with_skia_sampling(
-            &source,
-            transform,
-            ImageRendering::CrispEdges,
-            &mut target.as_mut(),
-        ));
-        Ok(())
-    }
-
-    #[test]
-    fn general_transform_and_transparent_alpha_are_supported() -> Result<(), String> {
-        let mut source = tiny_skia::Pixmap::new(16, 16).ok_or("source allocation failed")?;
-        let pixels = source.data_mut().as_chunks_mut::<4>().0;
-        for pixel in pixels.iter_mut().take(8 * 16) {
-            pixel.copy_from_slice(&[0, 0, 0, 0]);
-        }
-        for pixel in pixels.iter_mut().skip(8 * 16) {
-            pixel.copy_from_slice(&[0, 0, 255, 255]);
-        }
-        let mut target = tiny_skia::Pixmap::new(32, 32).ok_or("target allocation failed")?;
-        let transform = tiny_skia::Transform::from_row(0.2, 0.1, -0.1, 0.2, 0.2, 2.0);
-        assert!(render_with_skia_sampling(
-            &source,
-            transform,
-            ImageRendering::OptimizeQuality,
-            &mut target.as_mut(),
-        ));
-        let pixels = target.data().as_chunks::<4>().0;
-        assert!(pixels.iter().any(|pixel| pixel[3] == 0));
-        assert!(pixels.iter().any(|pixel| pixel[3] > 0));
-        assert!(
-            pixels
-                .iter()
-                .all(|pixel| pixel[0] == 0 && pixel[2] == pixel[3])
-        );
-        Ok(())
-    }
-}
+#[path = "image_sampling_tests.rs"]
+mod tests;
 
 #[cfg(test)]
 crate::svg_engine::owned_svg_model_tests!("../../../src/svg_engine_image_sampling_failure_tests.rs");

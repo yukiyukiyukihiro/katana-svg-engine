@@ -7,13 +7,16 @@ use super::font::platform_fallback::actual_fallback::{
 use super::html_font_db_for_measured_text;
 use crate::markdown::svg_rasterize::font::platform::{PlatformFontStrategy, font_platform};
 use crate::markdown::svg_rasterize::{HtmlFontStyle, HtmlPaintFontRun, font, native_html_faces};
-use resvg::usvg::fontdb::{Database, FaceInfo, ID, Source};
-use std::{cell::OnceCell, path::Path, sync::Arc};
+use resvg::usvg::fontdb::{Database, ID};
+use std::{cell::OnceCell, sync::Arc};
 
+#[path = "svg_rasterize_text_native_html_runs_identity.rs"]
+mod identity;
 #[path = "svg_rasterize_text_native_html_run_memo.rs"]
 mod memo;
 #[path = "svg_rasterize_text_native_html_run_metrics.rs"]
 mod metrics;
+use identity::{same_run_face, source_path};
 use memo::{Memo, SelectedFace, SelectionKey};
 pub(super) use memo::{NativeFontFileCache, Scope};
 
@@ -183,25 +186,6 @@ impl<'a> SelectionQuery<'a> {
                 )
             })
             .as_ref()
-    }
-}
-
-fn same_run_face(left: &RunFace, right: &RunFace) -> bool {
-    match (left, right) {
-        (RunFace::Existing(a), RunFace::Existing(b)) => a == b,
-        (RunFace::Native(a), RunFace::Native(b)) => {
-            a.id == b.id
-                && Arc::ptr_eq(&a.database, &b.database)
-                && native_html_faces::same_variations(&a.variations, &b.variations)
-        }
-        _ => false,
-    }
-}
-
-fn source_path(face: &FaceInfo) -> Option<&Path> {
-    match &face.source {
-        Source::File(path) | Source::SharedFile(path, _) => Some(path),
-        Source::Binary(_) => None,
     }
 }
 

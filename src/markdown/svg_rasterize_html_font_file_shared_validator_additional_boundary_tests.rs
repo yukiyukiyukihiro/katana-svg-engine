@@ -1,7 +1,10 @@
 use super::super::support::{
     validate_face_sources, validate_selector_events, validate_timing_stages,
 };
+use super::file_source::reject_missing_file_stamp;
 use super::*;
+use resvg::usvg::fontdb::Database;
+use std::sync::Arc;
 
 const TIMING_ERROR: &str = "required timing stage order differs";
 const CLOCK_ERROR: &str = "audit mode clock/drop contract failed";
@@ -125,19 +128,6 @@ fn reject_live_database_owners(actual: &Arm) -> Result<(), String> {
     Ok(())
 }
 
-fn reject_missing_file_stamp(actual: &Arm) -> Result<(), String> {
-    let face = actual.capture.faces.first().ok_or("audited face missing")?;
-    let file = OwnedFile::copy_from(face.path.as_deref().ok_or("audited path missing")?)?;
-    let capture = owned_file_audit(&file)?;
-    let expected = capture.faces.first().ok_or("owned face missing")?;
-    std::fs::remove_file(&file.0).map_err(|error| error.to_string())?;
-    assert_eq!(
-        audit::audit_file_source(&file.0, expected),
-        Err("font stamp failed after sample".into())
-    );
-    Ok(())
-}
-
 fn reject_missing_binary_sha(actual: &Arm) -> Result<(), String> {
     let face = actual.capture.faces.first().ok_or("audited face missing")?;
     let mut binary = face.clone();
@@ -152,53 +142,24 @@ fn reject_missing_binary_sha(actual: &Arm) -> Result<(), String> {
     Ok(())
 }
 
-pub fn actual_shared_audit_rejects_additional_boundary_mutations(
-    observe_session: ObserveSession,
-) -> Result<(), String> {
-    let actual = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
-    validate_audit(&actual)?;
-    reject_timing_mutations(&actual)?;
-    reject_selector_mutations(&actual)?;
-    reject_observer_order_and_missing_stage(&actual)?;
-    reject_clock_and_owner_mutations(&actual)?;
-    reject_live_database_owners(&actual)?;
-    reject_face_identity_mutations(&actual)?;
-    reject_missing_file_stamp(&actual)?;
-    reject_missing_binary_sha(&actual)?;
-    validate_audit(&actual)
+impl super::super::FileSharedDiagnostics {
+    pub fn actual_shared_audit_rejects_additional_boundary_mutations(
+        observe_session: ObserveSession,
+    ) -> Result<(), String> {
+        let actual = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
+        validate_audit(&actual)?;
+        reject_timing_mutations(&actual)?;
+        reject_selector_mutations(&actual)?;
+        reject_observer_order_and_missing_stage(&actual)?;
+        reject_clock_and_owner_mutations(&actual)?;
+        reject_live_database_owners(&actual)?;
+        reject_face_identity_mutations(&actual)?;
+        reject_missing_file_stamp(&actual)?;
+        reject_missing_binary_sha(&actual)?;
+        validate_audit(&actual)
+    }
 }
 
 #[cfg(test)]
-mod tree_parse_samples_tests {
-    use super::super::super::support::tree_parse_samples;
-
-    #[test]
-    fn accepts_zero_and_ignores_unrelated_events() {
-        let events = [
-            serde_json::json!({"stage":"other","treeParseNs":-1}),
-            serde_json::json!({"stage":"known_parse_result","treeParseNs":0}),
-        ];
-
-        assert_eq!(tree_parse_samples(&events), Ok(vec![0]));
-    }
-
-    #[test]
-    fn rejects_non_unsigned_tree_parse_samples() {
-        for invalid in [
-            serde_json::Value::Null,
-            serde_json::json!(-1),
-            serde_json::json!(1.5),
-            serde_json::json!("1"),
-        ] {
-            let events = [serde_json::json!({
-                "stage":"known_parse_result",
-                "treeParseNs":invalid,
-            })];
-
-            assert_eq!(
-                tree_parse_samples(&events).err().as_deref(),
-                Some("treeParseNs is not a nonnegative integer")
-            );
-        }
-    }
-}
+#[path = "svg_rasterize_html_font_file_shared_validator_tree_parse_samples_tests.rs"]
+mod tree_parse_samples_tests;

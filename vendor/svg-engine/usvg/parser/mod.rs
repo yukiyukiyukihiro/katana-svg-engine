@@ -1,5 +1,5 @@
-// Copyright 2018 the Resvg Authors
-// SPDX-License-Identifier: Apache-2.0 OR MIT
+/* Copyright 2018 the Resvg Authors */
+/* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
 mod clippath;
 mod converter;
@@ -12,7 +12,9 @@ mod paint_server;
 mod shapes;
 mod style;
 mod svgtree;
+mod svgz;
 mod switch;
+mod transform_attribute;
 mod units;
 mod use_node;
 
@@ -21,6 +23,7 @@ pub(crate) use converter::Cache;
 pub use image::{ImageHrefDataResolverFn, ImageHrefResolver, ImageHrefStringResolverFn};
 pub use options::Options;
 pub(crate) use svgtree::{AId, EId};
+pub use svgz::decompress_svgz;
 
 /// List of all errors.
 #[derive(Debug)]
@@ -89,8 +92,9 @@ impl crate::svg_engine::usvg::Tree {
     /// Can contain an SVG string or a gzip compressed data.
     pub fn from_data(data: &[u8], opt: &Options) -> Result<Self, Error> {
         let decompressed;
-        let bytes = if data.starts_with(&[0x1f, 0x8b]) {
-            decompressed = decompress_svgz(data)?;
+        const GZIP_SIGNATURE: [u8; 2] = [0x1f, 0x8b];
+        let bytes = if data.starts_with(&GZIP_SIGNATURE) {
+            decompressed = Self::decompress_svgz(data)?;
             decompressed.as_slice()
         } else {
             data
@@ -114,13 +118,13 @@ impl crate::svg_engine::usvg::Tree {
             default_size: opt.default_size,
             image_href_resolver: ImageHrefResolver {
                 resolve_data: Box::new(|a, b, c| (opt.image_href_resolver.resolve_data)(a, b, c)),
-                // External images should be ignored.
+                /* External images should be ignored. */
                 resolve_string: Box::new(|_, _| None),
             },
-            // In the referenced SVG, we start with the unmodified user-provided
-            // fontdb, not the one from the cache.
+            /* In the referenced SVG, we start with the unmodified user-provided */
+            /* fontdb, not the one from the cache. */
             fontdb: opt.fontdb.clone(),
-            // Can't clone the resolver, so we create a new one that forwards to it.
+            /* Can't clone the resolver, so we create a new one that forwards to it. */
             font_resolver: nested_font_resolver(opt),
             ..Options::default()
         };
@@ -154,34 +158,31 @@ fn nested_font_resolver<'a>(opt: &'a Options<'_>) -> crate::svg_engine::usvg::Fo
         select_fallback: Box::new(|c, used_fonts, db| {
             (opt.font_resolver.select_fallback)(c, used_fonts, db)
         }),
-        select_styled_fallback: opt.font_resolver.select_styled_fallback.as_ref().map(|selector| {
-            let forward: crate::svg_engine::usvg::StyledFallbackSelectionFn<'_> =
-                Box::new(move |font, c, used_fonts, db| selector(font, c, used_fonts, db));
-            forward
-        }),
-        glyph_outline_fallback: opt.font_resolver.glyph_outline_fallback.as_ref().map(|fallback| {
-            let forward: crate::svg_engine::usvg::GlyphOutlineFallbackFn<'_> = Box::new(
-                move |database, id, glyph, variations| fallback(database, id, glyph, variations),
-            );
-            forward
-        }),
+        select_styled_fallback: opt
+            .font_resolver
+            .select_styled_fallback
+            .as_ref()
+            .map(|selector| {
+                let forward: crate::svg_engine::usvg::StyledFallbackSelectionFn<'_> =
+                    Box::new(move |font, c, used_fonts, db| selector(font, c, used_fonts, db));
+                forward
+            }),
+        glyph_outline_fallback: opt
+            .font_resolver
+            .glyph_outline_fallback
+            .as_ref()
+            .map(|fallback| {
+                let forward: crate::svg_engine::usvg::GlyphOutlineFallbackFn<'_> =
+                    Box::new(move |database, id, glyph, variations| {
+                        fallback(database, id, glyph, variations)
+                    });
+                forward
+            }),
     }
 }
 
-/// Decompresses an SVGZ file.
-pub fn decompress_svgz(data: &[u8]) -> Result<Vec<u8>, Error> {
-    use std::io::Read;
-
-    let mut decoder = flate2::read::GzDecoder::new(data);
-    let mut decoded = Vec::with_capacity(data.len() * 2);
-    decoder
-        .read_to_end(&mut decoded)
-        .map_err(|_| Error::MalformedGZip)?;
-    Ok(decoded)
-}
-
 #[inline]
-pub(crate) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
+pub(super) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
     debug_assert!(min.is_finite());
     debug_assert!(max.is_finite());
 
@@ -190,7 +191,7 @@ pub(crate) fn f32_bound(min: f32, val: f32, max: f32) -> f32 {
     } else if val >= min {
         val
     } else {
-        // Catches `val < min` as well as a NaN `val`.
+        /* Catches `val < min` as well as a NaN `val`. */
         min
     }
 }

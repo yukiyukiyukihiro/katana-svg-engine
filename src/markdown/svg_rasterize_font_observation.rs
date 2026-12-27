@@ -28,24 +28,7 @@ mod tests {
         assert!(!SvgRasterizeOps::font_work_enabled());
         let observer = observation::Scope::enter();
         assert!(SvgRasterizeOps::font_work_enabled());
-        {
-            let _frame = SvgRasterizeOps::font_work_frame_scope();
-            let image =
-                SvgRasterizeOps::rasterize_html_svg(svg, 1.0).map_err(|error| error.to_string())?;
-            assert!(!image.rgba.is_empty());
-            let rgba_sha256 = Sha256::digest(&image.rgba)
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect::<String>();
-            SvgRasterizeOps::observe_font_work(
-                "frame",
-                serde_json::json!({
-                    "width": image.width,
-                    "height": image.height,
-                    "rgbaSha256": rgba_sha256,
-                }),
-            );
-        }
+        record_font_work_frame(svg)?;
         let snapshot = observer.snapshot();
         let counters = snapshot.operation_counters();
         assert!(snapshot.complete());
@@ -54,6 +37,26 @@ mod tests {
         assert_eq!(counters["work"]["storedFrames"], 1);
         drop(observer);
         assert!(!SvgRasterizeOps::font_work_enabled());
+        Ok(())
+    }
+
+    fn record_font_work_frame(svg: &str) -> Result<(), String> {
+        let _frame = SvgRasterizeOps::font_work_frame_scope();
+        let image =
+            SvgRasterizeOps::rasterize_html_svg(svg, 1.0).map_err(|error| error.to_string())?;
+        assert!(!image.rgba.is_empty());
+        let rgba_sha256 = Sha256::digest(&image.rgba)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        SvgRasterizeOps::observe_font_work(
+            "frame",
+            serde_json::json!({
+                "width": image.width,
+                "height": image.height,
+                "rgbaSha256": rgba_sha256,
+            }),
+        );
         Ok(())
     }
 }
