@@ -1172,8 +1172,8 @@
     },
     {
       "destination": "usvg/text/layout/shaping_options.rs",
-      "sha256": "7298bb86eee3197dbecf3c2080257f54270de0d86acdb2a95747adf5feba4e21",
-      "bytes": 1322
+      "sha256": "dd138a55af32a713b2279283e8f373cca730f59bdaa013093ed0328ed4c31c19",
+      "bytes": 1334
     },
     {
       "destination": "usvg/text/layout/span.rs",

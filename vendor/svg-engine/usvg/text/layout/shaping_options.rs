@@ -37,4 +37,6 @@ pub(super) fn shaping_features(small_caps: bool, apply_kerning: bool) -> Vec<har
 }
 
 #[cfg(test)]
-crate::svg_engine::owned_svg_model_tests!("../../../../../src/svg_engine_shaping_options_tests.rs");
+crate::svg_engine::owned_svg_model_tests!(
+    "../../../../../src/svg_engine_shaping_options_model_tests.rs"
+);
