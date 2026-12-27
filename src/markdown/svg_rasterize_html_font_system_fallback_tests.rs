@@ -54,7 +54,7 @@ fn check_missing_sources() -> Result<(), Box<dyn std::error::Error>> {
         0
     );
     let mut loaded = BTreeSet::new();
-    load_system_font_paths(&mut database, [missing], &mut loaded);
+    load_system_font_paths(&mut database, BTreeSet::from([missing]), &mut loaded);
     assert!(loaded.is_empty());
     assert!(database.faces().next().is_none());
     Ok(())
