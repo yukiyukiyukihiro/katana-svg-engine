@@ -1,7 +1,7 @@
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
 pub(super) use html::raster_observer as observation;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
-pub use html::{FontSourceCaptureMode, FontSourceRoute, capture_font_source_route};
+pub use html::{FontSourceCapture, FontSourceCaptureMode, FontSourceRoute};
 use resvg::usvg;
 use std::sync::{Arc, OnceLock};
 #[path = "svg_rasterize_html_font.rs"]

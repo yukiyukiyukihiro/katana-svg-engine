@@ -12,6 +12,7 @@ mod paint_server;
 mod shapes;
 mod style;
 mod svgtree;
+mod svgz;
 mod switch;
 mod transform_attribute;
 mod units;
@@ -22,6 +23,7 @@ pub(crate) use converter::Cache;
 pub use image::{ImageHrefDataResolverFn, ImageHrefResolver, ImageHrefStringResolverFn};
 pub use options::Options;
 pub(crate) use svgtree::{AId, EId};
+pub use svgz::decompress_svgz;
 
 /// List of all errors.
 #[derive(Debug)]
@@ -92,7 +94,7 @@ impl crate::svg_engine::usvg::Tree {
         let decompressed;
         const GZIP_SIGNATURE: [u8; 2] = [0x1f, 0x8b];
         let bytes = if data.starts_with(&GZIP_SIGNATURE) {
-            decompressed = decompress_svgz(data)?;
+            decompressed = Self::decompress_svgz(data)?;
             decompressed.as_slice()
         } else {
             data
@@ -156,30 +158,27 @@ fn nested_font_resolver<'a>(opt: &'a Options<'_>) -> crate::svg_engine::usvg::Fo
         select_fallback: Box::new(|c, used_fonts, db| {
             (opt.font_resolver.select_fallback)(c, used_fonts, db)
         }),
-        select_styled_fallback: opt.font_resolver.select_styled_fallback.as_ref().map(|selector| {
-            let forward: crate::svg_engine::usvg::StyledFallbackSelectionFn<'_> =
-                Box::new(move |font, c, used_fonts, db| selector(font, c, used_fonts, db));
-            forward
-        }),
-        glyph_outline_fallback: opt.font_resolver.glyph_outline_fallback.as_ref().map(|fallback| {
-            let forward: crate::svg_engine::usvg::GlyphOutlineFallbackFn<'_> = Box::new(
-                move |database, id, glyph, variations| fallback(database, id, glyph, variations),
-            );
-            forward
-        }),
+        select_styled_fallback: opt
+            .font_resolver
+            .select_styled_fallback
+            .as_ref()
+            .map(|selector| {
+                let forward: crate::svg_engine::usvg::StyledFallbackSelectionFn<'_> =
+                    Box::new(move |font, c, used_fonts, db| selector(font, c, used_fonts, db));
+                forward
+            }),
+        glyph_outline_fallback: opt
+            .font_resolver
+            .glyph_outline_fallback
+            .as_ref()
+            .map(|fallback| {
+                let forward: crate::svg_engine::usvg::GlyphOutlineFallbackFn<'_> =
+                    Box::new(move |database, id, glyph, variations| {
+                        fallback(database, id, glyph, variations)
+                    });
+                forward
+            }),
     }
-}
-
-/// Decompresses an SVGZ file.
-pub fn decompress_svgz(data: &[u8]) -> Result<Vec<u8>, Error> {
-    use std::io::Read;
-
-    let mut decoder = flate2::read::GzDecoder::new(data);
-    let mut decoded = Vec::with_capacity(data.len() * 2);
-    decoder
-        .read_to_end(&mut decoded)
-        .map_err(|_| Error::MalformedGZip)?;
-    Ok(decoded)
 }
 
 #[inline]

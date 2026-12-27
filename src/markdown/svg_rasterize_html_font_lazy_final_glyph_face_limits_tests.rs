@@ -52,7 +52,7 @@ pub(super) fn assert_svg_tree_rows(
             trees,
             call,
             "root",
-            super::super::output::sha256(source.as_bytes()),
+            super::super::output::ProbeIo::sha256(source.as_bytes()),
         );
         assert_glyph_layout(trees, call)?;
     }
@@ -129,16 +129,18 @@ fn assert_tree_row(trees: &[serde_json::Value], call: u64, path: &str, sha: Stri
         tree["paintCall"] == call
             && tree["treePath"] == path
             && tree["sourceSvgSha256"] == sha
-            && tree["sourceSvg"]
-                .as_str()
-                .is_some_and(|source| super::super::output::sha256(source.as_bytes()) == sha)
+            && tree["sourceSvg"].as_str().is_some_and(|source| {
+                super::super::output::ProbeIo::sha256(source.as_bytes()) == sha
+            })
             && tree["resolvedSvg"].is_string()
             && tree["resolvedSvg"].as_str().is_some_and(|resolved| {
-                tree["resolvedSvgSha256"] == super::super::output::sha256(resolved.as_bytes())
+                tree["resolvedSvgSha256"]
+                    == super::super::output::ProbeIo::sha256(resolved.as_bytes())
             })
             && tree["resolvedTextSvg"].is_string()
             && tree["resolvedTextSvg"].as_str().is_some_and(|resolved| {
-                tree["resolvedTextSvgSha256"] == super::super::output::sha256(resolved.as_bytes())
+                tree["resolvedTextSvgSha256"]
+                    == super::super::output::ProbeIo::sha256(resolved.as_bytes())
                     && resolved.contains("<text")
             })
             && tree["resolvedSvg"]

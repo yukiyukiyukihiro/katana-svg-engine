@@ -136,6 +136,6 @@ fn diagnostic_output() -> Result<PathBuf, String> {
 mod render;
 
 fn write_fresh(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    crate::markdown::svg_rasterize::probe_test_support::write_fresh_file(path, bytes)
+    crate::markdown::svg_rasterize::probe_test_support::ProbeIo::write_fresh_file(path, bytes)
         .map_err(|error| error.to_string())
 }

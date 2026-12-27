@@ -7,7 +7,6 @@ use file_source::{reject_actual_file_update, reject_live_owner_then_accept_drop}
 
 #[path = "svg_rasterize_html_font_file_shared_validator_additional_boundary_tests.rs"]
 mod additional_boundaries;
-pub use additional_boundaries::actual_shared_audit_rejects_additional_boundary_mutations;
 
 fn cloned_arm(actual: &Arm) -> Arm {
     Arm {
@@ -145,22 +144,24 @@ fn reject_observer_envelope(actual: &Arm) -> Result<(), String> {
     validate_observer(&actual.events)
 }
 
-pub fn actual_file_shared_capture_validators_reject_missing_provenance_and_live_owners(
-    observe_session: ObserveSession,
-) -> Result<(), String> {
-    let file = session(SourceRoute::File, Mode::Audit, observe_session)?;
-    let shared = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
-    for actual in [&file, &shared] {
-        validate_audit(actual)?;
-        validate_observer(&actual.events)?;
-        validate_capture(Mode::Audit, &actual.capture)?;
-        reject_capture_provenance(actual)?;
-        reject_runtime_evidence(actual)?;
-        reject_observer_envelope(actual)?;
+impl super::FileSharedDiagnostics {
+    pub fn actual_file_shared_capture_validators_reject_missing_provenance_and_live_owners(
+        observe_session: ObserveSession,
+    ) -> Result<(), String> {
+        let file = session(SourceRoute::File, Mode::Audit, observe_session)?;
+        let shared = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
+        for actual in [&file, &shared] {
+            validate_audit(actual)?;
+            validate_observer(&actual.events)?;
+            validate_capture(Mode::Audit, &actual.capture)?;
+            reject_capture_provenance(actual)?;
+            reject_runtime_evidence(actual)?;
+            reject_observer_envelope(actual)?;
+        }
+        reject_live_owner_then_accept_drop(&shared)?;
+        reject_actual_file_update(&file)?;
+        validate_audit(&file)?;
+        validate_audit(&shared)?;
+        Ok(())
     }
-    reject_live_owner_then_accept_drop(&shared)?;
-    reject_actual_file_update(&file)?;
-    validate_audit(&file)?;
-    validate_audit(&shared)?;
-    Ok(())
 }

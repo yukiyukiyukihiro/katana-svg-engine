@@ -787,8 +787,8 @@
     },
     {
       "destination": "resvg/lib.rs",
-      "sha256": "e4b605622b5ecc45a6193237b748b676d5df684fd13b86b35d8037727c05cbd9",
-      "bytes": 3706
+      "sha256": "af0fedbf6dd33bfa2190a13bb6dd3b6ed4ba1394ba8beb9aa8369a4911cb35c6",
+      "bytes": 4458
     },
     {
       "destination": "usvg/lib.rs",
@@ -857,8 +857,8 @@
     },
     {
       "destination": "usvg/parser/mod.rs",
-      "sha256": "7597da0271c22b27e0fb187be390b086b1121ab0195512bfe185ed6874adb874",
-      "bytes": 6305
+      "sha256": "0856c92c0dd02e2f32948e80e3620059fe92ebe53ba91a77321d4186641c9fdb",
+      "bytes": 6175
     },
     {
       "destination": "usvg/parser/svgtree/attribute_inheritance.rs",
@@ -897,8 +897,8 @@
     },
     {
       "destination": "usvg/parser/svgtree/mod.rs",
-      "sha256": "af6d8357035e07ae1fa99cd77ea4f4a76c229aa7e83730b658c7fe2dfd4ddc13",
-      "bytes": 1428
+      "sha256": "8c236ad4735129b2bf4e135b8526d21e5aa3c65d5c202529eb1b6377aba1b89a",
+      "bytes": 1411
     },
     {
       "destination": "usvg/parser/svgtree/node_attributes.rs",
@@ -1617,8 +1617,8 @@
     },
     {
       "destination": "resvg/image.rs",
-      "sha256": "bebd5f2be9b4debbb023148406f371aa7d61599b68a9c48bcce107a4aed3afd0",
-      "bytes": 5490
+      "sha256": "d3e0fa992999b88bf8b0ce5da5792a7b974953414e4b7632b23c4263755615db",
+      "bytes": 5484
     },
     {
       "destination": "resvg/mask.rs",
@@ -2009,6 +2009,26 @@
       "destination": "usvg/writer/xml.rs",
       "sha256": "88f4d1027adb20c306632ce8332594bc7dd613d9903ed02573b8951e2d0a7ea5",
       "bytes": 5346
+    },
+    {
+      "destination": "usvg/parser/svgtree/names.rs",
+      "sha256": "c07d4a6a8ab2dbee21de480b2b33816d2bdca5b74f3fe1347cedda3b4d038d47",
+      "bytes": 1850
+    },
+    {
+      "destination": "usvg/parser/svgtree/names/attributes.rs",
+      "sha256": "1f5a53cb01cde36441db24e6c207adc756a4a3789815c743bbad6b9f1c4ea53e",
+      "bytes": 6837
+    },
+    {
+      "destination": "usvg/parser/svgtree/names/elements.rs",
+      "sha256": "253ec6b9ee686ae972523f4f9bbfdf525567c6fdc96d9773321915dade56ec5e",
+      "bytes": 1563
+    },
+    {
+      "destination": "usvg/parser/svgz.rs",
+      "sha256": "d60fff88ecb4dfda7fcb93cddf41e263a2986c425fc642731138c8f148691003",
+      "bytes": 758
     }
   ]
 }

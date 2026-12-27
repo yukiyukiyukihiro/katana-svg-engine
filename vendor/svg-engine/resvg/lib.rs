@@ -13,7 +13,6 @@
 #![allow(clippy::uninlined_format_args)]
 #![allow(clippy::upper_case_acronyms)]
 #![allow(clippy::wrong_self_convention)]
-
 /* WHY: 外部移植ソースの既存styleを保持し、KRR自身の実装には例外を広げない。 */
 #![allow(
     unused_imports,
@@ -37,8 +36,8 @@
     clippy::wildcard_imports
 )]
 
-pub use tiny_skia;
 use crate::svg_engine::usvg;
+pub use tiny_skia;
 
 mod clip;
 mod filter;
@@ -48,49 +47,68 @@ mod mask;
 mod path;
 mod render;
 
-/// Renders a tree onto the pixmap.
-///
-/// `transform` will be used as a root transform.
-/// Can be used to position SVG inside the `pixmap`.
-///
-/// The produced content is in the sRGB color space.
-pub fn render(
-    tree: &usvg::Tree,
-    transform: tiny_skia::Transform,
-    pixmap: &mut tiny_skia::PixmapMut,
-) {
-    let max_bbox = max_filter_bbox(pixmap.width(), pixmap.height());
+/// SVG のツリーとノードを同じ描画コンテキストで扱う。
+pub struct SvgRenderer;
 
-    let ctx = render::Context { max_bbox };
-    render::render_nodes(tree.root(), &ctx, transform, pixmap);
+impl SvgRenderer {
+    /// Renders a tree onto the pixmap.
+    ///
+    /// `transform` will be used as a root transform.
+    /// Can be used to position SVG inside the `pixmap`.
+    ///
+    /// The produced content is in the sRGB color space.
+    pub fn render(
+        tree: &usvg::Tree,
+        transform: tiny_skia::Transform,
+        pixmap: &mut tiny_skia::PixmapMut,
+    ) {
+        let max_bbox = max_filter_bbox(pixmap.width(), pixmap.height());
+
+        let ctx = render::Context { max_bbox };
+        render::render_nodes(tree.root(), &ctx, transform, pixmap);
+    }
+
+    /// Renders a node onto the pixmap.
+    ///
+    /// `transform` will be used as a root transform.
+    /// Can be used to position SVG inside the `pixmap`.
+    ///
+    /// The expected pixmap size can be retrieved from `usvg::Node::abs_layer_bounding_box()`.
+    ///
+    /// Returns `None` when `node` has a zero size.
+    ///
+    /// The produced content is in the sRGB color space.
+    pub fn render_node(
+        node: &usvg::Node,
+        mut transform: tiny_skia::Transform,
+        pixmap: &mut tiny_skia::PixmapMut,
+    ) -> Option<()> {
+        let bbox = node.abs_layer_bounding_box()?;
+
+        let max_bbox = max_filter_bbox(pixmap.width(), pixmap.height());
+
+        transform = transform.pre_translate(-bbox.x(), -bbox.y());
+
+        let ctx = render::Context { max_bbox };
+        render::render_node(node, &ctx, transform, pixmap);
+
+        Some(())
+    }
 }
 
-/// Renders a node onto the pixmap.
-///
-/// `transform` will be used as a root transform.
-/// Can be used to position SVG inside the `pixmap`.
-///
-/// The expected pixmap size can be retrieved from `usvg::Node::abs_layer_bounding_box()`.
-///
-/// Returns `None` when `node` has a zero size.
-///
-/// The produced content is in the sRGB color space.
-pub fn render_node(
-    node: &usvg::Node,
-    mut transform: tiny_skia::Transform,
-    pixmap: &mut tiny_skia::PixmapMut,
-) -> Option<()> {
-    let bbox = node.abs_layer_bounding_box()?;
+/// HTML と各レンダラーが再公開するツリー描画の入口。
+pub const RENDER: fn(&usvg::Tree, tiny_skia::Transform, &mut tiny_skia::PixmapMut<'_>) =
+    SvgRenderer::render;
 
-    let max_bbox = max_filter_bbox(pixmap.width(), pixmap.height());
+/// 既存の利用側からノード単位で描画するための入口。
+pub const RENDER_NODE: fn(
+    &usvg::Node,
+    tiny_skia::Transform,
+    &mut tiny_skia::PixmapMut<'_>,
+) -> Option<()> = SvgRenderer::render_node;
 
-    transform = transform.pre_translate(-bbox.x(), -bbox.y());
-
-    let ctx = render::Context { max_bbox };
-    render::render_node(node, &ctx, transform, pixmap);
-
-    Some(())
-}
+pub use RENDER as render;
+pub use RENDER_NODE as render_node;
 
 pub(crate) trait OptionLog {
     fn log_none<F: FnOnce()>(self, f: F) -> Self;

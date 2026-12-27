@@ -43,7 +43,7 @@ mod tests {
     use crate::markdown::svg_rasterize::html_glyph::{
         PaintCaptureScope, selected_route_projection,
     };
-    use katana_render_support::test_support::test_verdict::must;
+    use katana_render_support::test_support::test_verdict::TestVerdict;
 
     struct RejectingRasterizer;
 
@@ -83,7 +83,7 @@ mod tests {
             fontdb: std::sync::Arc::new(database),
             ..Default::default()
         };
-        must(
+        TestVerdict::must(
             usvg::Tree::from_str(
                 r#"<svg xmlns="http://www.w3.org/2000/svg"><rect id="shape" width="1" height="1"/><text id="capture" font-family="Noto Sans">AV</text></svg>"#,
                 &options,
@@ -95,19 +95,19 @@ mod tests {
     #[test]
     fn composite_route_records_resvg_when_no_custom_rasterizer() {
         let tree = fixture_tree();
-        let node = must(tree.node_by_id("capture").ok_or("missing"), "fixture text");
-        let text = must(fixture_text(node), "fixture text kind");
-        let shape = must(tree.node_by_id("shape").ok_or("missing"), "fixture shape");
+        let node = TestVerdict::must(tree.node_by_id("capture").ok_or("missing"), "fixture text");
+        let text = TestVerdict::must(fixture_text(node), "fixture text kind");
+        let shape = TestVerdict::must(tree.node_by_id("shape").ok_or("missing"), "fixture shape");
         assert!(fixture_text(shape).is_err());
         let scope = PaintCaptureScope::enter_for_svg_text("AV", "capture");
-        let mut pixmap = must(
+        let mut pixmap = TestVerdict::must(
             tiny_skia::Pixmap::new(128, 64).ok_or("unavailable"),
             "fixture pixmap",
         );
         assert!(
             render_fixture(node, text, &mut pixmap.as_mut(), Some(&RejectingRasterizer)).is_err()
         );
-        must(
+        TestVerdict::must(
             render_fixture(node, text, &mut pixmap.as_mut(), None),
             "render fixture",
         );

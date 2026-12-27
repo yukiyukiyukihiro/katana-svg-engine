@@ -12,35 +12,42 @@ const REGULAR_FONT_WEIGHT: u16 = 400;
 
 /// Keeps the cache warm-up and decision-observer contract inside the font owner.
 #[cfg(any(test, feature = "test-support"))]
-pub fn with_known_arial_interaction<T>(
-    action: impl FnOnce() -> Result<T, String>,
-) -> Result<T, String> {
-    let _ = html_font_db_for_text("Arial", "Toggle panel");
-    assert_eq!(
-        measured_database("Arial", "Toggle panel", REGULAR_FONT_WEIGHT, false)
-            .key
-            .discovery,
-        DiscoveryMode::Eager
-    );
-    let observer = decision_observer::Scope::enter();
-    let result = action()?;
-    let decision = observer
-        .records()
-        .into_iter()
-        .find(|decision| {
-            decision.family == "Arial"
-                && decision.text == "Toggle panel"
-                && decision.weight == REGULAR_FONT_WEIGHT
-                && !decision.italic
-        })
-        .ok_or_else(|| "initial interaction layout did not record Arial button text".to_string())?;
-    assert_eq!(decision.key.discovery, DiscoveryMode::KnownOnly);
-    assert_eq!(
-        decision.key.request,
-        HtmlFontRequest::from_text("Arial", "Toggle panel")
-    );
-    assert!(decision.database.upgrade().is_some());
-    Ok(result)
+pub struct InteractionFixture;
+
+#[cfg(any(test, feature = "test-support"))]
+impl InteractionFixture {
+    pub fn with_known_arial_interaction<T>(
+        action: impl FnOnce() -> Result<T, String>,
+    ) -> Result<T, String> {
+        let _ = html_font_db_for_text("Arial", "Toggle panel");
+        assert_eq!(
+            measured_database("Arial", "Toggle panel", REGULAR_FONT_WEIGHT, false)
+                .key
+                .discovery,
+            DiscoveryMode::Eager
+        );
+        let observer = decision_observer::Scope::enter();
+        let result = action()?;
+        let decision = observer
+            .records()
+            .into_iter()
+            .find(|decision| {
+                decision.family == "Arial"
+                    && decision.text == "Toggle panel"
+                    && decision.weight == REGULAR_FONT_WEIGHT
+                    && !decision.italic
+            })
+            .ok_or_else(|| {
+                "initial interaction layout did not record Arial button text".to_string()
+            })?;
+        assert_eq!(decision.key.discovery, DiscoveryMode::KnownOnly);
+        assert_eq!(
+            decision.key.request,
+            HtmlFontRequest::from_text("Arial", "Toggle panel")
+        );
+        assert!(decision.database.upgrade().is_some());
+        Ok(result)
+    }
 }
 
 fn initial_generic_decision(
@@ -94,38 +101,41 @@ fn print_font_decisions(records: &[decision_observer::Decision]) {
     }
 }
 
-pub fn with_known_generic_sans_interaction<T>(
-    start: impl FnOnce() -> Result<T, String>,
-) -> Result<T, String> {
-    let eager = html_font_db_for_text("sans-serif", TEXT);
-    let observer = decision_observer::Scope::enter();
-    let result = start()?;
-    let records = observer.records();
-    let decision = initial_generic_decision(&records)?;
-    assert_eq!(decision.key.discovery, DiscoveryMode::KnownOnly);
-    assert_eq!(
-        decision.key.request,
-        HtmlFontRequest::from_text("sans-serif", TEXT)
-    );
-    let database = decision
-        .database
-        .upgrade()
-        .ok_or("generic selected database was released")?;
-    assert_initial_generic_face(&database, decision, &eager)?;
-    Ok(result)
-}
-
-pub fn with_cold_interaction_decisions<T>(
-    start: impl FnOnce() -> Result<T, String>,
-) -> Result<(T, usize), String> {
-    let observer = decision_observer::Scope::enter();
-    let result = start()?;
-    let records = observer.records();
-    if records.is_empty() {
-        return Err("cold initial fixture produced no font decision records".to_string());
+#[cfg(any(test, feature = "test-support"))]
+impl InteractionFixture {
+    pub fn with_known_generic_sans_interaction<T>(
+        start: impl FnOnce() -> Result<T, String>,
+    ) -> Result<T, String> {
+        let eager = html_font_db_for_text("sans-serif", TEXT);
+        let observer = decision_observer::Scope::enter();
+        let result = start()?;
+        let records = observer.records();
+        let decision = initial_generic_decision(&records)?;
+        assert_eq!(decision.key.discovery, DiscoveryMode::KnownOnly);
+        assert_eq!(
+            decision.key.request,
+            HtmlFontRequest::from_text("sans-serif", TEXT)
+        );
+        let database = decision
+            .database
+            .upgrade()
+            .ok_or("generic selected database was released")?;
+        assert_initial_generic_face(&database, decision, &eager)?;
+        Ok(result)
     }
-    print_font_decisions(&records);
-    Ok((result, records.len()))
+
+    pub fn with_cold_interaction_decisions<T>(
+        start: impl FnOnce() -> Result<T, String>,
+    ) -> Result<(T, usize), String> {
+        let observer = decision_observer::Scope::enter();
+        let result = start()?;
+        let records = observer.records();
+        if records.is_empty() {
+            return Err("cold initial fixture produced no font decision records".to_string());
+        }
+        print_font_decisions(&records);
+        Ok((result, records.len()))
+    }
 }
 
 #[cfg(test)]

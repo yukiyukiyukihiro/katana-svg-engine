@@ -5,8 +5,7 @@ mod lazy_diagnostic;
 pub(in crate::markdown::svg_rasterize) use lazy_diagnostic::record_actual_selected_face;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
 pub use lazy_diagnostic::{
-    Mode as FontSourceCaptureMode, SourceRoute as FontSourceRoute,
-    with_route as capture_font_source_route,
+    FontSourceCapture, Mode as FontSourceCaptureMode, SourceRoute as FontSourceRoute,
 };
 #[cfg(target_os = "macos")]
 #[path = "svg_rasterize_html_font_lazy_parse.rs"]

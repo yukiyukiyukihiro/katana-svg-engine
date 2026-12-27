@@ -1,7 +1,7 @@
 use super::super::diagnostic_binary_fixture::real_database;
 use super::{
-    Capture, MAX_CAPTURED_RECORDS, Mode, SourceRoute, active, measure, record_selected_face,
-    with_route,
+    Capture, FontSourceCapture, MAX_CAPTURED_RECORDS, Mode, SourceRoute, active, measure,
+    record_selected_face,
 };
 use resvg::usvg::fontdb::{Database, ID};
 use std::sync::{Arc, Weak};
@@ -21,7 +21,7 @@ fn lazy_capture_real_face_enforces_weighted_limit_and_restores_nested_route() ->
     let (database, id, bytes) = real_database()?;
     let owner = Arc::downgrade(&database);
     assert!(!active());
-    let (inner, capture) = with_route(SourceRoute::File, Mode::Measure, || {
+    let (inner, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Measure, || {
         fill_real_faces(&database, id);
         let inner = audit_binary_nested(&database, id);
         finish_at_capacity(&database, id);
@@ -48,12 +48,13 @@ fn fill_real_faces(database: &Arc<Database>, id: ID) {
 }
 
 fn audit_binary_nested(database: &Arc<Database>, id: ID) -> Capture {
-    let (returned, capture) = with_route(SourceRoute::SharedFile, Mode::Audit, || {
-        assert!(active());
-        assert_eq!(measure("audit-no-clock", || id), id);
-        record_selected_face(database, Some(id));
-        id
-    });
+    let (returned, capture) =
+        FontSourceCapture::with_route(SourceRoute::SharedFile, Mode::Audit, || {
+            assert!(active());
+            assert_eq!(measure("audit-no-clock", || id), id);
+            record_selected_face(database, Some(id));
+            id
+        });
     assert_eq!(returned, id);
     assert!(active());
     assert!(matches!(
@@ -124,7 +125,7 @@ fn assert_real_sources(capture: &Capture, database: &Arc<Database>) -> Result<()
 
 fn assert_disabled_record_not_retained(database: &Arc<Database>, id: ID) {
     record_selected_face(database, Some(id));
-    let (_, fresh) = with_route(SourceRoute::File, Mode::Measure, || {});
+    let (_, fresh) = FontSourceCapture::with_route(SourceRoute::File, Mode::Measure, || {});
     assert!(fresh.faces.is_empty());
     assert!(fresh.selected_database_owners.is_empty());
     assert!(fresh.stages.is_empty());

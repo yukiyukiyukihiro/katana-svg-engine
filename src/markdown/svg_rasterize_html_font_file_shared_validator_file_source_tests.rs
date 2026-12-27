@@ -90,12 +90,13 @@ fn owned_file_audit(file: &OwnedFile) -> Result<Capture, String> {
         .id;
     proof.capture_prefix(&database);
     let database = Arc::new(database);
-    let (selected, capture) = lazy_diagnostic::with_route(SourceRoute::File, Mode::Audit, || {
-        let (selected, _) = lazy_diagnostic::select_database(&database, Arc::new(proof))
-            .ok_or("owned real File audit route rejected")?;
-        lazy_diagnostic::record_selected_face(&selected, Some(id));
-        Ok::<_, String>(selected)
-    });
+    let (selected, capture) =
+        lazy_diagnostic::FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
+            let (selected, _) = lazy_diagnostic::select_database(&database, Arc::new(proof))
+                .ok_or("owned real File audit route rejected")?;
+            lazy_diagnostic::record_selected_face(&selected, Some(id));
+            Ok::<_, String>(selected)
+        });
     drop(selected?);
     drop(database);
     validate_capture(Mode::Audit, &capture)?;

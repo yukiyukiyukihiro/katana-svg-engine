@@ -100,7 +100,7 @@ fn selected_face_unwind_clears_attempt_backing_and_restarts_without_poison() -> 
 #[test]
 fn selected_face_default_standalone_parse_uses_selected_route_and_final_tree_drop()
 -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::font::html::lazy_parse::selected_face::tests::selected_face_default_standalone_parse_uses_selected_route_and_final_tree_drop_in_fresh_process",
         &[],
     )?;

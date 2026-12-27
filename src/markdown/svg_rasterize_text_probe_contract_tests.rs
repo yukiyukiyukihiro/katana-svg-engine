@@ -22,7 +22,7 @@ fn noto_options(svg: &str) -> ProbeResult<(usvg::Options<'static>, usvg::fontdb:
 }
 
 fn non_alias_svg() -> String {
-    let family = super::super::escape_xml_attribute(NON_ALIAS_NOTO_FAMILY);
+    let family = crate::markdown::svg_rasterize::escape_xml_attribute(NON_ALIAS_NOTO_FAMILY);
     let text = super::super::escape_xml_text(NON_ALIAS_NOTO_TEXT);
     format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" width="320" height="40"><text id="krr-text-measure" x="0" y="28" font-family="{family}" font-size="14" font-weight="{NORMAL_FONT_WEIGHT}" font-style="normal" letter-spacing="0">{text}</text></svg>"#

@@ -8,7 +8,7 @@ fn measured_routes_record_the_stage_for_the_selected_font_source() -> Result<(),
         (SourceRoute::File, "file_cached_db_proof"),
         (SourceRoute::SharedFile, "shared_transient_proof"),
     ] {
-        let (selection, capture) = with_route(route, Mode::Measure, || {
+        let (selection, capture) = FontSourceCapture::with_route(route, Mode::Measure, || {
             super::super::super::select_database(&database, Arc::clone(&proof))
         });
         let (selected, selected_proof) = selection.ok_or("font route setup failed")?;
@@ -32,7 +32,7 @@ fn lazy_audit_records_real_file_digest_and_ignores_missing_local_id() -> Result<
     let (database, proof, id) = file.input()?;
     let owner = Arc::downgrade(&database);
     assert!(!active());
-    let (selected, capture) = with_route(SourceRoute::File, Mode::Audit, || {
+    let (selected, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         audited_selection(&database, &proof, id)
     });
     let selected = selected?;
@@ -61,7 +61,7 @@ fn lazy_audit_stale_file_rejects_route_before_setup() -> Result<(), String> {
     /* WHY: 実ファイルの世代を直列に変え、raceや架空stampで失効を模擬しない。 */
     std::fs::write(&file.0, b"invalid font generation").map_err(|error| error.to_string())?;
     assert!(!proof.current(&database));
-    let (selected, capture) = with_route(SourceRoute::File, Mode::Audit, || {
+    let (selected, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         super::super::super::select_database(&database, proof)
     });
     assert!(selected.is_none());
@@ -81,7 +81,7 @@ fn lazy_audit_does_not_record_a_selection_that_became_stale() -> Result<(), Stri
     assert!(proof.current(&database));
     std::fs::write(&file.0, b"replacement after selection").map_err(|error| error.to_string())?;
 
-    let (selected, capture) = with_route(SourceRoute::File, Mode::Audit, || {
+    let (selected, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         super::super::super::routes::record_database_selection((database, proof))
     });
     assert!(selected.is_none());
@@ -111,7 +111,7 @@ fn diagnostic_file_fixture_rejects_replaced_font_without_retaining_database() ->
 fn lazy_audit_rejects_a_file_removed_after_route_selection() -> Result<(), String> {
     let file = AuditFile::new()?;
     let (database, proof, id) = file.input()?;
-    let (selected, capture) = with_route(SourceRoute::File, Mode::Audit, || {
+    let (selected, capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         let (selected, _) = super::super::super::select_database(&database, proof)
             .ok_or("valid File audit route rejected")?;
         std::fs::remove_file(&file.0).map_err(|error| error.to_string())?;

@@ -40,7 +40,7 @@ struct TreeEvidence {
 }
 
 pub(super) fn record(tree: &Tree, source_svg: &str, paint_call: u64) {
-    let source_svg_sha256 = output::sha256(source_svg.as_bytes());
+    let source_svg_sha256 = output::ProbeIo::sha256(source_svg.as_bytes());
     record_tree(
         tree,
         source_svg_sha256,
@@ -86,9 +86,9 @@ fn serialize_record_tree(tree: &Tree, record: &mut FinalGlyphTree) {
     }
     let svg = output::serialize_tree(tree, false);
     let text_svg = output::serialize_tree(tree, true);
-    record.resolved_svg_sha256 = Some(output::sha256(svg.as_bytes()));
+    record.resolved_svg_sha256 = Some(output::ProbeIo::sha256(svg.as_bytes()));
     record.resolved_svg = Some(svg);
-    record.resolved_text_svg_sha256 = Some(output::sha256(text_svg.as_bytes()));
+    record.resolved_text_svg_sha256 = Some(output::ProbeIo::sha256(text_svg.as_bytes()));
     record.resolved_text_svg = Some(text_svg);
 }
 

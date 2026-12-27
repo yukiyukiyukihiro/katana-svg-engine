@@ -55,6 +55,10 @@ jobs:
         run: bun install --frozen-lockfile
       - run: python3 -m unittest discover -s scripts -p test_implementation_length.py
       - run: python3 scripts/implementation_length.py --mode full
+      - name: Check Rust structure
+        run: |
+          cargo install --locked --version '=0.7.0' katana-ast-lint
+          kal check
       - name: Validate workspace dependencies with the publication checks
         run: |
           python3 -B - <<'PY'

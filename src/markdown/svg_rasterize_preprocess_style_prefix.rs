@@ -3,7 +3,7 @@ use std::ops::Range;
 use cssparser::{Parser, Token};
 use resvg::usvg::roxmltree::Node;
 
-use super::super::escape_xml_attribute;
+use super::super::XmlAttribute;
 use super::source_edits::{SourceEdit, apply_source_edits};
 
 const SVG_NAMESPACE: &str = "http://www.w3.org/2000/svg";
@@ -33,7 +33,7 @@ fn normalize_style_attribute(node: Node<'_, '_>) -> Option<SourceEdit> {
     let normalized = remove_leading_empty_declarations(attribute.value())?;
     Some(SourceEdit::new(
         attribute.range_value(),
-        escape_xml_attribute(&normalized),
+        XmlAttribute::escape(&normalized),
     ))
 }
 

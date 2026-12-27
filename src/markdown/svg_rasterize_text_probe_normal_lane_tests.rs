@@ -8,7 +8,7 @@ const FIXTURES: &str = "assets/test-fixtures/font-probes";
 const BOLD_FONT_WEIGHT: u16 = 700;
 const NORMAL_FONT_WEIGHT: u16 = 400;
 use katana_render_support::test_support::probe_process::{
-    HTML_PNG_PROBE, RECURSIVE_PROBE, execute_probe, run_exact_probe,
+    HTML_PNG_PROBE, ProbeProcess, RECURSIVE_PROBE,
 };
 
 #[cfg(target_os = "macos")]
@@ -36,7 +36,7 @@ fn assert_probe_rejected(
     expected: &str,
 ) -> TestResult<()> {
     let fqn = format!("{ROOT_FQN}::{suffix}");
-    let result = execute_probe(&fqn, environment)?;
+    let result = ProbeProcess::execute_probe(&fqn, environment)?;
     let stdout = std::str::from_utf8(&result.stdout)?;
     let stderr = std::str::from_utf8(&result.stderr)?;
     assert!(!result.status.success(), "{fqn}");
@@ -111,7 +111,7 @@ fn validate_row(row: &Value, recursive: bool) -> TestResult<()> {
 
 fn run_probe(suffix: &str, environment: &[(&str, &std::path::PathBuf)]) -> TestResult<()> {
     let fqn = format!("{ROOT_FQN}::{suffix}");
-    run_exact_probe(&fqn, environment).map(|_| ())
+    ProbeProcess::run_exact_probe(&fqn, environment).map(|_| ())
 }
 
 #[path = "svg_rasterize_text_probe_normal_lane_public_api_tests.rs"]

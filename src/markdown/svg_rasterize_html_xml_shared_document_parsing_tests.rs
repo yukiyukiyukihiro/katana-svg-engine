@@ -94,7 +94,7 @@ fn shared_xml_invalid_size_propagates_known_parse_error_without_eager_retry() ->
         .ok_or("zero-sized SVG unexpectedly parsed")?
         .to_string();
     let scope = raster_observer::Scope::enter();
-    let (actual, capture) = lazy_diagnostic::with_route(
+    let (actual, capture) = lazy_diagnostic::FontSourceCapture::with_route(
         lazy_diagnostic::SourceRoute::File,
         lazy_diagnostic::Mode::Audit,
         || parse_with_document(svg, svg, &document),

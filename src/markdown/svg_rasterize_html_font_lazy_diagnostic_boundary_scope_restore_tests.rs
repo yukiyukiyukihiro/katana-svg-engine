@@ -21,7 +21,7 @@ fn actual_binary_face_audit_keeps_fallback_evidence_and_ignores_missing_ids() ->
 
 #[test]
 fn inner_actual_route_panic_restores_outer_diagnostic_scope() {
-    let ((), capture) = with_route(SourceRoute::File, Mode::Audit, || {
+    let ((), capture) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             super::super::with_actual_route(|| {
                 std::panic::resume_unwind(Box::new("inner audit panic"))
@@ -64,7 +64,8 @@ fn missing_active_capture_reports_route_error_and_restores_scope() {
 }
 
 fn missing_regular_route_capture() -> Capture {
-    let (_, capture) = with_route(SourceRoute::File, Mode::Audit, remove_active_capture);
+    let (_, capture) =
+        FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, remove_active_capture);
     capture
 }
 

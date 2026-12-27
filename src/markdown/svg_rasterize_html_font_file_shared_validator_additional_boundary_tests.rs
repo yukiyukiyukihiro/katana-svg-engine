@@ -142,20 +142,22 @@ fn reject_missing_binary_sha(actual: &Arm) -> Result<(), String> {
     Ok(())
 }
 
-pub fn actual_shared_audit_rejects_additional_boundary_mutations(
-    observe_session: ObserveSession,
-) -> Result<(), String> {
-    let actual = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
-    validate_audit(&actual)?;
-    reject_timing_mutations(&actual)?;
-    reject_selector_mutations(&actual)?;
-    reject_observer_order_and_missing_stage(&actual)?;
-    reject_clock_and_owner_mutations(&actual)?;
-    reject_live_database_owners(&actual)?;
-    reject_face_identity_mutations(&actual)?;
-    reject_missing_file_stamp(&actual)?;
-    reject_missing_binary_sha(&actual)?;
-    validate_audit(&actual)
+impl super::super::FileSharedDiagnostics {
+    pub fn actual_shared_audit_rejects_additional_boundary_mutations(
+        observe_session: ObserveSession,
+    ) -> Result<(), String> {
+        let actual = session(SourceRoute::SharedFile, Mode::Audit, observe_session)?;
+        validate_audit(&actual)?;
+        reject_timing_mutations(&actual)?;
+        reject_selector_mutations(&actual)?;
+        reject_observer_order_and_missing_stage(&actual)?;
+        reject_clock_and_owner_mutations(&actual)?;
+        reject_live_database_owners(&actual)?;
+        reject_face_identity_mutations(&actual)?;
+        reject_missing_file_stamp(&actual)?;
+        reject_missing_binary_sha(&actual)?;
+        validate_audit(&actual)
+    }
 }
 
 #[cfg(test)]

@@ -1,6 +1,6 @@
 [package]
 name = "katana-svg-engine"
-version = "0.4.51"
+version = "0.4.52"
 edition = "2024"
 rust-version = "1.96.0"
 license = "MIT OR Apache-2.0"
@@ -16,7 +16,7 @@ resolver = "2"
 
 [workspace.dependencies]
 # Bridge の通常依存とテスト依存で同じ公開版を参照する。
-katana-svg-engine = { path = ".", version = "0.4.51" }
+katana-svg-engine = { path = ".", version = "0.4.52" }
 
 # WHY: 要件書の検証で繰り返し通る字形処理だけを最適化し、デバッグビルドでも初回表示の期限を維持する。
 [profile.dev.package.harfrust]
@@ -40,7 +40,7 @@ path = "src/lib.rs"
 test-support = ["katana-render-support/test-support"]
 
 [dependencies]
-katana-render-support = "0.1.0"
+katana-render-support = "0.1.1"
 base64 = "0.23"
 bytemuck = "1.25"
 cssparser = "0.38"
@@ -64,7 +64,6 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 simplecss = "0.2.2"
-siphasher = "1"
 skrifa = "^0.50"
 strict-num = "0.2.0"
 # 同梱usvgはShaperDataとGlyphBufferを使用する。HTMLのharfrustとは公開APIが異なる。
@@ -104,7 +103,7 @@ write-fonts = { version = "0.56", default-features = false, features = ["read"] 
 env_logger = { version = "0.11.13", default-features = false }
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 imageproc = { version = "0.27.0", default-features = false }
-katana-render-support = { version = "0.1.0", features = ["test-support"] }
+katana-render-support = { version = "0.1.1", features = ["test-support"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 rstest = { version = "0.29.1", default-features = false }
 syn = { version = "3", features = ["full", "visit"] }

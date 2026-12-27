@@ -4,6 +4,8 @@ pub(crate) struct TempProbeDirectory(
     katana_render_support::test_support::probe_io::TempProbeDirectory,
 );
 
+pub(in crate::markdown::svg_rasterize) use katana_render_support::test_support::probe_io::ProbeIo;
+
 pub(super) fn required_path(name: &str) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let path = std::env::var_os(name)
         .map(PathBuf::from)
@@ -54,14 +56,12 @@ pub(super) fn write_fresh(path: &Path, bytes: &[u8]) -> Result<(), Box<dyn std::
         return Err("fresh absolute workspace TMP output required".into());
     }
     let target = parent.join(path.file_name().ok_or("output file name missing")?);
-    write_fresh_file(&target, bytes)
+    ProbeIo::write_fresh_file(&target, bytes)
 }
-
-pub(in crate::markdown::svg_rasterize) use katana_render_support::test_support::probe_io::write_fresh_file;
 
 #[cfg(test)]
 mod io_contract_tests {
-    use super::{TempProbeDirectory, write_fresh, write_fresh_file};
+    use super::{ProbeIo, TempProbeDirectory, write_fresh};
     use std::{error::Error, io::ErrorKind};
 
     type ProbeResult<T> = Result<T, Box<dyn Error>>;
@@ -73,7 +73,7 @@ mod io_contract_tests {
         let original = b"original bytes";
         std::fs::write(&path, original)?;
 
-        let error = write_fresh_file(&path, b"replacement bytes")
+        let error = ProbeIo::write_fresh_file(&path, b"replacement bytes")
             .err()
             .ok_or("existing output was replaced")?;
         assert_io_error_kind(error, ErrorKind::AlreadyExists)?;
@@ -88,7 +88,7 @@ mod io_contract_tests {
         let path = parent.join("output.bin");
         assert!(!parent.exists());
 
-        let error = write_fresh_file(&path, b"output bytes")
+        let error = ProbeIo::write_fresh_file(&path, b"output bytes")
             .err()
             .ok_or("output was created without its parent")?;
         assert_io_error_kind(error, ErrorKind::NotFound)?;

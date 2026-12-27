@@ -4,14 +4,23 @@ Returns the result as raw bytes compatible with egui's `ColorImage`. */
 
 use resvg::usvg;
 
-pub fn escape_xml_attribute(value: &str) -> String {
-    value
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
+/// SVG の属性値を XML へ出力する際の変換。
+pub struct XmlAttribute;
+
+impl XmlAttribute {
+    pub fn escape(value: &str) -> String {
+        value
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+            .replace('\'', "&apos;")
+    }
 }
+
+/// KRR と HTML が再公開する従来の呼び出しシグネチャ。
+pub const ESCAPE_XML_ATTRIBUTE: fn(&str) -> String = XmlAttribute::escape;
+pub use ESCAPE_XML_ATTRIBUTE as escape_xml_attribute;
 
 #[path = "svg_rasterize_composite.rs"]
 mod composite;
@@ -38,10 +47,7 @@ mod html_glyph;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
 pub use diagnostic_capture::GlyphPaintDiagnostic;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
-pub use font::admission_test_support::{
-    with_cold_interaction_decisions, with_known_arial_interaction,
-    with_known_generic_sans_interaction,
-};
+pub use font::admission_test_support::InteractionFixture;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
 pub use font::file_shared_diagnostic;
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
@@ -49,7 +55,7 @@ pub use font::observation::{
     Scope as FontRasterObservationScope, Snapshot as FontRasterObservation,
 };
 #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
-pub use font::{FontSourceCaptureMode, FontSourceRoute, capture_font_source_route};
+pub use font::{FontSourceCapture, FontSourceCaptureMode, FontSourceRoute};
 #[cfg(target_os = "macos")]
 #[path = "svg_rasterize_html_glyph_variations.rs"]
 mod html_glyph_variations;

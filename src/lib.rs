@@ -10,7 +10,7 @@ pub mod markdown;
 pub mod svg_engine;
 
 pub use svg_engine::{
-    resvg::{render, render_node, tiny_skia},
+    resvg::{SvgRenderer, render, render_node, tiny_skia},
     usvg,
 };
 

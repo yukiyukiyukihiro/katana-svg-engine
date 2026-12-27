@@ -109,7 +109,7 @@ impl SvgCompositeRenderer {
             authored_clip_info.has_object_bounding_box,
         );
         if authored_clip_info.has_object_bounding_box {
-            resvg::render(tree, transform, pixmap);
+            resvg::SvgRenderer::render(tree, transform, pixmap);
             return Ok(());
         }
         render_root_children(tree, transform, pixmap, authored_clip_info, text_rasterizer)

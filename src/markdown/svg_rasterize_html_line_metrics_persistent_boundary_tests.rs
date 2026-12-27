@@ -25,7 +25,7 @@ fn assert_invalid_request_cannot_publish(request: &Request, metrics: Metrics) {
 #[test]
 fn retained_persistent_request_cannot_publish_outside_validated_render()
 -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::text_shaping::line_metrics::persistent::tests::boundary_tests::retained_persistent_request_cannot_publish_outside_validated_render_in_fresh_process",
         &[],
     )?;
@@ -53,7 +53,7 @@ fn retained_persistent_request_cannot_publish_outside_validated_render_in_fresh_
 #[test]
 fn evicted_persistent_request_cannot_publish_and_fresh_token_reuses_metrics() -> Result<(), String>
 {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::text_shaping::line_metrics::persistent::tests::boundary_tests::evicted_persistent_request_cannot_publish_and_fresh_token_reuses_metrics_in_fresh_process",
         &[],
     )

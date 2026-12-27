@@ -1,4 +1,4 @@
-use super::escape_xml_attribute;
+use super::XmlAttribute;
 use cssparser::Parser;
 use cssparser_color::Color;
 use resvg::usvg;
@@ -78,7 +78,7 @@ fn solid_background(style: &str) -> Option<String> {
 }
 
 fn background_rect(root: roxmltree::Node<'_, '_>, color: &str) -> String {
-    let color = escape_xml_attribute(color);
+    let color = XmlAttribute::escape(color);
     if let Some(viewbox) =
         root.attribute("viewBox")
             .and_then(|value| match value.parse::<svgtypes::ViewBox>() {

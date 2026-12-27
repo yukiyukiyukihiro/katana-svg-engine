@@ -55,7 +55,7 @@ impl Drop for AuditFile {
 
 fn assert_empty_missing_ids(database: &Arc<Database>) {
     assert!(database.face(ID::dummy()).is_none());
-    let (_, missing) = with_route(SourceRoute::File, Mode::Audit, || {
+    let (_, missing) = FontSourceCapture::with_route(SourceRoute::File, Mode::Audit, || {
         record_selected_face(database, None);
         record_selected_face(database, Some(ID::dummy()));
     });

@@ -25,7 +25,7 @@ fn render_vector(
     pixmap: &mut tiny_skia::PixmapMut,
 ) -> Option<()> {
     let mut sub_pixmap = tiny_skia::Pixmap::new(pixmap.width(), pixmap.height()).unwrap();
-    crate::svg_engine::resvg::render(tree, transform, &mut sub_pixmap.as_mut());
+    super::SvgRenderer::render(tree, transform, &mut sub_pixmap.as_mut());
     pixmap.draw_pixmap(
         0,
         0,

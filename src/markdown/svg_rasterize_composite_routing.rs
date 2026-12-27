@@ -33,7 +33,7 @@ pub(super) fn render_root_children(
             render_children_with_text(tree.root(), transform, pixmap, authored_clip_info, None)
         }
         None => {
-            resvg::render(tree, transform, pixmap);
+            resvg::SvgRenderer::render(tree, transform, pixmap);
             Ok(())
         }
     }

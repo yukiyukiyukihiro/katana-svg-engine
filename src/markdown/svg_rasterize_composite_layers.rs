@@ -1,5 +1,5 @@
 use super::{AuthoredClipInfo, TextRasterizer, mask, render_children_at_origin};
-use resvg::{render_node, usvg};
+use resvg::{SvgRenderer, usvg};
 use tiny_skia::{BlendMode, IntRect, Pixmap, PixmapMut, PixmapPaint, Transform};
 
 const LAYER_EDGE_PADDING: i32 = 2;
@@ -181,5 +181,5 @@ pub(super) fn render_existing_node(
         return;
     };
     let transform = transform.pre_translate(bbox.x(), bbox.y());
-    let _ = render_node(node, transform, pixmap);
+    let _ = SvgRenderer::render_node(node, transform, pixmap);
 }

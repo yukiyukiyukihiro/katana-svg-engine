@@ -99,7 +99,7 @@ fn non_ttc_face_index_is_rejected_without_cache_entry() -> Result<(), String> {
 #[cfg(target_os = "macos")]
 #[test]
 fn removed_real_file_poison_does_not_enter_cache() -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::text_shaping::harfrust::face_cache::tests::file_generation_failure_tests::removed_real_file_poison_does_not_enter_cache_in_fresh_process",
         &[],
     )?;

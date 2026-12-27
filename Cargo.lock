@@ -960,7 +960,7 @@ dependencies = [
 
 [[package]]
 name = "katana-diagram-bridge"
-version = "0.1.25"
+version = "0.1.26"
 dependencies = [
  "cssparser",
  "cssparser-color",
@@ -994,9 +994,9 @@ dependencies = [
 
 [[package]]
 name = "katana-render-contract"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad85f60c8374acfc1760262b9cd8f7780c7a23e8dd648e7bc7be23b809f24487"
+checksum = "e7f3b84bd0326cf5ff23e4c7658bc82fb4375058471425670e84986b276446d1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1005,9 +1005,9 @@ dependencies = [
 
 [[package]]
 name = "katana-render-support"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ebd52545418157cb885ffcc76a3efe26d6143dbf8bd9d07afa6291941a58ff0f"
+checksum = "1eb48bafecd0805a9968abab222e1270c9da27a9f941aeee1368c763758942f6"
 dependencies = [
  "katana-render-contract",
  "moka",
@@ -1024,7 +1024,7 @@ dependencies = [
 
 [[package]]
 name = "katana-svg-engine"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "base64",
  "bytemuck",
@@ -1068,7 +1068,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "simplecss",
- "siphasher",
  "skia-safe",
  "skrifa",
  "strict-num 0.2.0",
@@ -1530,9 +1529,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro2"
-version = "1.0.109"
+version = "1.0.112"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0"
+checksum = "98498feb02bb59e43915480cf71e8e2f2fa2e787c29705f563aab7b4a7916263"
 dependencies = [
  "unicode-ident",
 ]

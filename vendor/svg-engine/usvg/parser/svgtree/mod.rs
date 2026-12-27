@@ -1,7 +1,6 @@
 /* Copyright 2021 the Resvg Authors */
 /* SPDX-License-Identifier: Apache-2.0 OR MIT */
 
-#[rustfmt::skip]
 mod names;
 mod parse;
 mod text;

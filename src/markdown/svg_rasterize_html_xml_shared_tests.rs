@@ -71,7 +71,7 @@ fn unowned_shared_font_cannot_be_used_for_diagnostic_svg_parse()
         lazy_diagnostic::validate_file_fixture_database(Arc::new(database), Arc::new(proof));
     assert!(input.is_some(), "valid metadata should reach route setup");
 
-    let (options, _) = lazy_diagnostic::with_route(
+    let (options, _) = lazy_diagnostic::FontSourceCapture::with_route(
         lazy_diagnostic::SourceRoute::SharedFile,
         lazy_diagnostic::Mode::Audit,
         || super::diagnostic::prepare_file_options(input, "ABC".to_owned()),

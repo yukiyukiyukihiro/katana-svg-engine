@@ -17,7 +17,7 @@ use test_support::{
 #[test]
 fn static_file_face_renders_real_glyphs_and_reuses_face_cache()
 -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::html_glyph::tests::static_file_face_renders_real_glyphs_and_reuses_face_cache_in_fresh_process",
         &[],
     )?;
@@ -59,7 +59,7 @@ fn static_file_face_renders_real_glyphs_and_reuses_face_cache_in_fresh_process()
 
 #[test]
 fn only_verified_html_text_skips_skia_font_preparation() -> Result<(), Box<dyn std::error::Error>> {
-    katana_render_support::test_support::probe_process::run_exact_probe(
+    katana_render_support::test_support::probe_process::ProbeProcess::run_exact_probe(
         "markdown::svg_rasterize::html_glyph::tests::only_verified_html_text_skips_skia_font_preparation_in_fresh_process",
         &[],
     )?;

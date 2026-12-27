@@ -1,4 +1,4 @@
-use super::{TestResult, run_exact_probe, sha256};
+use super::{ProbeProcess, TestResult, sha256};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -9,7 +9,7 @@ fn glyph_baseline_files_run_in_normal_lane() -> TestResult<()> {
     let directory =
         crate::markdown::svg_rasterize::probe_test_support::TempProbeDirectory::create()?;
     let output = directory.file("baseline");
-    run_exact_probe(
+    ProbeProcess::run_exact_probe(
         BASELINE_TEST,
         &[("KRR_HTML_GLYPH_BASELINE_DIAGNOSTIC_OUTPUT", &output)],
     )?;
@@ -51,7 +51,8 @@ fn stage_record(line: &str) -> Option<Value> {
 #[test]
 fn font_memory_stages_run_in_normal_lane() -> TestResult<()> {
     let marker = PathBuf::from("1");
-    let output = run_exact_probe(STAGES_TEST, &[("KRR_TEST_FONT_STAGES_CHILD", &marker)])?;
+    let output =
+        ProbeProcess::run_exact_probe(STAGES_TEST, &[("KRR_TEST_FONT_STAGES_CHILD", &marker)])?;
     let records = String::from_utf8(output.stderr)?;
     let rows: Vec<Value> = records
         .lines()
