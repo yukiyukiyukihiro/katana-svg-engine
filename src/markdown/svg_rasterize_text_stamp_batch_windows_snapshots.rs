@@ -19,6 +19,8 @@ struct GlyphSupportKey {
     character: char,
 }
 
+type FontFileSnapshot = (Vec<u8>, FileStamp);
+
 struct SnapshotValue {
     bytes: Arc<Vec<u8>>,
     stamp: FileStamp,
@@ -126,7 +128,7 @@ impl WindowsFontSnapshots {
     }
 }
 
-fn read_regular_font_file(path: &Path, remaining: usize) -> Option<(Vec<u8>, FileStamp)> {
+fn read_regular_font_file(path: &Path, remaining: usize) -> Option<FontFileSnapshot> {
     match read_regular_font_file_io(path, remaining) {
         Ok(result) => result,
         Err(error) => {
@@ -142,7 +144,7 @@ fn read_regular_font_file(path: &Path, remaining: usize) -> Option<(Vec<u8>, Fil
 fn read_regular_font_file_io(
     path: &Path,
     remaining: usize,
-) -> io::Result<Option<(Vec<u8>, FileStamp)>> {
+) -> io::Result<Option<FontFileSnapshot>> {
     let mut file = File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
