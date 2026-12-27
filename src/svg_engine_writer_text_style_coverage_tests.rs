@@ -10,9 +10,9 @@ const TEXT_PATH_FIXTURE: &str = concat!(
     "/tests/svg-engine-fixtures/upstream/resvg/tests/tests/text/textPath/startOffset=30.svg"
 );
 
-#[path = "svg_engine_writer_text_style_cases.rs"]
+#[path = "svg_engine_writer_text_style_cases_tests.rs"]
 mod text_style_cases;
-#[path = "svg_engine_writer_text_style_extended_cases.rs"]
+#[path = "svg_engine_writer_text_style_extended_cases_tests.rs"]
 mod text_style_extended_cases;
 
 fn style_input(property: &str, value: &str) -> String {

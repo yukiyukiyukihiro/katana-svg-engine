@@ -30,7 +30,7 @@ struct Inventory {
     sha256: String,
 }
 
-#[path = "svg_engine_writer_fixture_cases.rs"]
+#[path = "svg_engine_writer_fixture_cases_tests.rs"]
 mod fixture_cases;
 
 fn inventory(directory: &Path) -> Result<Inventory, String> {

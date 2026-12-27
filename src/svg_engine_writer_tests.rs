@@ -33,11 +33,11 @@ mod image_roundtrip_tests;
 #[path = "svg_engine_writer_text_style_coverage_tests.rs"]
 mod text_style_coverage_tests;
 
-#[path = "svg_engine_writer_core_cases.rs"]
+#[path = "svg_engine_writer_core_cases_tests.rs"]
 mod core_cases;
-#[path = "svg_engine_writer_support_io.rs"]
+#[path = "svg_engine_writer_support_io_tests.rs"]
 mod support_io;
-#[path = "svg_engine_writer_support_pixels.rs"]
+#[path = "svg_engine_writer_support_pixels_tests.rs"]
 mod support_pixels;
 
 use support_io::{WRITER_FONT_DIRECTORY, first_text, parse_writer_svg};

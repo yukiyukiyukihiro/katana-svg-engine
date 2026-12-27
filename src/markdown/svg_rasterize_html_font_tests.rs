@@ -29,6 +29,11 @@ fn process_rss_parser_rejects_command_failures_and_invalid_output()
     let invalid_utf8 = Command::new("sh").args(["-c", "printf '\\377'"]).output()?;
     assert!(parse_process_rss(Ok(invalid_utf8)).is_none());
 
+    let invalid_number = Command::new("sh")
+        .args(["-c", "printf 'not-a-number\\n'"])
+        .output()?;
+    assert!(parse_process_rss(Ok(invalid_number)).is_none());
+
     let nonzero_status = Command::new("sh").args(["-c", "exit 1"]).output()?;
     assert!(parse_process_rss(Ok(nonzero_status)).is_none());
     Ok(())

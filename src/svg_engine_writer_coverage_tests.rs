@@ -18,7 +18,7 @@ const STYLE_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="80" h
 <path d="M45 4 H75 V35 H45 Z" fill="url(#repeat)" stroke="black" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"/>
 </svg>"##;
 
-#[path = "svg_engine_writer_coverage_cases.rs"]
+#[path = "svg_engine_writer_coverage_cases_tests.rs"]
 mod coverage_cases;
 
 pub(super) fn assert_pixels_equal(

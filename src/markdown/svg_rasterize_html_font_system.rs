@@ -165,5 +165,8 @@ fn fontconfig_families_include_any(families: &str, requested_families: &BTreeSet
 }
 
 #[cfg(test)]
+#[path = "svg_rasterize_html_font_system_fallback_tests.rs"]
+mod fallback_tests;
+#[cfg(test)]
 #[path = "svg_rasterize_html_font_system_tests.rs"]
 mod tests;

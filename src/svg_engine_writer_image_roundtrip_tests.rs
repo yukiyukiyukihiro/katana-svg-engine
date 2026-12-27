@@ -24,7 +24,7 @@ const PNG_SAMPLES: [PngPixelSample; 4] = [
 ];
 const INTERNAL_IMAGE_ID: &str = "writer-image-node";
 
-#[path = "svg_engine_writer_image_cases.rs"]
+#[path = "svg_engine_writer_image_cases_tests.rs"]
 mod image_cases;
 
 fn inline_png_svg() -> Result<String, String> {

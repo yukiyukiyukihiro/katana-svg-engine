@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use tiny_skia::Pixmap;
 
-#[path = "svg_rasterize_composite_path_arc_probe_input.rs"]
+#[path = "svg_rasterize_composite_path_arc_probe_input_tests.rs"]
 mod input;
 use input::{only_path, parse, read_pinned, read_request, read_request_at, validate_path_data};
 

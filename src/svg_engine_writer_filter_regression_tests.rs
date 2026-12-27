@@ -20,9 +20,9 @@ const INTERIOR_END: u32 = 170;
 const LINKED_IMAGE_CENTER: u32 = 20;
 const OPAQUE_CHANNEL: u8 = 255;
 
-#[path = "svg_engine_writer_filter_cases.rs"]
+#[path = "svg_engine_writer_filter_cases_tests.rs"]
 mod filter_cases;
-#[path = "svg_engine_writer_filter_image_cases.rs"]
+#[path = "svg_engine_writer_filter_image_cases_tests.rs"]
 mod filter_image_cases;
 
 fn assert_filter_subregion(svg: &str) -> Result<(), String> {

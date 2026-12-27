@@ -111,4 +111,12 @@ mod boundary_tests {
             Some("none".to_owned())
         );
     }
+
+    #[test]
+    fn invalid_shadow_color_rejects_the_entire_replacement_batch() {
+        let valid = "#0088FF";
+        let source = format!("{valid} not-a-color");
+        let edits = vec![0..valid.len(), valid.len() + 1..source.len()];
+        assert!(apply_rgba_edits(&source, edits).is_none());
+    }
 }
