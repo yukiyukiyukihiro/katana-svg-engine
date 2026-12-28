@@ -88,3 +88,43 @@ fn zero_extended_blur_by_axis(
         pixels(vertical)
     );
 }
+
+fn direct_average(input: &[Pixel], width: usize, i: usize, radius: usize, vertical: bool) -> RGBA8 {
+    let step = if vertical { width } else { 1 };
+    let position = if vertical { i / width } else { i % width };
+    let length = if vertical { input.len() / width } else { width };
+    let start = i - position.min(radius) * step;
+    let end = i + (length - position - 1).min(radius) * step;
+    let channels: Pixel = std::array::from_fn(|channel| {
+        let sum: usize = (start..=end)
+            .step_by(step)
+            .map(|j| usize::from(input[j][channel]))
+            .sum();
+        ((sum + radius) / (2 * radius + 1)) as u8
+    });
+    let [r, g, b, a] = channels;
+    RGBA8 { r, g, b, a }
+}
+
+#[test]
+fn repeated_pixels_keep_the_rolling_sum_across_color_and_alpha_changes() {
+    let width = 19;
+    let height = 13;
+    let mut input = vec![[12, 35, 53, 128]; width * height];
+    input[width + 1] = [0; CHANNELS];
+    input[width * 5 + 7] = [12, 35, 53, 192];
+    input[width * 5 + 10] = [12, 35, 53, 192];
+    input[width * 9 + 7] = [10, 15, 20, 128];
+    for vertical in [false, true] {
+        for radius in [1, 2, 5, 10, 21] {
+            let actual = run_axis(width as u32, height as u32, radius, &input, vertical);
+            for (i, pixel) in actual.into_iter().enumerate() {
+                let expected = direct_average(&input, width, i, radius, vertical);
+                assert_eq!(
+                    pixel, expected,
+                    "vertical={vertical}, radius={radius}, i={i}"
+                );
+            }
+        }
+    }
+}

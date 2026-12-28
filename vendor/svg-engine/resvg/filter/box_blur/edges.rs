@@ -49,7 +49,13 @@ pub(super) fn middle(
         line.right += spec.step;
         let bb2 = backbuf.data[line.left];
         line.left += spec.step;
-        line.write(bb1, bb2, spec, frontbuf);
+        /* WHY: 窓に入る画素と出る画素が等しければ、合計も丸め後の色も変わらない。 */
+        if bb1 == bb2 {
+            frontbuf.data[line.target] = frontbuf.data[line.target - spec.step];
+            line.target += spec.step;
+        } else {
+            line.write(bb1, bb2, spec, frontbuf);
+        }
     }
 }
 

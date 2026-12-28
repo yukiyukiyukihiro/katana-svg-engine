@@ -69,6 +69,7 @@ impl BlurLine {
         }
     }
 
+    #[inline]
     pub(super) fn write(
         &mut self,
         added: RGBA8,
