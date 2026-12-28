@@ -1207,13 +1207,13 @@
     },
     {
       "destination": "resvg/filter/box_blur/edges.rs",
-      "sha256": "34398323afb7d98a934205beda530ec267fc6baca4fe4175ddc33ed90e455b17",
-      "bytes": 1999
+      "sha256": "083c0fde13927c710df8da286fa7ee4b1a27433f88816559145dbc958166d730",
+      "bytes": 2292
     },
     {
       "destination": "resvg/filter/box_blur/line.rs",
-      "sha256": "f6e92adb44181764ee0acbf85949c7d7ff39d2db280e98836dc475c3017dc1f3",
-      "bytes": 3434
+      "sha256": "a2bf44695293995fb213e6e938b57eaa862215c64607f3fbfcab43c32552fc20",
+      "bytes": 3448
     },
     {
       "destination": "resvg/filter/color_matrix.rs",

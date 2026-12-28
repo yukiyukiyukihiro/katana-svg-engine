@@ -23,7 +23,7 @@ jobs:
     steps:
       - id: local
         continue-on-error: true
-        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/macos-proof@7dd20ab416a14d44646bb2983862e491064454da
+        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/macos-proof@fa49e0d3fc293223ff687677c1f2e6d9670ba4c1
         with:
           token: ${{ github.token }}
 
@@ -62,7 +62,7 @@ jobs:
           components: rustfmt, clippy
       - name: Install Linux fonts and font libraries
         if: matrix.platform == 'Linux x64' && runner.os == 'Linux'
-        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/linux-fonts@7dd20ab416a14d44646bb2983862e491064454da
+        uses: yukiyukiyukihiro/katana-render-validation/.github/actions/linux-fonts@fa49e0d3fc293223ff687677c1f2e6d9670ba4c1
       - if: *run-tests
         run: cargo fmt --all -- --check
       - if: *run-tests
