@@ -34,6 +34,14 @@ pub(in super::super) fn shaped_html_text_dx(
     )
 }
 
+pub(in super::super) fn needs_paint_dx(
+    text: &str,
+    settings: Option<&str>,
+    trim: TextSpacingTrim,
+) -> bool {
+    settings.is_some() || (trim != TextSpacingTrim::SpaceAll && has_han_candidate(text))
+}
+
 pub(in super::super) fn shaped_html_text_dx_with_trim(
     text: &str,
     font_family: &str,
@@ -43,11 +51,6 @@ pub(in super::super) fn shaped_html_text_dx_with_trim(
     font_feature_settings: Option<&str>,
     trim: TextSpacingTrim,
 ) -> Option<Vec<f32>> {
-    if font_feature_settings.is_none()
-        && (trim == TextSpacingTrim::SpaceAll || !has_han_candidate(text))
-    {
-        return None;
-    }
     let database = html_font_db_for_measured_text(font_family, text, font_weight, italic);
     let base_face_id = matching_font_face(&database, font_family, font_weight, italic)?;
     let runs = resolved_font_runs(

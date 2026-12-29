@@ -139,3 +139,35 @@ fn html_measurement_api_matches_the_fixed_real_font_contract() {
             .expect("control font input metrics");
     assert_eq!(input_metrics.width_for_size(20), 145.0);
 }
+
+#[test]
+fn paint_dx_keeps_explicit_features_and_han_spacing() {
+    use super::text_shaping::{TextSpacingTrim, needs_paint_dx};
+    use TextSpacingTrim::{Normal, NormalWithFollowing, SpaceAll};
+    assert!(!needs_paint_dx("第一節", None, Normal));
+    assert!(needs_paint_dx("第一節", Some("kern 0"), Normal));
+    assert!(needs_paint_dx("本文。", None, Normal));
+    assert!(needs_paint_dx("「題」", None, NormalWithFollowing('、')));
+    assert!(!needs_paint_dx("本文。", None, SpaceAll));
+    assert!(needs_paint_dx("本文。", Some("palt"), SpaceAll));
+}
+
+#[test]
+fn paint_dx_applies_explicit_kerning_only_when_requested() {
+    let style = HtmlFontStyle {
+        family: "Noto Sans",
+        size: 16.0,
+        weight: 400,
+        italic: false,
+        #[cfg(target_os = "macos")]
+        language: None,
+    };
+    let paint = |settings| {
+        SvgRasterizeOps::shape_html_paint_dx("AV", style, settings, super::TextSpacingTrim::Normal)
+    };
+    assert_eq!(paint(None), None);
+    let dx = paint(Some("'kern' 0")).expect("disabling kerning must move the V");
+    assert_eq!(dx.len(), 2);
+    assert_eq!(dx[0], 0.0);
+    assert!(dx[1] > 0.0);
+}

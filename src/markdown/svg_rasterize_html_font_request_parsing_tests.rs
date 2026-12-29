@@ -55,3 +55,21 @@ fn stops_css_font_family_at_the_end_of_an_inline_style_attribute() {
 fn recognizes_the_upper_cjk_extension_boundary() {
     assert!(is_cjk_character('\u{20000}'));
 }
+
+#[test]
+fn text_request_normalizes_lists_and_keeps_text_coverage_separate() {
+    let request = HtmlFontRequest::from_text(
+        " Sans-Serif, &apos;Été&apos;, SANS-SERIF, '', 日本語 ",
+        "Latin",
+    );
+    assert_eq!(request.families, ["sans-serif", "été", "日本語"]);
+    assert!(!request.needs_cjk && !request.needs_emoji);
+    let embedded = HtmlFontRequest::from_text("FONT-FAMILY: Arial; color: red", "漢😀");
+    assert_eq!(embedded.families, ["arial"]);
+    assert!(embedded.needs_cjk && embedded.needs_emoji);
+    assert!(
+        HtmlFontRequest::from_text(" , '', ", "x")
+            .families
+            .is_empty()
+    );
+}

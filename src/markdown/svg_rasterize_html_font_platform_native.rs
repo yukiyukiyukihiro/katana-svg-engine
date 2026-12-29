@@ -121,26 +121,24 @@ impl PlatformFontStrategy for NativeFonts {
     }
 
     #[cfg(target_os = "macos")]
-    fn face_override(
+    fn face_override<'a>(
         &self,
         database: &Database,
         family: &str,
-        names: &[String],
+        mut names: impl Iterator<Item = &'a str>,
         weight: u16,
         italic: bool,
     ) -> ControlFlow<Option<ID>> {
         use super::super::super::sources::{bold_alias_id, is_internal_family};
 
-        if is_internal_family(family) || names.iter().any(|name| is_internal_family(name)) {
+        if is_internal_family(family) || names.any(is_internal_family) {
             return ControlFlow::Break(None);
         }
-        let family = family.trim().to_ascii_lowercase();
+        let family = family.trim();
         if weight == INTERFACE_BOLD_WEIGHT
             && !italic
-            && matches!(
-                family.as_str(),
-                ".hiragino kaku gothic interface" | "hiragino kaku gothic interface"
-            )
+            && (family.eq_ignore_ascii_case(".hiragino kaku gothic interface")
+                || family.eq_ignore_ascii_case("hiragino kaku gothic interface"))
             && let Some(selected) = bold_alias_id(database)
         {
             return ControlFlow::Break(Some(selected));

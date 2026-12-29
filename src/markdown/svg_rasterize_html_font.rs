@@ -97,6 +97,7 @@ pub(in super::super) fn html_font_db_for_markup(markup: &str) -> Arc<usvg::fontd
     html_font_db_for_request(html_font_cache(), HtmlFontRequest::from_markup(markup))
 }
 
+#[cfg(any(test, feature = "test-support"))]
 pub(in super::super) fn html_font_db_for_text(
     font_family: &str,
     text: &str,
@@ -118,8 +119,13 @@ fn get_or_load_from_lock(
     lock: std::sync::LockResult<std::sync::MutexGuard<'_, HtmlFontDatabaseCache>>,
     request: HtmlFontRequest,
 ) -> Arc<usvg::fontdb::Database> {
-    lock.unwrap_or_else(|poisoned| poisoned.into_inner())
-        .get_or_load(request)
+    cache_guard(lock).get_or_load(request)
+}
+
+fn cache_guard(
+    lock: std::sync::LockResult<std::sync::MutexGuard<'_, HtmlFontDatabaseCache>>,
+) -> std::sync::MutexGuard<'_, HtmlFontDatabaseCache> {
+    lock.unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn html_font_cache() -> &'static Mutex<HtmlFontDatabaseCache> {

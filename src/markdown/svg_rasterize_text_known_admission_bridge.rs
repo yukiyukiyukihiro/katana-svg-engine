@@ -3,6 +3,8 @@ use std::sync::Arc;
 
 pub(in crate::markdown::svg_rasterize) fn names(family: &str) -> Vec<String> {
     super::font::css_font_family_names(family)
+        .map(str::to_owned)
+        .collect()
 }
 
 pub(in crate::markdown::svg_rasterize) fn matching(

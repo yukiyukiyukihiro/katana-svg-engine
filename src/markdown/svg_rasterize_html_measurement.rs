@@ -128,6 +128,10 @@ impl SvgRasterizeOps {
         font_feature_settings: Option<&str>,
         trim: TextSpacingTrim,
     ) -> Option<Vec<f32>> {
+        /* WHY: 補正が発生しない文字列では、比較のための通常・機能適用後の字形計算を両方省ける。 */
+        if !text_shaping::needs_paint_dx(text, font_feature_settings, trim) {
+            return None;
+        }
         #[cfg(target_os = "macos")]
         if let Some(plan) = text_shaping::NativeHtmlRunPlan::build(text, style) {
             let shape = text_shaping::FontShape::new(style.size, style.weight, style.italic)

@@ -2,21 +2,28 @@
 use super::sources;
 use super::{
     CacheValue, DatabaseKey, HtmlFontDatabaseCache, HtmlFontRequest,
-    MAX_CACHED_HTML_FONT_DATABASES, MeasuredDatabase, html_font_db_for_text,
+    MAX_CACHED_HTML_FONT_DATABASES, MeasuredDatabase, html_font_cache,
 };
 #[cfg(target_os = "macos")]
-use super::{DiscoveryMode, discovery::KnownCacheValue, html_font_cache};
+use super::{DiscoveryMode, discovery::KnownCacheValue};
 #[path = "svg_rasterize_html_font_discovery_cache_build.rs"]
 mod cache_build;
 use cache_build::build_miss;
 #[cfg(test)]
 use cache_build::{retained_mapping_bytes, within_mapping_budget};
 use resvg::usvg;
-use std::sync::Arc;
+use std::{borrow::Cow, sync::Arc};
 
 impl HtmlFontDatabaseCache {
     pub(super) fn get_mode(&mut self, key: DatabaseKey) -> CacheValue {
-        if let Some(index) = self.entries.iter().position(|(cached, _)| cached == &key)
+        self.get_requested(Cow::Owned(key))
+    }
+
+    fn get_requested(&mut self, key: Cow<'_, DatabaseKey>) -> CacheValue {
+        if let Some(index) = self
+            .entries
+            .iter()
+            .position(|(cached, _)| cached == key.as_ref())
             && let Some(entry) = self.entries.remove(index)
         {
             let result = copy_value(&entry.1);
@@ -26,7 +33,7 @@ impl HtmlFontDatabaseCache {
         self.evict_oldest_if_full();
         let value = build_miss(&key, &self.entries);
         let result = copy_value(&value);
-        self.entries.push_back((key, value));
+        self.entries.push_back((key.into_owned(), value));
         result
     }
 }
@@ -58,9 +65,7 @@ pub(super) fn observe_known_font(value: Option<KnownCacheValue>) -> Option<Known
 
 #[cfg(target_os = "macos")]
 pub(super) fn known_for(request: &HtmlFontRequest) -> Option<KnownCacheValue> {
-    let mut cache = html_font_cache()
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    let mut cache = super::cache_guard(html_font_cache().lock());
     let value = cache.get_mode(DatabaseKey {
         request: request.clone(),
         discovery: DiscoveryMode::KnownOnly,
@@ -74,9 +79,7 @@ pub(super) fn known_for(request: &HtmlFontRequest) -> Option<KnownCacheValue> {
 
 #[cfg(target_os = "macos")]
 fn cached_known_value(request: &HtmlFontRequest) -> CacheValue {
-    let mut cache = html_font_cache()
-        .lock()
-        .unwrap_or_else(|error| error.into_inner());
+    let mut cache = super::cache_guard(html_font_cache().lock());
     cache.get_mode(DatabaseKey {
         request: request.clone(),
         discovery: DiscoveryMode::KnownOnly,
@@ -138,7 +141,10 @@ pub(in crate::markdown::svg_rasterize) fn measured_database(
     #[cfg(not(target_os = "macos"))]
     let _ = (weight, italic);
     let key = DatabaseKey::eager(request);
-    let database = html_font_db_for_text(family, text);
+    /* WHY: 選択記録と同じキーで検索し、未登録のときだけキャッシュ用に所有する。 */
+    let database = super::cache_guard(html_font_cache().lock())
+        .get_requested(Cow::Borrowed(&key))
+        .database;
     let selected = MeasuredDatabase { key, database };
     #[cfg(all(any(test, feature = "test-support"), target_os = "macos"))]
     super::decision_observer::record(&selected, family, text, weight, italic);
