@@ -18,25 +18,25 @@ fn matching_font_face_with_platform(
     italic: bool,
     platform: &impl PlatformFontStrategy,
 ) -> Option<usvg::fontdb::ID> {
-    let names = css_font_family_names(font_family);
+    let mut names = css_font_family_names(font_family);
     if let ControlFlow::Break(selection) =
-        platform.face_override(database, font_family, &names, font_weight, italic)
+        platform.face_override(database, font_family, names.clone(), font_weight, italic)
     {
         return selection;
     }
-    let families = names
-        .iter()
-        .map(|name| platform_font_family(database, name, platform))
-        .collect::<Vec<_>>();
-    database.query(&usvg::fontdb::Query {
-        families: &families,
-        weight: usvg::fontdb::Weight(font_weight),
-        stretch: usvg::fontdb::Stretch::Normal,
-        style: if italic {
-            usvg::fontdb::Style::Italic
-        } else {
-            usvg::fontdb::Style::Normal
-        },
+    /* WHY: fontdb と同じ指定順で最初の一致を返す。候補名の複製と未使用の別名解決を省く。 */
+    names.find_map(|name| {
+        let family = platform_font_family(database, name, platform);
+        database.query(&usvg::fontdb::Query {
+            families: std::slice::from_ref(&family),
+            weight: usvg::fontdb::Weight(font_weight),
+            stretch: usvg::fontdb::Stretch::Normal,
+            style: if italic {
+                usvg::fontdb::Style::Italic
+            } else {
+                usvg::fontdb::Style::Normal
+            },
+        })
     })
 }
 
@@ -92,24 +92,29 @@ fn family_name_in_database<'a>(
 }
 pub(in crate::markdown::svg_rasterize::text_shaping) fn css_font_family_names(
     value: &str,
-) -> Vec<String> {
+) -> impl Iterator<Item = &str> + Clone {
     value
         .split(',')
         .map(str::trim)
-        .map(|name| name.trim_matches(['\'', '"']).to_string())
+        .map(|name| name.trim_matches(['\'', '"']))
         .filter(|name| !name.is_empty())
-        .collect()
 }
 pub(in crate::markdown::svg_rasterize::text_shaping) fn fontdb_family(
     name: &str,
 ) -> usvg::fontdb::Family<'_> {
-    match name.to_ascii_lowercase().as_str() {
-        "serif" => usvg::fontdb::Family::Serif,
-        "sans-serif" => usvg::fontdb::Family::SansSerif,
-        "system-ui" | "-apple-system" | "blinkmacsystemfont" => font_platform().system_alias(),
-        "cursive" => usvg::fontdb::Family::Cursive,
-        "fantasy" => usvg::fontdb::Family::Fantasy,
-        "monospace" => usvg::fontdb::Family::Monospace,
-        _ => usvg::fontdb::Family::Name(name),
+    use usvg::fontdb::Family;
+    match name {
+        n if n.eq_ignore_ascii_case("serif") => Family::Serif,
+        n if n.eq_ignore_ascii_case("sans-serif") => Family::SansSerif,
+        n if n.eq_ignore_ascii_case("system-ui")
+            || n.eq_ignore_ascii_case("-apple-system")
+            || n.eq_ignore_ascii_case("blinkmacsystemfont") =>
+        {
+            font_platform().system_alias()
+        }
+        n if n.eq_ignore_ascii_case("cursive") => Family::Cursive,
+        n if n.eq_ignore_ascii_case("fantasy") => Family::Fantasy,
+        n if n.eq_ignore_ascii_case("monospace") => Family::Monospace,
+        _ => Family::Name(name),
     }
 }

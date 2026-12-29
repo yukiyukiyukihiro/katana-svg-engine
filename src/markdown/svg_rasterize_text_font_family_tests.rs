@@ -13,11 +13,11 @@ impl PlatformFontStrategy for OverridePlatform {
         BTreeSet::new()
     }
 
-    fn face_override(
+    fn face_override<'a>(
         &self,
         _: &Database,
         _: &str,
-        _: &[String],
+        _: impl Iterator<Item = &'a str>,
         _: u16,
         _: bool,
     ) -> ControlFlow<Option<ID>> {

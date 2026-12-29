@@ -139,3 +139,11 @@ fn provenance_keeps_non_text_and_malformed_markup_unchanged() {
 
 #[path = "svg_rasterize_html_text_provenance_xml_rejection_tests.rs"]
 mod xml_rejection_tests;
+
+#[test]
+fn text_markup_digest_uses_lowercase_with_leading_zeroes() {
+    assert_eq!(
+        super::sha256(b"abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+}

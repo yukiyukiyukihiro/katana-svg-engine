@@ -97,6 +97,7 @@ pub(in super::super) fn html_font_db_for_markup(markup: &str) -> Arc<usvg::fontd
     html_font_db_for_request(html_font_cache(), HtmlFontRequest::from_markup(markup))
 }
 
+#[cfg(any(test, feature = "test-support"))]
 pub(in super::super) fn html_font_db_for_text(
     font_family: &str,
     text: &str,

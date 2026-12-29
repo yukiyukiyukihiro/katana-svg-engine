@@ -36,28 +36,41 @@ impl HtmlFontRequest {
     }
 
     pub(in super::super::super) fn from_text(font_family: &str, text: &str) -> Self {
-        let mut request = Self::from_markup(font_family);
-        if request.families.is_empty() {
-            request.families = normalized_font_families(font_family);
+        /* WHY: 既存の属性・宣言形式だけをマークアップとして解析し、通常の書体リストは直接読む。 */
+        let mut families = if font_family.contains(['=', ':']) {
+            Self::from_markup(font_family).families
+        } else {
+            Vec::new()
+        };
+        if families.is_empty() {
+            families = normalized_font_families(font_family);
         }
-        request.needs_cjk = text.chars().any(is_cjk_character);
-        request.needs_emoji = text.chars().any(is_emoji_character);
-        request.needs_unicode_fallback = text.chars().any(needs_unicode_fallback);
-        request
+        Self {
+            families,
+            needs_cjk: text.chars().any(is_cjk_character),
+            needs_emoji: text.chars().any(is_emoji_character),
+            needs_unicode_fallback: text.chars().any(needs_unicode_fallback),
+        }
     }
 }
 
 fn normalized_font_families(font_family: &str) -> Vec<String> {
-    font_family
-        .split(',')
-        .map(str::trim)
-        .map(decode_xml_entities)
-        .map(|family| family.trim().trim_matches(['\'', '"']).to_string())
-        .filter(|family| !family.is_empty())
-        .map(|family| family.to_lowercase())
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect()
+    let mut names = font_family.split(',').map(str::trim).filter_map(|token| {
+        let decoded;
+        let name = if token.contains('&') {
+            decoded = decode_xml_entities(token);
+            decoded.trim()
+        } else {
+            token
+        };
+        let name = name.trim_matches(['\'', '"']);
+        (!name.is_empty()).then(|| name.to_lowercase())
+    });
+    /* WHY: 単一名に木を作らず、多重指定は重複数に比例した領域を残さない。 */
+    if !font_family.contains(',') {
+        return names.next().map_or_else(Vec::new, |name| vec![name]);
+    }
+    names.collect::<BTreeSet<_>>().into_iter().collect()
 }
 
 fn font_family_values(markup: &str) -> Vec<&str> {

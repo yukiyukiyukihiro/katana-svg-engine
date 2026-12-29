@@ -31,7 +31,7 @@ fn family_list_skips_empty_and_unavailable_names() -> Result<(), String> {
     let database = bundled_font_db();
     let names = "'', 'Unavailable Family', 'Noto Sans'";
     assert_eq!(
-        super::super::css_font_family_names(names),
+        super::super::css_font_family_names(names).collect::<Vec<_>>(),
         vec!["Unavailable Family", "Noto Sans"]
     );
     let expected = database

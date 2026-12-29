@@ -23,7 +23,7 @@ pub(super) use input_metrics::html_input_character_metrics;
 mod dx;
 #[cfg(test)]
 pub(super) use dx::shaped_html_text_dx;
-pub(super) use dx::shaped_html_text_dx_with_trim;
+pub(super) use dx::{needs_paint_dx, shaped_html_text_dx_with_trim};
 
 #[path = "svg_rasterize_text_features.rs"]
 mod features;

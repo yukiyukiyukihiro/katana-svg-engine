@@ -72,10 +72,16 @@ impl GeneratedHtmlTextProvenance {
 
 #[cfg(any(target_os = "macos", test))]
 fn sha256(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+    const BITS_PER_DIGIT: u8 = 4;
+    const DIGIT_MASK: u8 = (1 << BITS_PER_DIGIT) - 1;
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let digest = Sha256::digest(bytes);
+    let mut encoded = String::with_capacity(digest.len() * 2);
+    for byte in digest {
+        encoded.push(char::from(DIGITS[usize::from(byte >> BITS_PER_DIGIT)]));
+        encoded.push(char::from(DIGITS[usize::from(byte & DIGIT_MASK)]));
+    }
+    encoded
 }
 
 #[cfg(test)]
