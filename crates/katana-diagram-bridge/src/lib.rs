@@ -1,10 +1,16 @@
+pub mod host;
+
+#[cfg(feature = "embedded-v8")]
 pub use katana_js_runtime::private_v8;
 
+#[cfg(feature = "embedded-v8")]
 pub mod diagram_js_runtime;
+#[cfg(feature = "embedded-v8")]
 pub use diagram_js_runtime::DiagramV8Runtime;
 
 /* WHY: 既存bridge testの元crateパスを保持し、移植時のimport差分を最小化する。 */
 pub mod markdown {
+    #[cfg(feature = "embedded-v8")]
     pub use crate::diagram_js_runtime;
     pub use katana_svg_engine::markdown::svg_rasterize;
 }
@@ -14,6 +20,7 @@ pub mod system {
 }
 
 /* WHY: 既存testが使うcompile入口を共通runtimeへ委譲する。 */
+#[cfg(feature = "embedded-v8")]
 pub mod v8_script {
     pub struct ScriptCompiler;
 

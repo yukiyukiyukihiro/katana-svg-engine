@@ -1,5 +1,5 @@
 use super::super::{DiagramRuntimeScript, DiagramV8Runtime};
-use super::transformed_box;
+use crate::host::DiagramHost;
 
 #[cfg(target_os = "macos")]
 #[path = "diagram_geometry_bridge_platform_tests.rs"]
@@ -30,14 +30,14 @@ const V8_BOUNDARY_CASES_SCRIPT: &str = r#"(() => {
 
 #[test]
 fn svg_rotation_pivot_transforms_all_four_box_corners() {
-    let bounds = transformed_box("rotate(90, 1, 1)", [0.0, 0.0, 2.0, 1.0]);
+    let bounds = DiagramHost::transformed_box("rotate(90, 1, 1)", [0.0, 0.0, 2.0, 1.0]);
 
     assert_bounds(bounds, [1.0, 0.0, 1.0, 2.0]);
 }
 
 #[test]
 fn svg_transform_list_preserves_library_order_and_scaling() {
-    let bounds = transformed_box("translate(10) scale(2)", [0.0, 0.0, 2.0, 1.0]);
+    let bounds = DiagramHost::transformed_box("translate(10) scale(2)", [0.0, 0.0, 2.0, 1.0]);
 
     assert_bounds(bounds, [10.0, 0.0, 4.0, 2.0]);
 }
@@ -45,11 +45,11 @@ fn svg_transform_list_preserves_library_order_and_scaling() {
 #[test]
 fn svg_transform_ignores_malformed_syntax_but_rejects_non_finite_bounds() {
     assert_bounds(
-        transformed_box("rotate(nope)", [0.0, 0.0, 1.0, 1.0]),
+        DiagramHost::transformed_box("rotate(nope)", [0.0, 0.0, 1.0, 1.0]),
         [0.0, 0.0, 1.0, 1.0],
     );
-    assert!(transformed_box("rotate(45)", [f64::NAN, 0.0, 1.0, 1.0]).is_err());
-    assert!(transformed_box("scale(2)", [0.0, 0.0, -1.0, 1.0]).is_err());
+    assert!(DiagramHost::transformed_box("rotate(45)", [f64::NAN, 0.0, 1.0, 1.0]).is_err());
+    assert!(DiagramHost::transformed_box("scale(2)", [0.0, 0.0, -1.0, 1.0]).is_err());
 }
 
 #[test]

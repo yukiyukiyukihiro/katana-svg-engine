@@ -14,9 +14,7 @@ const FONT_X_HEIGHT_WEIGHT_ARG: i32 = 2;
 const FONT_X_HEIGHT_ITALIC_ARG: i32 = 3;
 const DEFAULT_FONT_SIZE: f64 = 16.0;
 const DEFAULT_FONT_WEIGHT: f64 = 400.0;
-const MIN_FONT_WEIGHT: f64 = 1.0;
-const MAX_FONT_WEIGHT: f64 = 1000.0;
-
+use crate::host::FontMeasureRequest;
 pub(super) fn install(scope: &mut DiagramTryCatchScope<'_, '_, '_, '_>) -> Result<(), String> {
     let context = scope.get_current_context();
     let global = context.global(scope);
@@ -64,13 +62,7 @@ fn svg_font_x_height_callback(
         throw_bridge_error(scope, "Invalid SVG font x-height request");
         return;
     };
-    let measured =
-        katana_svg_engine::markdown::svg_rasterize::SvgRasterizeOps::measure_svg_font_x_height(
-            &request.family,
-            request.size,
-            request.weight,
-            request.italic,
-        );
+    let measured = request.x_height();
     let Ok(x_height) = measured else {
         throw_bridge_error(scope, "SVG font x-height measurement failed");
         return;
@@ -81,27 +73,22 @@ fn svg_font_x_height_callback(
     }
 }
 
-struct SvgFontXHeightRequest {
-    family: String,
-    size: f32,
-    weight: u16,
-    italic: bool,
-}
-
 fn svg_font_x_height_request(
     scope: &mut v8::PinScope,
     args: &v8::FunctionCallbackArguments,
-) -> Option<SvgFontXHeightRequest> {
-    let original_size = font_measure_number(scope, args, FONT_X_HEIGHT_SIZE_ARG, DEFAULT_FONT_SIZE)
-        .filter(|value| *value > 0.0)?;
-    let size = original_size as f32;
-    if !size.is_finite() || size == 0.0 {
-        return None;
-    }
-    let weight = font_measure_number(scope, args, FONT_X_HEIGHT_WEIGHT_ARG, DEFAULT_FONT_WEIGHT)
-        .filter(|value| (MIN_FONT_WEIGHT..=MAX_FONT_WEIGHT).contains(value))?
-        as u16;
-    Some(SvgFontXHeightRequest {
+) -> Option<FontMeasureRequest> {
+    let size = FontMeasureRequest::font_size(
+        font_measure_number(scope, args, FONT_X_HEIGHT_SIZE_ARG, DEFAULT_FONT_SIZE)?,
+        false,
+    )?;
+    let weight = FontMeasureRequest::font_weight(font_measure_number(
+        scope,
+        args,
+        FONT_X_HEIGHT_WEIGHT_ARG,
+        DEFAULT_FONT_WEIGHT,
+    )?)?;
+    Some(FontMeasureRequest {
+        text: String::new(),
         family: args
             .get(FONT_X_HEIGHT_FAMILY_ARG)
             .to_rust_string_lossy(scope),
@@ -116,22 +103,8 @@ fn set_svg_metric_properties(
     object: v8::Local<v8::Object>,
     metrics: katana_svg_engine::markdown::svg_rasterize::SvgTextRunMetrics,
 ) -> Result<(), &'static str> {
-    let properties = [
-        ("advance", f64::from(metrics.advance)),
-        ("ascent", f64::from(metrics.ascent)),
-        ("descent", f64::from(metrics.descent)),
-    ]
-    .into_iter()
-    .chain(metrics.ink_bounds.into_iter().flat_map(|bounds| {
-        ["inkLeft", "inkTop", "inkRight", "inkBottom"]
-            .into_iter()
-            .zip(bounds)
-    }));
-    for (name, value) in properties {
+    for (name, value) in FontMeasureRequest::metric_properties(metrics) {
         set_svg_metric_property(scope, object, name, value)?;
-    }
-    if let Some(ascent) = metrics.layout_ascent {
-        set_svg_metric_property(scope, object, "layoutAscent", f64::from(ascent))?;
     }
     Ok(())
 }
@@ -142,14 +115,7 @@ fn svg_font_metrics(
 ) -> Result<katana_svg_engine::markdown::svg_rasterize::SvgTextRunMetrics, &'static str> {
     let request = font_measure_request_with_size_policy(scope, args, true)
         .ok_or("Invalid SVG font metric request")?;
-    katana_svg_engine::markdown::svg_rasterize::SvgRasterizeOps::measure_svg_text_metrics(
-        &request.text,
-        &request.family,
-        request.size,
-        request.weight,
-        request.italic,
-    )
-    .map_err(|_| "SVG font metric measurement failed")
+    request.svg_metrics()
 }
 
 fn set_svg_metric_property(

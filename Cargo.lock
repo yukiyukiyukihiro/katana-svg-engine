@@ -955,7 +955,7 @@ dependencies = [
 
 [[package]]
 name = "katana-diagram-bridge"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "cssparser",
  "cssparser-color",

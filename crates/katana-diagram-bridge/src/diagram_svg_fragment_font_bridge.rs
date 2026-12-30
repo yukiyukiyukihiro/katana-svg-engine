@@ -1,10 +1,7 @@
 use super::super::diagram_bridge_registration::register_callback;
 use super::super::diagram_font_bridge::font_measure_request_with_known_text;
 use super::{set_svg_metric_properties, throw_bridge_error};
-use katana_svg_engine::markdown::svg_rasterize::SvgRasterizeOps;
-
-const MAX_FRAGMENT_COUNT: u32 = 4096;
-
+use crate::host::MAX_FRAGMENT_COUNT;
 pub(super) fn install(
     scope: &mut v8::PinScope,
     global: v8::Local<v8::Object>,
@@ -41,14 +38,7 @@ fn measure<'a>(
     let Some(fragments) = fragments else {
         return Ok(None);
     };
-    let layout = SvgRasterizeOps::measure_svg_fragment_layout(
-        &fragments,
-        &request.family,
-        request.size,
-        request.weight,
-        request.italic,
-    )
-    .map_err(|_| "SVG fragment layout measurement failed")?;
+    let layout = request.fragment_layout(&fragments)?;
     let Some(layout) = layout else {
         return Ok(None);
     };
