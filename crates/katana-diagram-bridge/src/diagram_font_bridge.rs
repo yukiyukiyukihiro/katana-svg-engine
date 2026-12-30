@@ -7,10 +7,7 @@ const FONT_MEASURE_WEIGHT_ARG: i32 = 3;
 const FONT_MEASURE_ITALIC_ARG: i32 = 4;
 const DEFAULT_FONT_SIZE: f64 = 16.0;
 const DEFAULT_FONT_WEIGHT: f64 = 400.0;
-const MIN_FONT_WEIGHT: f64 = 1.0;
-const MAX_FONT_WEIGHT: f64 = 1000.0;
-const CSS_LAYOUT_SUBPIXEL_SCALE: f64 = 64.0;
-
+use crate::host::FontMeasureRequest;
 type DiagramTryCatchScope<'pin, 'scope, 'object, 'isolate> =
     v8::PinnedRef<'pin, v8::TryCatch<'scope, 'object, v8::HandleScope<'isolate>>>;
 
@@ -46,38 +43,10 @@ fn font_measure_callback(
         return_value.set(v8::Primitive::undefined(scope).into());
         return;
     };
-    let width = measure_font_text(&request, &request.text);
-    match width {
-        Ok(width) if width.is_finite() && width >= 0.0 => {
-            let css_layout_width =
-                (f64::from(width) * CSS_LAYOUT_SUBPIXEL_SCALE).ceil() / CSS_LAYOUT_SUBPIXEL_SCALE;
-            return_value.set(v8::Number::new(scope, css_layout_width).into());
-        }
+    match request.css_width() {
+        Some(width) => return_value.set(v8::Number::new(scope, width).into()),
         _ => return_value.set(v8::Primitive::undefined(scope).into()),
     }
-}
-
-fn measure_font_text(
-    request: &FontMeasureRequest,
-    text: &str,
-) -> Result<f32, katana_svg_engine::markdown::svg_rasterize::SvgRasterizeError> {
-    katana_svg_engine::markdown::svg_rasterize::SvgRasterizeOps::measure_html_text(
-        text,
-        &request.family,
-        request.size,
-        request.weight,
-        request.italic,
-        0.0,
-        None,
-    )
-}
-
-pub(super) struct FontMeasureRequest {
-    pub(super) text: String,
-    pub(super) family: String,
-    pub(super) size: f32,
-    pub(super) weight: u16,
-    pub(super) italic: bool,
 }
 
 fn font_measure_request(
@@ -112,16 +81,16 @@ fn font_measure_request_with_text(
     allow_zero: bool,
     text: impl FnOnce(&mut v8::PinScope) -> String,
 ) -> Option<FontMeasureRequest> {
-    let original_size = font_measure_number(scope, args, FONT_MEASURE_SIZE_ARG, DEFAULT_FONT_SIZE)
-        .filter(|value| *value > 0.0 || (allow_zero && *value == 0.0))?;
-    let size = original_size as f32;
-    /* WHY: 正のJSサイズが変換で0になっても、本来のサイズ0として受け付けない。 */
-    if !size.is_finite() || (original_size > 0.0 && size == 0.0) {
-        return None;
-    }
-    let weight = font_measure_number(scope, args, FONT_MEASURE_WEIGHT_ARG, DEFAULT_FONT_WEIGHT)
-        .filter(|value| (MIN_FONT_WEIGHT..=MAX_FONT_WEIGHT).contains(value))
-        .map(|value| value as u16)?;
+    let size = FontMeasureRequest::font_size(
+        font_measure_number(scope, args, FONT_MEASURE_SIZE_ARG, DEFAULT_FONT_SIZE)?,
+        allow_zero,
+    )?;
+    let weight = FontMeasureRequest::font_weight(font_measure_number(
+        scope,
+        args,
+        FONT_MEASURE_WEIGHT_ARG,
+        DEFAULT_FONT_WEIGHT,
+    )?)?;
     Some(FontMeasureRequest {
         text: text(scope),
         family: args

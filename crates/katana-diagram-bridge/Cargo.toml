@@ -1,6 +1,6 @@
 [package]
 name = "katana-diagram-bridge"
-version = "0.1.28"
+version = "0.1.29"
 edition = "2024"
 rust-version = "1.96.0"
 license = "MIT"
@@ -11,12 +11,14 @@ repository = "https://github.com/HiroyukiFuruno/katana-svg-engine"
 path = "src/lib.rs"
 
 [features]
-test-support = ["katana-js-runtime/test-support"]
+default = ["embedded-v8"]
+embedded-v8 = ["dep:katana-js-runtime"]
+test-support = ["embedded-v8", "katana-js-runtime/test-support"]
 
 [dependencies]
 cssparser = "0.38"
 cssparser-color = "0.6.0"
-katana-js-runtime = { version = "0.1.4" }
+katana-js-runtime = { version = "0.1.4", optional = true }
 katana-render-support = { version = "0.1.1" }
 katana-svg-engine.workspace = true
 kurbo = "0.13.2"

@@ -71,6 +71,12 @@ jobs:
         run: python -m unittest discover -s scripts -p test_svg_format.py
       - if: *run-tests
         run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Check host-only diagram measurements
+        if: *run-tests
+        run: |
+          python scripts/check_bridge_dependencies.py
+          cargo build --locked -p katana-diagram-bridge --no-default-features --lib
+          cargo test --locked -p katana-diagram-bridge --no-default-features --lib
       - if: *run-tests
         run: cargo test --locked --workspace --all-features
 
